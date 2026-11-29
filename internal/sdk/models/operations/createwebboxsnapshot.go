@@ -27,7 +27,7 @@ func (c *CreateWebboxSnapshotDocument) GetContent() []byte {
 }
 
 type CreateWebboxSnapshotRequestBody struct {
-	// Vendor documentation the builder and reviewer read before they start, as repeated file parts: UTF-8 text (.md, .txt, .html, .json, .yaml, .xml, .csv) or PDF (.pdf). The documents share the request body limit.
+	// Vendor documentation the builder and reviewer read before they start, as repeated file parts: UTF-8 text (.md, .txt, .html, .json, .yaml, .xml, .csv) or PDF (.pdf). Images (.png, .jpg, .jpeg, .webp) are accepted too: screenshots of the app, of which a build without a login needs at least one, counting its parent's. The documents share the request body limit.
 	Document []CreateWebboxSnapshotDocument        `multipartForm:"file,name=document"`
 	Request  components.BuildWebBoxSnapshotRequest `multipartForm:"name=request,json"`
 }

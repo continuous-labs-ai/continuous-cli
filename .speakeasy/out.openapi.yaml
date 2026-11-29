@@ -484,7 +484,7 @@ components:
           format: uri
           type: string
         private_endpoint:
-          description: "Base URL of the private API that the web app calls, for an API Box of a pair: one paired with a Web Box, or started from the API Box Snapshot of a pair saved from a Web Box, while that pair's Web Box Snapshot exists. It takes the same token and never reaches an operation of the API. Send the path the web app sends: its own paths as they are, and a call to another host under /_origin/{host}/. Empty for any other API Box."
+          description: "Base URL of the private API that the web app calls, for an API Box that runs a web app: one paired with a Web Box, or one started from an API Box Snapshot saved from a Web Box pair, or from a clone of it. It takes the same token and never reaches an operation of the API. Send the path the web app sends: its own paths as they are, and a call to another host under /_origin/{host}/. Empty for any other API Box."
           type: string
         token:
           description: The API Box's token. Send it in X-Continuous-Token on each request to either endpoint.
@@ -772,7 +772,7 @@ components:
       additionalProperties: false
       properties:
         agent_message:
-          description: Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found. At most 4096 UTF-8 bytes.
+          description: Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found, for debugging. At most 4096 UTF-8 bytes.
           maxLength: 4096
           type:
             - string
@@ -801,11 +801,18 @@ components:
           type:
             - string
             - "null"
+        user_message:
+          description: One or two plain sentences for the requester on what stopped the build and what to do, when the build's agent or the platform wrote them. Null otherwise, such as for a build that failed before builds wrote them. At most 4096 UTF-8 bytes.
+          maxLength: 4096
+          type:
+            - string
+            - "null"
         validation:
           $ref: "#/components/schemas/SpecificationValidation"
           description: Specification validation details. Address these issues before building again.
       required:
         - agent_message
+        - user_message
         - reason
         - validation
         - code
@@ -910,12 +917,12 @@ components:
             - combined
           type: string
         phase:
-          description: "Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the last review round of a build with credential_ids, repair while the author fixes the findings of a review or QA. Null when not recorded."
+          description: "Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the last review round of a build with credential_ids or from screenshots, repair while the author fixes the findings of a review or QA. Null when not recorded."
           type:
             - string
             - "null"
         review_round:
-          description: Review round that phase review, qa, or repair belongs to, from 1. In a build with credential_ids, QA and the repair after it are in round review_rounds + 1. 0 before the first review.
+          description: Review round that phase review, qa, or repair belongs to, from 1. In a build with credential_ids or from screenshots, QA and the repair after it are in round review_rounds + 1. 0 before the first review.
           format: int64
           maximum: 11
           minimum: 0
@@ -1021,14 +1028,14 @@ components:
           format: date-time
           type: string
         reason:
-          description: "Why the build waits: for live_credentials, the status and detail of the live reply that rejected the build's credentials; for live_rate_limit, of the reply that rate limited its calls; for unavailable, what the build could not reach."
+          description: "Why the build waits: for live_credentials, the status and detail of the live reply that rejected the build's credentials; for live_rate_limit, of the reply that rate limited its calls; for unavailable, what the build could not reach. It is written for debugging; user_message is the message for the requester."
           type: string
         since:
           description: When the build started waiting.
           format: date-time
           type: string
         type:
-          description: live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system, its model or sandbox provider, or its own test runner; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
+          description: live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
           enum:
             - live_credentials
             - live_rate_limit
@@ -1036,9 +1043,16 @@ components:
             - time_limit
             - paused
           type: string
+        user_message:
+          description: One or two plain sentences for the requester on why the build waits and what to do, from the build's agent or the platform. Null for a wait from before builds wrote them, or one the agent reported without them. At most 4096 UTF-8 bytes.
+          maxLength: 4096
+          type:
+            - string
+            - "null"
       required:
         - type
         - reason
+        - user_message
         - credential_ids
         - since
         - deadline
@@ -1047,12 +1061,12 @@ components:
       additionalProperties: false
       properties:
         apibox_snapshot_id:
-          description: "A ready API Box Snapshot of the workspace or the catalog to build the web app on. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. Not allowed with parent_id: a build on a parent keeps the parent's."
+          description: "A ready API Box Snapshot of the workspace or the catalog to build the web app on. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_id, it moves a parent built on another API Box Snapshot onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs research and this Snapshot's tests again. Without it, a build on a parent keeps the parent's."
           maxLength: 30
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         credential_ids:
-          description: "Workspace credentials: exactly one login for the vendor's web app, whose saved sign-in the builder and QA use on the live app, and up to four others with a base_url that they can call real systems with. Each must belong to the workspace. Required without parent_id. QA may create test objects in the live app; use a sandbox or test account."
+          description: "Workspace credentials: at most one login for the vendor's web app, whose saved sign-in the builder and QA use on the live app, and up to four others with a base_url that they can call real systems with. Each must belong to the workspace. Without a login, the build is from the screenshots in its documents. QA may create test objects in the live app; use a sandbox or test account."
           items:
             maxLength: 30
             pattern: ^crd_[0-9A-HJKMNP-TV-Z]{26}$
@@ -1077,7 +1091,7 @@ components:
           maxLength: 128
           type: string
         parent_id:
-          description: "A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, its model, and those of its credentials the workspace still has, which must include its login. A login the request sends must be for the app the parent was built on. timeout_seconds keeps its default."
+          description: "A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, its model, and those of its credentials the workspace still has. A parent built on the live app needs a login among them, for the app it was built on; one built from screenshots can gain a login. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names a newer one. timeout_seconds keeps its default."
           maxLength: 30
           pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
@@ -1280,7 +1294,7 @@ components:
           type: string
         login:
           $ref: "#/components/schemas/CredentialLogin"
-          description: The Web App login of a login credential, or null. Only a Web App build uses a login credential, and it needs exactly one.
+          description: The Web App login of a login credential, or null. Only a Web App build uses a login credential, and it takes at most one.
         name:
           description: Credential name. Names need not be unique.
           type: string
@@ -1993,7 +2007,7 @@ components:
           format: int64
           type: integer
         message:
-          description: A message for the builder, such as what changed while the build waited. The builder reads it once, at its next turn boundary; reviewers, QA and research never read it. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
+          description: A message for the build, such as what changed while it waited. The agent of the stage that resumes, such as the builder, research, review or QA, reads it once, at its next turn. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
           maxLength: 16384
           type: string
       type: object
@@ -2347,6 +2361,15 @@ components:
           type:
             - string
             - "null"
+        reference:
+          description: "What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website. Set by the routes and the events stream of one Snapshot; null in lists and workspace events."
+          enum:
+            - live_app
+            - screenshots
+            - null
+          type:
+            - string
+            - "null"
         research:
           description: The build's research stage, or null when research did not run.
           oneOf:
@@ -2384,6 +2407,7 @@ components:
         - id
         - source
         - apibox_snapshot_id
+        - reference
         - name
         - status
         - instructions
@@ -3308,7 +3332,7 @@ paths:
       x-speakeasy-name-override: pause
   /v1/apibox-snapshots/{id}/resume:
     post:
-      description: "Resumes a build that waits, as build.waiting reports: because its live system rejected its credentials, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh each credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the builder what changed while the build waited, send message: the builder reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 apibox_snapshot_not_waiting."
+      description: "Resumes a build that waits, as build.waiting reports: because its live system rejected its credentials, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh each credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the build what changed while it waited, send message: the agent of the stage that resumes, such as the builder or QA, reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 apibox_snapshot_not_waiting."
       operationId: resume-apibox-snapshot
       parameters:
         - description: Snapshot ID.
@@ -5203,7 +5227,7 @@ paths:
       x-speakeasy-name-override: pause
   /v1/mcpbox-snapshots/{id}/resume:
     post:
-      description: "Resumes a build that waits, as build.waiting reports: because its live source rejected its credential, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh the credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the builder what changed while the build waited, send message: the builder reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 mcpbox_snapshot_not_waiting."
+      description: "Resumes a build that waits, as build.waiting reports: because its live source rejected its credential, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh the credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the build what changed while it waited, send message: the agent of the stage that resumes, such as the builder or QA, reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 mcpbox_snapshot_not_waiting."
       operationId: resume-mcpbox-snapshot
       parameters:
         - description: Snapshot ID.
@@ -6028,7 +6052,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Starts an asynchronous build and returns the Web Box Snapshot with status pending. Get the Snapshot until its status is ready, failed or canceled; Web Boxes start from a ready one. The build runs in real time: the builder and QA use the vendor's live web app through its login credential, and the built app has no simulated clock. Builds of every kind share one queue and the daily quota. Send multipart/form-data with a JSON part named request and optional file parts named document with vendor documentation. To build on a ready Snapshot, set parent_id. To build the app on an API Box Snapshot's API and state, set apibox_snapshot_id."
+      description: "Starts an asynchronous build and returns the Web Box Snapshot with status pending. Get the Snapshot until its status is ready, failed or canceled; Web Boxes start from a ready one. The build runs in real time: the builder and QA use the vendor's live web app through its login credential, and the built app has no simulated clock. For a product with no website, send no login and upload screenshots of each screen as documents: the build copies the app from them, and QA tests the built app only. Builds of every kind share one queue and the daily quota. Send multipart/form-data with a JSON part named request and optional file parts named document with vendor documentation. To build on a ready Snapshot, set parent_id. To build the app on an API Box Snapshot's API and state, set apibox_snapshot_id."
       operationId: create-webbox-snapshot
       parameters:
         - description: Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource. The key is recorded before the build starts, so a retry never starts a second build.
@@ -6049,7 +6073,7 @@ paths:
               additionalProperties: false
               properties:
                 document:
-                  description: "Vendor documentation the builder and reviewer read before they start, as repeated file parts: UTF-8 text (.md, .txt, .html, .json, .yaml, .xml, .csv) or PDF (.pdf). The documents share the request body limit."
+                  description: "Vendor documentation the builder and reviewer read before they start, as repeated file parts: UTF-8 text (.md, .txt, .html, .json, .yaml, .xml, .csv) or PDF (.pdf). Images (.png, .jpg, .jpeg, .webp) are accepted too: screenshots of the app, of which a build without a login needs at least one, counting its parent's. The documents share the request body limit."
                   items:
                     contentEncoding: binary
                     contentMediaType: application/octet-stream
@@ -6601,7 +6625,7 @@ paths:
       x-speakeasy-name-override: pause
   /v1/webbox-snapshots/{id}/resume:
     post:
-      description: "Resumes a build that waits, as build.waiting reports: because its live system rejected its credentials, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh each credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the builder what changed while the build waited, send message: the builder reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 webbox_snapshot_not_waiting."
+      description: "Resumes a build that waits, as build.waiting reports: because its live system rejected its credentials, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh each credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the build what changed while it waited, send message: the agent of the stage that resumes, such as the builder or QA, reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 webbox_snapshot_not_waiting."
       operationId: resume-webbox-snapshot
       parameters:
         - description: Snapshot ID.
