@@ -55,15 +55,17 @@ func (e *Reason) IsExact() bool {
 }
 
 type BuildError struct {
-	// Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found. At most 4096 UTF-8 bytes.
+	// Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found, for debugging. At most 4096 UTF-8 bytes.
 	AgentMessage *string `json:"agent_message"`
 	// Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days.
 	Code BuildErrorCode `json:"code"`
 	// Safe human-readable error detail.
 	Detail string `json:"detail"`
 	// Bounded failure reason for selecting recovery guidance, or null when unavailable.
-	Reason     *Reason                  `json:"reason"`
-	Validation *SpecificationValidation `json:"validation"`
+	Reason *Reason `json:"reason"`
+	// One or two plain sentences for the requester on what stopped the build and what to do, when the build's agent or the platform wrote them. Null otherwise, such as for a build that failed before builds wrote them. At most 4096 UTF-8 bytes.
+	UserMessage *string                  `json:"user_message"`
+	Validation  *SpecificationValidation `json:"validation"`
 }
 
 func (b *BuildError) GetAgentMessage() *string {
@@ -92,6 +94,13 @@ func (b *BuildError) GetReason() *Reason {
 		return nil
 	}
 	return b.Reason
+}
+
+func (b *BuildError) GetUserMessage() *string {
+	if b == nil {
+		return nil
+	}
+	return b.UserMessage
 }
 
 func (b *BuildError) GetValidation() *SpecificationValidation {

@@ -7,6 +7,29 @@ import (
 	"time"
 )
 
+// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website. Set by the routes and the events stream of one Snapshot; null in lists and workspace events.
+type Reference string
+
+const (
+	ReferenceLiveApp     Reference = "live_app"
+	ReferenceScreenshots Reference = "screenshots"
+)
+
+func (e Reference) ToPointer() *Reference {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *Reference) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "live_app", "screenshots":
+			return true
+		}
+	}
+	return false
+}
+
 // WebBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built into the workspace, box for one saved from a Web Box.
 type WebBoxSnapshotSource string
 
@@ -85,6 +108,8 @@ type WebBoxSnapshot struct {
 	Name string `json:"name"`
 	// The Snapshot an incremental build started from, or null for any other Snapshot or once that Snapshot is deleted.
 	ParentID *string `json:"parent_id"`
+	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website. Set by the routes and the events stream of one Snapshot; null in lists and workspace events.
+	Reference *Reference `json:"reference"`
 	// The build's research stage, or null when research did not run.
 	Research *BuildResearch `json:"research"`
 	// catalog for a Snapshot Continuous publishes, build for one built into the workspace, box for one saved from a Web Box.
@@ -204,6 +229,13 @@ func (w *WebBoxSnapshot) GetParentID() *string {
 		return nil
 	}
 	return w.ParentID
+}
+
+func (w *WebBoxSnapshot) GetReference() *Reference {
+	if w == nil {
+		return nil
+	}
+	return w.Reference
 }
 
 func (w *WebBoxSnapshot) GetResearch() *BuildResearch {
