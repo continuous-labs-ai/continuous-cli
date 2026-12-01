@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: e386c2fd1975aba1bf230a37576d063a
+  docChecksum: e5b016d85f76fc2ab1759f7fd8f26eee
   docVersion: v1
   speakeasyVersion: 1.796.4
   generationVersion: 2.935.1
-  releaseVersion: 0.6.8
-  configChecksum: b84705f2fca3c851147fbe441f53665c
+  releaseVersion: 0.6.9
+  configChecksum: bd6c4be22b3c6de981f00c9e31630f9d
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: 48ad84f3-1540-46be-b8c0-9b5cd39c8b57
-  pristine_commit_hash: 91df1ee33b1eeb7dd1a15d5ff5e5508b3d20d4af
-  pristine_tree_hash: 3fa7c68c2fe434430eaf4dac23ff7027f39b0ae8
+  generation_id: 9569f917-55d0-4ad1-8d49-51b8a7f3b145
+  pristine_commit_hash: b01ad848b42a759e9965ca21a37a6850b76cbdcb
+  pristine_tree_hash: 715ce7fdb26cb8a9f32393087528540b2f02a5aa
 features:
   cli:
     constsAndDefaults: 0.0.0
@@ -243,8 +243,8 @@ trackedFiles:
     pristine_git_object: 8a5788fe964b556b76761e45528bfd6aa5a3c3ad
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:03b7c6858dac7c3e40e30a0116f793cedc13d8af
-    pristine_git_object: b69f8ba8b6e0c94f174566fe92db9bc92a5ed3a7
+    last_write_checksum: sha1:0c8bbbe3cc2dc1111a5848e320ad9e432c9f3c9e
+    pristine_git_object: 89156a93216d9c811fef5e52be135ab5f56b50e4
   internal/cli/webboxes/create.go:
     id: a6bacfcea714
     last_write_checksum: sha1:b16ae7a4f7cea9e33e8e4bef5ff7d572aaeebd26
@@ -411,8 +411,8 @@ trackedFiles:
     pristine_git_object: c6160f11aa72b89d39976f978f63a873a2b2c766
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:2b521974a5591b233b363f446a535d8d1fdecaae
-    pristine_git_object: 9aa00b3ed86202049edd794d2e9bb20fd4b3e24c
+    last_write_checksum: sha1:abc87a6965499404dfe62b70b76b0101f81eedef
+    pristine_git_object: bc4f558ebc434af49d368f760ad818e6e045453d
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
     last_write_checksum: sha1:bff18f93829c474188d4cc67a5a4d234217a45b9
@@ -455,16 +455,16 @@ trackedFiles:
     pristine_git_object: e7144a685868be727a700e59590bd76a2e72167c
   internal/sdk/models/components/buildapiboxsnapshotrequest.go:
     id: 231e9c1e9f54
-    last_write_checksum: sha1:60b84a9f5b960c17d4d1b7919315896fce28d2af
-    pristine_git_object: 2a30a230c1cdb3eceff22aed1d367fd7c189a915
+    last_write_checksum: sha1:4fad075b623668765a284970be371af93e4d2370
+    pristine_git_object: 57b00c6744bbca66fd47292b512f62df19527949
   internal/sdk/models/components/builderror.go:
     id: e29a4441f81f
     last_write_checksum: sha1:e5f3289d91fc95f3a680481320aa67f6e048d70b
     pristine_git_object: 0256f43f4a5e571c51a835a455ef1db753b0635e
   internal/sdk/models/components/buildmcpboxsnapshotrequest.go:
     id: 48a77240a503
-    last_write_checksum: sha1:0501b1a746376e0be8466f49892c5ee540928794
-    pristine_git_object: fb1dfdb8efbee23a7ffb57eabcce593d81a2ab62
+    last_write_checksum: sha1:4503a39f06c9feee64a1095a425a7831e2a0477c
+    pristine_git_object: 4ee5b6f5355a7623c7caffd089772c0a1d7da8bd
   internal/sdk/models/components/buildprogress.go:
     id: a51df443b6d8
     last_write_checksum: sha1:f213154b8da78b372aeab1e89b545c86966372b3
@@ -479,8 +479,8 @@ trackedFiles:
     pristine_git_object: 472c6470b5da3160e5fe1c91ef754370b1336a7d
   internal/sdk/models/components/buildwebboxsnapshotrequest.go:
     id: e63ad22daa84
-    last_write_checksum: sha1:ee078b83b764b3b3714971142716f3e785c52231
-    pristine_git_object: 43fd8826ff5783e696551a6df703d29be1b13ec5
+    last_write_checksum: sha1:2a3a2fe708a2840f7f1c3a6e3138a53733fa8111
+    pristine_git_object: 525ec559ac27160ce99715dceb9c5a0aaae50b79
   internal/sdk/models/components/cloneboxsnapshotrequest.go:
     id: 986dc8fae990
     last_write_checksum: sha1:101aa19965f9a17bed96e3c60345547d08a14deb
@@ -1007,8 +1007,8 @@ trackedFiles:
     pristine_git_object: 159a87ec97aba99e4edd132f69652e123434303e
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:bc8181d7ace7b9cb14262deb8dd6f94454df628a
-    pristine_git_object: 8f27dc515f534e63b81c4e2654b2371eca197ad3
+    last_write_checksum: sha1:546432c41ef8f1179940bd128f4e61923f6da92e
+    pristine_git_object: 81da3cc6005e458121c283e760b186fb27bcafed
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:bf83597d3062e626ab9655d4930994577a1b3cf8
@@ -2842,32 +2842,3 @@ examples:
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
 examplesVersion: 1.0.2
-releaseNotes: |
-  ## Cli SDK Changes:
-  * `Continuous.Apiboxes.SaveSnapshot()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.List()`:  `response.Snapshots[]` **Changed**
-  * `Continuous.ApiboxSnapshots.Create()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Get()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Update()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Cancel()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Clone()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Pause()`:  `response` **Changed**
-  * `Continuous.ApiboxSnapshots.Resume()`:  `response` **Changed**
-  * `Continuous.Mcpboxes.SaveSnapshot()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.List()`:  `response.Snapshots[]` **Changed**
-  * `Continuous.McpboxSnapshots.Create()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Get()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Update()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Cancel()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Clone()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Pause()`:  `response` **Changed**
-  * `Continuous.McpboxSnapshots.Resume()`:  `response` **Changed**
-  * `Continuous.Webboxes.SaveSnapshot()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.List()`:  `response.Snapshots[]` **Changed**
-  * `Continuous.WebboxSnapshots.Create()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Get()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Update()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Cancel()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Clone()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Pause()`:  `response` **Changed**
-  * `Continuous.WebboxSnapshots.Resume()`:  `response` **Changed**

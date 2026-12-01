@@ -743,7 +743,7 @@ components:
           maxLength: 128
           type: string
         parent_id:
-          description: "A ready API Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its spec, its documents, which an upload of the same name replaces, its model, and those of its credentials the workspace still has; timeout_seconds keeps its default. Without a spec part, filter narrows the parent's operations; to widen them, send the full spec with a filter that selects them."
+          description: "A ready API Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its spec, its documents, which an upload of the same name replaces, and its model; timeout_seconds keeps its default. The build's credentials are only those credential_ids names. Without a spec part, filter narrows the parent's operations; to widen them, send the full spec with a filter that selects them."
           maxLength: 30
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
@@ -854,7 +854,7 @@ components:
           maxLength: 128
           type: string
         parent_id:
-          description: "A ready MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's API Box Snapshot and index and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot, its documents, which an upload of the same name replaces, its model, and its credential if the workspace still has it. timeout_seconds keeps its default."
+          description: "A ready MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's API Box Snapshot and index and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot, its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. timeout_seconds keeps its default."
           maxLength: 30
           pattern: ^mbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
@@ -1061,7 +1061,7 @@ components:
       additionalProperties: false
       properties:
         apibox_snapshot_id:
-          description: "A ready API Box Snapshot of the workspace or the catalog to build the web app on. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_id, it moves a parent built on another API Box Snapshot onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs research and this Snapshot's tests again. Without it, a build on a parent keeps the parent's."
+          description: "A ready API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_id, it moves a parent built on another API Box Snapshot onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs research and this Snapshot's tests again. Without it, a build on a parent keeps the parent's."
           maxLength: 30
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
@@ -1091,7 +1091,7 @@ components:
           maxLength: 128
           type: string
         parent_id:
-          description: "A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, its model, and those of its credentials the workspace still has. A parent built on the live app needs a login among them, for the app it was built on; one built from screenshots can gain a login. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names a newer one. timeout_seconds keeps its default."
+          description: "A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, and its model. The build's credentials are only those credential_ids names. A parent built on the live app needs a login among them, for the app it was built on; one built from screenshots can gain a login. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names a newer one. timeout_seconds keeps its default."
           maxLength: 30
           pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
