@@ -93,6 +93,8 @@ type APIBoxSnapshot struct {
 	// Workspace credentials the build used, such as a web app login or credentials it was allowed to call real systems with. Empty when none.
 	CredentialIds []string    `json:"credential_ids"`
 	Error         *BuildError `json:"error"`
+	// The operation filter the Snapshot's build applied, which a build on it inherits when it sends no filter. Empty when the Snapshot records none: a build on it then keeps every operation of its spec.
+	Filter []string `json:"filter"`
 	// Limitations the Snapshot records beyond those listed in limitations.
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// API Box Snapshot ID.
@@ -172,6 +174,13 @@ func (a *APIBoxSnapshot) GetError() *BuildError {
 		return nil
 	}
 	return a.Error
+}
+
+func (a *APIBoxSnapshot) GetFilter() []string {
+	if a == nil {
+		return []string{}
+	}
+	return a.Filter
 }
 
 func (a *APIBoxSnapshot) GetHiddenLimitations() int64 {

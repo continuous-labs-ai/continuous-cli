@@ -31,6 +31,29 @@ func (e *MCPBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
+// MCPBoxSnapshotSpecKind - The specification of the API Box Snapshot it was built against, or null until the build has read it.
+type MCPBoxSnapshotSpecKind string
+
+const (
+	MCPBoxSnapshotSpecKindOpenapi MCPBoxSnapshotSpecKind = "openapi"
+	MCPBoxSnapshotSpecKindGraphql MCPBoxSnapshotSpecKind = "graphql"
+)
+
+func (e MCPBoxSnapshotSpecKind) ToPointer() *MCPBoxSnapshotSpecKind {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *MCPBoxSnapshotSpecKind) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "openapi", "graphql":
+			return true
+		}
+	}
+	return false
+}
+
 // MCPBoxSnapshotStatus - pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
 type MCPBoxSnapshotStatus string
 
@@ -95,6 +118,8 @@ type MCPBoxSnapshot struct {
 	SourceSnapshotID *string `json:"source_snapshot_id"`
 	// The source MCP server whose tools the MCP Box serves, or empty when the build called no live source.
 	SourceURL string `json:"source_url"`
+	// The specification of the API Box Snapshot it was built against, or null until the build has read it.
+	SpecKind *MCPBoxSnapshotSpecKind `json:"spec_kind"`
 	// pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
 	Status MCPBoxSnapshotStatus `json:"status"`
 }
@@ -241,6 +266,13 @@ func (m *MCPBoxSnapshot) GetSourceURL() string {
 		return ""
 	}
 	return m.SourceURL
+}
+
+func (m *MCPBoxSnapshot) GetSpecKind() *MCPBoxSnapshotSpecKind {
+	if m == nil {
+		return nil
+	}
+	return m.SpecKind
 }
 
 func (m *MCPBoxSnapshot) GetStatus() MCPBoxSnapshotStatus {

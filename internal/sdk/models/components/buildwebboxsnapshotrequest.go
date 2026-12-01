@@ -3,8 +3,6 @@
 package components
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -22,32 +20,22 @@ const (
 func (e BuildWebBoxSnapshotRequestModel) ToPointer() *BuildWebBoxSnapshotRequestModel {
 	return &e
 }
-func (e *BuildWebBoxSnapshotRequestModel) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BuildWebBoxSnapshotRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6-astra", "gpt-6.1-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
 	}
-	switch v {
-	case "gpt-6-astra":
-		fallthrough
-	case "gpt-6.1-sol":
-		fallthrough
-	case "claude-opus-5-5":
-		fallthrough
-	case "claude-fable-5-2":
-		fallthrough
-	case "combined":
-		*e = BuildWebBoxSnapshotRequestModel(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for BuildWebBoxSnapshotRequestModel: %v", v)
-	}
+	return false
 }
 
 type BuildWebBoxSnapshotRequest struct {
-	// A ready API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_id, it moves a parent built on another API Box Snapshot onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs research and this Snapshot's tests again. Without it, a build on a parent keeps the parent's.
+	// A ready API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes created from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_id, it moves the parent onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs this Snapshot's tests again, and research too unless this Snapshot's spec is the parent's. A parent built on no API Box Snapshot gains this one, and its own API moves onto this Snapshot's. Without it, a build on a parent keeps the parent's, which must still be one this field takes, or none.
 	ApiboxSnapshotID *string `json:"apibox_snapshot_id,omitzero"`
-	// Workspace credentials: at most one login for the vendor's web app, whose saved sign-in the builder and QA use on the live app, and up to four others with a base_url that they can call real systems with. Each must belong to the workspace. Without a login, the build is from the screenshots in its documents. QA may create test objects in the live app; use a sandbox or test account.
+	// At most one workspace credential: a login for the vendor's web app, whose saved sign-in the builder and QA use on the live app, or, for a build from screenshots, one with a base_url of a real system they can call. It must belong to the workspace. Without a login, the build is from the screenshots in its documents. QA may create test objects in the live app; use a sandbox or test account.
 	CredentialIds []string `json:"credential_ids,omitzero"`
 	// Instructions for the builder. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
 	Instructions *string `json:"instructions,omitzero"`
@@ -55,12 +43,12 @@ type BuildWebBoxSnapshotRequest struct {
 	Model *BuildWebBoxSnapshotRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
-	// A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, and its model. The build's credentials are only those credential_ids names. A parent built on the live app needs a login among them, for the app it was built on; one built from screenshots can gain a login. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names a newer one. timeout_seconds keeps its default.
+	// A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. The parent's login has no say in the build's: a build on any parent may send a login for any app, or none to build from screenshots. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names another. timeout_seconds keeps its default.
 	ParentID *string `json:"parent_id,omitzero"`
 	// Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
 	ReviewRounds *int64 `json:"review_rounds,omitzero"`
 	// Time limit for generation and validation in seconds, from 1 to 172800. Defaults to 43200 (twelve hours). Excludes queue wait, finalization, and any wait for the requester. Retries share the same deadline.
-	TimeoutSeconds *int64 `default:"43200" json:"timeout_seconds"`
+	TimeoutSeconds *int64 `json:"timeout_seconds,omitzero"`
 }
 
 func (b BuildWebBoxSnapshotRequest) MarshalJSON() ([]byte, error) {

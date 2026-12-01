@@ -79,24 +79,13 @@ type ListWebboxSnapshotsRequest struct {
 	// Optional build status filter.
 	Status *ListWebboxSnapshotsStatus `queryParam:"style=form,explode=false,name=status"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
-	Limit *int64 `default:"50" queryParam:"style=form,explode=false,name=limit"`
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 	// Optional source filter.
 	Source *ListWebboxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
 	// Optional filter for the Snapshots saved from this Box.
 	SourceBoxID *string `queryParam:"style=form,explode=false,name=source_box_id"`
-}
-
-func (l ListWebboxSnapshotsRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListWebboxSnapshotsRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (l *ListWebboxSnapshotsRequest) GetStatus() *ListWebboxSnapshotsStatus {

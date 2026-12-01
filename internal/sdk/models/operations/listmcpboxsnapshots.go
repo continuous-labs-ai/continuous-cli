@@ -79,24 +79,13 @@ type ListMcpboxSnapshotsRequest struct {
 	// Optional build status filter.
 	Status *ListMcpboxSnapshotsStatus `queryParam:"style=form,explode=false,name=status"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
-	Limit *int64 `default:"50" queryParam:"style=form,explode=false,name=limit"`
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 	// Optional source filter.
 	Source *ListMcpboxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
 	// Optional filter for the Snapshots saved from this Box.
 	SourceBoxID *string `queryParam:"style=form,explode=false,name=source_box_id"`
-}
-
-func (l ListMcpboxSnapshotsRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListMcpboxSnapshotsRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (l *ListMcpboxSnapshotsRequest) GetStatus() *ListMcpboxSnapshotsStatus {
