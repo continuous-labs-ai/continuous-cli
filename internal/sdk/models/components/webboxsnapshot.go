@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website. Set by the routes and the events stream of one Snapshot; null in lists and workspace events.
+// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website.
 type Reference string
 
 const (
@@ -30,7 +30,7 @@ func (e *Reference) IsExact() bool {
 	return false
 }
 
-// WebBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built into the workspace, box for one saved from a Web Box.
+// WebBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built or cloned into the workspace, box for one saved from a Web Box.
 type WebBoxSnapshotSource string
 
 const (
@@ -48,6 +48,31 @@ func (e *WebBoxSnapshotSource) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "catalog", "build", "box":
+			return true
+		}
+	}
+	return false
+}
+
+// WebBoxSnapshotSpecKind - The specification the Snapshot was built from: that of the API Box Snapshot it was built on, or recorded for one built on none, whose spec names the app's origin. Null until the build has read it.
+type WebBoxSnapshotSpecKind string
+
+const (
+	WebBoxSnapshotSpecKindOpenapi  WebBoxSnapshotSpecKind = "openapi"
+	WebBoxSnapshotSpecKindWsdl     WebBoxSnapshotSpecKind = "wsdl"
+	WebBoxSnapshotSpecKindGraphql  WebBoxSnapshotSpecKind = "graphql"
+	WebBoxSnapshotSpecKindRecorded WebBoxSnapshotSpecKind = "recorded"
+)
+
+func (e WebBoxSnapshotSpecKind) ToPointer() *WebBoxSnapshotSpecKind {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *WebBoxSnapshotSpecKind) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "openapi", "wsdl", "graphql", "recorded":
 			return true
 		}
 	}
@@ -108,16 +133,18 @@ type WebBoxSnapshot struct {
 	Name string `json:"name"`
 	// The Snapshot an incremental build started from, or null for any other Snapshot or once that Snapshot is deleted.
 	ParentID *string `json:"parent_id"`
-	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website. Set by the routes and the events stream of one Snapshot; null in lists and workspace events.
-	Reference *Reference `json:"reference"`
+	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website.
+	Reference Reference `json:"reference"`
 	// The build's research stage, or null when research did not run.
 	Research *BuildResearch `json:"research"`
-	// catalog for a Snapshot Continuous publishes, build for one built into the workspace, box for one saved from a Web Box.
+	// catalog for a Snapshot Continuous publishes, build for one built or cloned into the workspace, box for one saved from a Web Box.
 	Source WebBoxSnapshotSource `json:"source"`
 	// The box the Snapshot was saved from, or null for a Snapshot not saved from a box.
 	SourceBoxID *string `json:"source_box_id"`
 	// The Snapshot the box it was saved from started from, or null for a Snapshot not saved from a box, or once that Snapshot is deleted.
 	SourceSnapshotID *string `json:"source_snapshot_id"`
+	// The specification the Snapshot was built from: that of the API Box Snapshot it was built on, or recorded for one built on none, whose spec names the app's origin. Null until the build has read it.
+	SpecKind *WebBoxSnapshotSpecKind `json:"spec_kind"`
 	// pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
 	Status WebBoxSnapshotStatus `json:"status"`
 }
@@ -231,9 +258,9 @@ func (w *WebBoxSnapshot) GetParentID() *string {
 	return w.ParentID
 }
 
-func (w *WebBoxSnapshot) GetReference() *Reference {
+func (w *WebBoxSnapshot) GetReference() Reference {
 	if w == nil {
-		return nil
+		return Reference("")
 	}
 	return w.Reference
 }
@@ -264,6 +291,13 @@ func (w *WebBoxSnapshot) GetSourceSnapshotID() *string {
 		return nil
 	}
 	return w.SourceSnapshotID
+}
+
+func (w *WebBoxSnapshot) GetSpecKind() *WebBoxSnapshotSpecKind {
+	if w == nil {
+		return nil
+	}
+	return w.SpecKind
 }
 
 func (w *WebBoxSnapshot) GetStatus() WebBoxSnapshotStatus {

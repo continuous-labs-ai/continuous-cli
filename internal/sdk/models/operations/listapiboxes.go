@@ -48,22 +48,11 @@ type ListApiboxesRequest struct {
 	// Only API Boxes started from this Snapshot.
 	SnapshotID *string `queryParam:"style=form,explode=false,name=snapshot_id"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
-	Limit *int64 `default:"50" queryParam:"style=form,explode=false,name=limit"`
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 	// List only the API Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted.
 	Deleted *bool `queryParam:"style=form,explode=false,name=deleted"`
-}
-
-func (l ListApiboxesRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListApiboxesRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (l *ListApiboxesRequest) GetStatus() *ListApiboxesStatus {

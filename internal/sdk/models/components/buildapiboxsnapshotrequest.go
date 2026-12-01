@@ -22,26 +22,16 @@ const (
 func (e BuildAPIBoxSnapshotRequestModel) ToPointer() *BuildAPIBoxSnapshotRequestModel {
 	return &e
 }
-func (e *BuildAPIBoxSnapshotRequestModel) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BuildAPIBoxSnapshotRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6-astra", "gpt-6.1-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
 	}
-	switch v {
-	case "gpt-6-astra":
-		fallthrough
-	case "gpt-6.1-sol":
-		fallthrough
-	case "claude-opus-5-5":
-		fallthrough
-	case "claude-fable-5-2":
-		fallthrough
-	case "combined":
-		*e = BuildAPIBoxSnapshotRequestModel(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for BuildAPIBoxSnapshotRequestModel: %v", v)
-	}
+	return false
 }
 
 // BuildAPIBoxSnapshotRequestSpecKind - Source specification format. Omission detects the format; GraphQL SDL needs graphql, and a GraphQL introspection result is stored as SDL.
@@ -75,7 +65,7 @@ func (e *BuildAPIBoxSnapshotRequestSpecKind) UnmarshalJSON(data []byte) error {
 }
 
 type BuildAPIBoxSnapshotRequest struct {
-	// Workspace credentials QA and the builder can call real systems with, to compare the build with them. A build with credentials runs QA after its review rounds. At most 5. Each must belong to the workspace and have a base_url. QA may create test objects in the live system and delete them or, where the API cannot, leave them in a final state; otherwise the builder sends only reads. Use a sandbox or test account.
+	// At most one workspace credential, of a real system QA and the builder can call to compare the build with it. A build with a credential runs QA after its review rounds. It must belong to the workspace and have a base_url. QA may create test objects in the live system and delete them or, where the API cannot, leave them in a final state; otherwise the builder sends only reads. Use a sandbox or test account.
 	CredentialIds []string `json:"credential_ids,omitzero"`
 	// Regular expressions (RE2 syntax) that select the operations to implement. Each is matched against the OpenAPI operationId, the WSDL operation ID (the operation name, or <port>.<operation> when two bindings declare the name), or the GraphQL Query or Mutation field name; an operation is kept when any expression matches. An OpenAPI operation without an operationId is given one from its method and path in lower camel case, with each path parameter as By<Name> and a numeric suffix when the ID is taken: GET /v2/accounts/{accountId} becomes getV2AccountsByAccountId. At most 64 expressions of at most 1,024 characters each. Omit or send an empty list to keep every operation of the spec. On a parent, omission or an empty list keeps the parent's selection: a spec part is filtered as the parent's was; send [".*"] to keep every operation of it.
 	Filter []string `json:"filter,omitzero"`
@@ -85,14 +75,14 @@ type BuildAPIBoxSnapshotRequest struct {
 	Model *BuildAPIBoxSnapshotRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
-	// A ready API Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its spec, its documents, which an upload of the same name replaces, and its model; timeout_seconds keeps its default. The build's credentials are only those credential_ids names. Without a spec part, filter narrows the parent's operations; to widen them, send the full spec with a filter that selects them.
+	// A ready API Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its spec, its documents, which an upload of the same name replaces, and its model; timeout_seconds keeps its default. The build's credential is only one credential_ids names. Without a spec part, filter narrows the parent's operations; to widen them, send the full spec with a filter that selects them. Research runs again only when the spec the build selects differs from the parent's.
 	ParentID *string `json:"parent_id,omitzero"`
 	// Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
 	ReviewRounds *int64 `json:"review_rounds,omitzero"`
 	// Source specification format. Omission detects the format; GraphQL SDL needs graphql, and a GraphQL introspection result is stored as SDL.
 	SpecKind *BuildAPIBoxSnapshotRequestSpecKind `json:"spec_kind,omitzero"`
 	// Time limit for generation and validation in seconds, from 1 to 172800. Defaults to 43200 (twelve hours). Excludes queue wait, finalization, and any wait for the requester. Retries share the same deadline.
-	TimeoutSeconds *int64 `default:"43200" json:"timeout_seconds"`
+	TimeoutSeconds *int64 `json:"timeout_seconds,omitzero"`
 }
 
 func (b BuildAPIBoxSnapshotRequest) MarshalJSON() ([]byte, error) {

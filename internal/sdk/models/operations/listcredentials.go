@@ -9,20 +9,9 @@ import (
 
 type ListCredentialsRequest struct {
 	// Page size. Values below 1 use 50. Values above 200 use 200.
-	Limit *int64 `default:"50" queryParam:"style=form,explode=false,name=limit"`
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
-}
-
-func (l ListCredentialsRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListCredentialsRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (l *ListCredentialsRequest) GetLimit() *int64 {
