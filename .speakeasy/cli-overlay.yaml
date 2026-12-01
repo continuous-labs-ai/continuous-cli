@@ -27,7 +27,7 @@ actions:
     remove: true
   - target: $.paths.*.get.parameters[?(@.name == 'limit')].schema.default
     remove: true
-  # A wait command per Snapshot group. Speakeasy 1.806.0 or later generates it.
+  # A wait command per Snapshot group.
   - target: $
     update:
       x-speakeasy-cli-commands:

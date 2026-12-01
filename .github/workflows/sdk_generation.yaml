@@ -29,7 +29,7 @@ jobs:
       mode: pr
       set_version: ${{ github.event.inputs.set_version }}
     secrets:
-      github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      github_access_token: ${{ secrets.SPEAKEASY_GITHUB_TOKEN }}
       pr_creation_pat: ${{ secrets.SPEAKEASY_GITHUB_TOKEN }}
       speakeasy_api_key: ${{ secrets.SPEAKEASY_API_KEY }}
 
