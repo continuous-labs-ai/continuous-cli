@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
-	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/operations"
@@ -15,7 +14,7 @@ import (
 )
 
 var createCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource. The key is recorded before the build starts, so a retry never starts a second build."},
+	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource. The key is recorded before the build starts, so a retry never starts a second build."},
 	{FlagName: "document", FieldPath: "Body.Document", Kind: flagutil.FlagKindFileArray, Optional: true, Description: "Vendor documentation the builder and reviewer read before they start, as repeated file parts: UTF-8 text (.md, .txt, .html, .json, .yaml, .xml, .csv) or PDF (.pdf). The documents share the request body limit."},
 	{FlagName: "request", Shorthand: "r", FieldPath: "Body.Request", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `multipartForm:"name=request,json"`, Description: "Request as JSON [required]"},
 }
@@ -26,8 +25,12 @@ func initCreateCmd(parent *cobra.Command) error {
 		Use:     "create",
 		Short:   "Create MCP Box Snapshot",
 		Long:    "Starts an asynchronous build and returns the MCP Box Snapshot with status pending. Get the Snapshot until its status is ready, failed or canceled; MCP Boxes serve a ready one. The build makes an MCP server that answers from the API Box Snapshot it names, run in real time: with a credential, it copies the live MCP server at the credential's base_url; without one, the server its instructions or research name. Builds of every kind share one queue and the daily quota. Send multipart/form-data with a JSON part named request and optional file parts named document with vendor documentation. To build on a ready MCP Box Snapshot, set parent_id.",
-		Example: "  continuous mcpbox-snapshots create",
+		Example: "  continuous mcpbox-snapshots create --request '{}'",
+		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "create-mcpbox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, createCmdMeta)
 	if err := flagutil.ValidateMeta[operations.CreateMcpboxSnapshotRequest](createCmdMeta); err != nil {
@@ -42,14 +45,9 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, createCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, createCmdMeta); err != nil {
-			return err
-		}
-	}
 	req, err := flagutil.BuildRequest[operations.CreateMcpboxSnapshotRequest](cmd, createCmdMeta, "Body", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -70,7 +68,10 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.McpboxSnapshots.Create(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

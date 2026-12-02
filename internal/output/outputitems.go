@@ -9,19 +9,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-
-	"github.com/alpkeskin/gotoon"
-	"gopkg.in/yaml.v3"
 )
 
 // outputOneItem outputs a single item in the appropriate streaming format.
-func outputOneItem(out io.Writer, item interface{}, format, jqExpr string, colorize, first bool) error {
+func outputOneItem(out io.Writer, item interface{}, format, jqExpr string, colorize, jqRaw, first bool) error {
 	if jqExpr != "" {
 		results, err := ApplyJqFilter(item, jqExpr)
 		if err != nil {
 			return err
 		}
 		for _, r := range results {
+			if s, ok := r.(string); ok && jqRaw {
+				if _, err := fmt.Fprintln(out, s); err != nil {
+					return err
+				}
+				continue
+			}
 			data, err := json.Marshal(r)
 			if err != nil {
 				return err
@@ -50,13 +53,13 @@ func outputOneItem(out io.Writer, item interface{}, format, jqExpr string, color
 		if !first {
 			fmt.Fprintln(out, "---")
 		}
-		data, err := yaml.Marshal(item)
+		data, err := marshalYAML(item)
 		if err != nil {
 			return err
 		}
 		fmt.Fprint(out, string(data))
 	case "toon":
-		toonStr, err := gotoon.Encode(item)
+		toonStr, err := encodeTOON(item)
 		if err != nil {
 			return err
 		}
@@ -64,6 +67,13 @@ func outputOneItem(out io.Writer, item interface{}, format, jqExpr string, color
 			fmt.Fprintln(out)
 		}
 		fmt.Fprint(out, toonStr)
+	case "table":
+		if !first {
+			fmt.Fprintln(out)
+		}
+		if err := printTable(out, item); err != nil {
+			return prettyPrint(out, item, colorize)
+		}
 	default: // "pretty"
 		if !first {
 			fmt.Fprintln(out) // blank line between items

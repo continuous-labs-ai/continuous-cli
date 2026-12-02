@@ -4,6 +4,7 @@ package cli
 
 import (
 	"fmt"
+	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
@@ -13,7 +14,7 @@ import (
 // which propagates the value here (see cmd/continuous/main.go):
 //
 //	go build -ldflags "-X main.version=x.y.z" ./cmd/continuous
-var Version = "0.7.0"
+var Version = "0.8.0"
 
 // BuildTime is optionally set at build time via ldflags targeting the main package.
 var BuildTime string
@@ -29,21 +30,33 @@ The version defaults to the SDK version set during generation, but can be
 overridden at build time using Go linker flags:
 
   go build -ldflags "-X main.version=x.y.z -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)" ./cmd/continuous`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
 			}
-			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "continuous %s\n", Version); err != nil {
-				return err
-			}
-			if BuildTime != "" {
-				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Built: %s\n", BuildTime); err != nil {
-					return err
-				}
-			}
-			return nil
+			return printVersion(cmd)
 		},
 	}
 	parent.AddCommand(cmd)
+	return nil
+}
+
+func printVersion(cmd *cobra.Command) error {
+	if output.IsMachineMode(cmd) {
+		info := map[string]any{"name": "continuous", "version": Version}
+		if BuildTime != "" {
+			info["build_time"] = BuildTime
+		}
+		return output.LocalResult(cmd, info)
+	}
+	if _, err := fmt.Fprintf(cmd.OutOrStdout(), "continuous %s\n", Version); err != nil {
+		return err
+	}
+	if BuildTime != "" {
+		if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Built: %s\n", BuildTime); err != nil {
+			return err
+		}
+	}
 	return nil
 }

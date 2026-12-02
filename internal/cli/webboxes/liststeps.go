@@ -15,7 +15,7 @@ import (
 )
 
 var listStepsCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "Web Box ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box ID. [required]"},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 }
@@ -23,12 +23,16 @@ var listStepsCmdMeta = []flagutil.FlagMeta{
 // initListStepsCmd initializes the list-steps command.
 func initListStepsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "list-steps",
+		Use:     "list-steps [id]",
 		Short:   "List Web Box steps",
 		Long:    "Lists the Web Box's steps in order. Each request that changed state is one step; a request that only reads registers none. A Web Box that is not running returns 409 webbox_stopped.",
 		Example: "  continuous webboxes list-steps --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListStepsCmd,
 		Aliases: []string{"ls"},
+		Annotations: map[string]string{
+			"speakeasy_operation": "list-webbox-steps",
+		},
 	}
 	flagutil.RegisterFlags(cmd, listStepsCmdMeta)
 	if err := flagutil.ValidateMeta[operations.ListWebboxStepsRequest](listStepsCmdMeta); err != nil {
@@ -36,6 +40,14 @@ func initListStepsCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
 	cmd.Flags().Int("max-pages", 0, "Maximum number of pages to fetch when using --all (0 = no limit)")
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "Web Box ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for list-steps: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -45,14 +57,20 @@ func runListStepsCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, listStepsCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, listStepsCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
+	}
+	allPages, _ := flagutil.GetBoolFlag(cmd, "all")
+	maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if maxPages < 0 {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages must be zero or greater"))
+	}
+	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
 	req, err := flagutil.BuildRequest[operations.ListWebboxStepsRequest](cmd, listStepsCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -70,27 +88,45 @@ func runListStepsCmd(cmd *cobra.Command, args []string) error {
 	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
 		return err
 	}
-	if allPages, _ := flagutil.GetBoolFlag(cmd, "all"); allPages && !client.IsDryRun(cmd) {
-		maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if allPages && !client.IsDryRun(cmd) {
 		res, err := s.Webboxes.ListSteps(cmd.Context(), *req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
-		return output.PaginatedResult(cmd, res, "ListBoxStepsResponse", "", maxPages)
+		return output.PaginatedResult(cmd, res, "ListBoxStepsResponse", "", maxPages, output.PaginationProbe{
+			Type:        "cursor",
+			CursorKind:  "string",
+			NextCursor:  "$.next_cursor",
+			NextURL:     "",
+			Results:     "",
+			HasLimit:    false,
+			Transformed: false,
+		})
 	}
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Webboxes.ListSteps(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}
+	morePages := output.HasMorePages(res, output.PaginationProbe{
+		Type:       "cursor",
+		CursorKind: "string",
+		NextCursor: "$.next_cursor",
+		NextURL:    "",
+		Results:    "",
+		HasLimit:   false,
+	})
 
 	if err := output.Result(cmd, res); err != nil {
 		return err
 	}
-	if output.HasMorePages(res) {
-		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or use --cursor for manual pagination.")
+	if morePages && !client.IsDryRun(cmd) && !output.IsMachineMode(cmd) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or --cursor for manual pagination.")
 	}
 	return nil
 }

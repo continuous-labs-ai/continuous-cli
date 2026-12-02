@@ -3,31 +3,49 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
-	"github.com/charmbracelet/huh"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
+	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
+	"github.com/continuous-labs-ai/continuous-cli/internal/forms"
+	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/spf13/cobra"
-	"golang.org/x/term"
-	"os"
 )
 
 // initAuthCmd registers the auth command group with login, whoami, and logout subcommands.
 func initAuthCmd(parent *cobra.Command) error {
-	authCmd := &cobra.Command{
-		Use:   "auth",
-		Short: "Manage authentication credentials",
-		Long: `Manage authentication credentials for continuous.
+	var authCmd *cobra.Command
+	for _, existing := range parent.Commands() {
+		if existing.Name() == "auth" || existing.HasAlias("auth") {
+			authCmd = existing
+			break
+		}
+	}
+	if authCmd == nil {
+		authCmd = &cobra.Command{
+			Use:   "auth",
+			Short: "Manage authentication credentials",
+			Long: `Manage authentication credentials for continuous.
 
 Subcommands:
   login   - Interactively configure credentials
   whoami  - Display current authentication status
   logout  - Clear all stored credentials`,
+		}
+		parent.AddCommand(authCmd)
 	}
-	parent.AddCommand(authCmd)
 
-	authCmd.AddCommand(&cobra.Command{
+	addAuthSubcommand := func(sub *cobra.Command) {
+		for _, existing := range authCmd.Commands() {
+			if existing.Name() == sub.Name() || existing.HasAlias(sub.Name()) {
+				return
+			}
+		}
+		authCmd.AddCommand(sub)
+	}
+
+	addAuthSubcommand(&cobra.Command{
 		Use:   "login",
 		Short: "Interactively configure authentication credentials",
 		Long: `Interactively configure authentication credentials for continuous.
@@ -36,10 +54,17 @@ with a config file fallback.
 
 All fields are optional — press Enter to skip any field you don't need.
 Use the configure command for both authentication and global parameters.`,
-		RunE: runAuthLoginCmd,
+		Annotations: map[string]string{
+			"speakeasy_settings_command": "true",
+			"speakeasy_help_settings":    "api-key-auth",
+			"speakeasy_help_see_also":    "configure,whoami,auth logout",
+		},
+		Example: "  continuous auth login\n  continuous auth login --api-key-auth \"$CONTINUOUS_API_KEY_AUTH\"",
+		Args:    cobra.NoArgs,
+		RunE:    runAuthLoginCmd,
 	})
 
-	authCmd.AddCommand(&cobra.Command{
+	addAuthSubcommand(&cobra.Command{
 		Use:   "whoami",
 		Short: "Display current authentication configuration",
 		Long: `Display the currently configured settings and their sources.
@@ -47,49 +72,44 @@ Use the configure command for both authentication and global parameters.`,
 Sources are shown as:
   [flag]    - Set via command line flag
   [env]     - Set via environment variable (CONTINUOUS_*)
-  [keyring] - Set via OS keychain (stored by login/configure command)
+  [keyring] - Set via OS credential store: macOS Keychain, Windows Credential Manager or Secret Service (stored by login/configure command)
   [config]  - Set via config file (~/.config/continuous/config.yaml)
   [unset]   - Not configured
 
 Credential values are masked for security.`,
-		RunE: runWhoamiCmd,
+		Annotations: map[string]string{"speakeasy_settings_command": "true"},
+		Args:        cobra.NoArgs,
+		RunE:        runWhoamiCmd,
 	})
 
-	authCmd.AddCommand(&cobra.Command{
+	addAuthSubcommand(&cobra.Command{
 		Use:   "logout",
 		Short: "Clear all stored authentication credentials",
 		Long: `Clear all stored authentication credentials from both the OS keychain and config file.
 
 This removes all credentials previously set via auth login or configure.`,
-		RunE: runAuthLogoutCmd,
+		Annotations: map[string]string{"speakeasy_settings_command": "true"},
+		Args:        cobra.NoArgs,
+		RunE:        runAuthLogoutCmd,
 	})
 
 	return nil
 }
 
-// runAuthLoginCmd executes the auth login command using huh forms.
+// runAuthLoginCmd executes the auth login command using guided forms.
 func runAuthLoginCmd(cmd *cobra.Command, args []string) error {
-	// Agent mode: reject interactive auth login — agents should use env vars/flags.
-	if output.IsAgentMode() {
-		return output.AgentModeError(cmd,
-			"auth_login_blocked",
-			"the 'auth login' command is interactive and cannot be used in agent mode",
-			[]string{
-				fmt.Sprintf("Set credentials via environment variables (prefix: %s_)", "CONTINUOUS"),
-				"Pass credentials directly as CLI flags for each command",
-				fmt.Sprintf("Run '%s auth whoami' to verify current authentication", "continuous"),
-			},
-		)
+	if dryRunLocalNoop(cmd, "auth login changes local credentials only (no API request); nothing was changed.") {
+		return nil
 	}
-
 	cfg := config.GetConfig()
 	if cfg == nil {
 		cfg = &config.Config{}
 	}
 
 	keychainStored := false
+	formMode := interactive.Resolve(cmd).SetupFormMode(flagutil.AnyFlagChanged(cmd, "api-key-auth"))
 
-	if noInteractive, _ := cmd.Flags().GetBool("no-interactive"); noInteractive {
+	if formMode == interactive.FormOff {
 		// Non-interactive: store any explicitly-set flags without prompting
 		changed := false
 		if f := cmd.Flags().Lookup("api-key-auth"); f != nil && f.Changed {
@@ -101,28 +121,23 @@ func runAuthLoginCmd(cmd *cobra.Command, args []string) error {
 		}
 
 		if !changed {
-			return fmt.Errorf("no flags provided; use flags to set credentials non-interactively, or remove --no-interactive")
+			return flagutil.WithCLIValidation(fmt.Errorf("no flags provided; use flags to store credentials in %s, or pass --interactive to open the form", config.GetConfigPath()))
 		}
 	} else {
 
 		var authApiKeyAuth string
 
-		accessible := !authIsInteractive(cmd)
+		accessible := formMode == interactive.FormAccessible
 
-		fields := []huh.Field{
-			huh.NewInput().
+		fields := []*forms.Field{
+			forms.NewInput(&authApiKeyAuth).
 				Title("Use a Continuous API key. Send it in the Authorization header as a Bearer token.").
 				Description("--api-key-auth").
-				EchoMode(huh.EchoModePassword).
-				Placeholder(maskSecret(config.GetStoredSecret("api-key-auth", cfg.Security.ApiKeyAuth))).
-				Value(&authApiKeyAuth),
+				Password().
+				Placeholder(maskSecret(config.GetStoredSecret("api-key-auth", cfg.Security.ApiKeyAuth))),
 		}
 
-		form := huh.NewForm(huh.NewGroup(fields...)).
-			WithAccessible(accessible).
-			WithTheme(authFormTheme()).
-			WithWidth(authFormWidth()).
-			WithShowHelp(false)
+		form := forms.New(forms.NewPage("", fields...)).Accessible(accessible).IO(cmd.InOrStdin(), cmd.OutOrStdout())
 
 		if err := form.Run(); err != nil {
 			return fmt.Errorf("auth login: %w", err)
@@ -140,7 +155,13 @@ func runAuthLoginCmd(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to save configuration: %w", err)
 	}
 
-	out := cmd.OutOrStderr()
+	if output.IsMachineMode(cmd) {
+		return output.LocalResult(cmd, map[string]any{
+			"config_file":     config.GetConfigPath(),
+			"keychain_stored": keychainStored,
+		})
+	}
+	out := cmd.OutOrStdout()
 	if keychainStored {
 		fmt.Fprintln(out, "Secret credentials stored in OS keychain")
 	}
@@ -150,92 +171,40 @@ func runAuthLoginCmd(cmd *cobra.Command, args []string) error {
 
 // runAuthLogoutCmd clears all stored authentication credentials.
 func runAuthLogoutCmd(cmd *cobra.Command, args []string) error {
+	if dryRunLocalNoop(cmd, "auth logout removes local credentials only (no API request); nothing was changed.") {
+		return nil
+	}
 	cfg := config.GetConfig()
 	if cfg == nil {
 		cfg = &config.Config{}
 	}
 
-	if config.KeyringAvailable() {
-		_ = config.DeleteKeyringValue("api-key-auth")
+	var keychainErrs []error
+	if err := config.DeleteStoredSecret("api-key-auth"); err != nil {
+		keychainErrs = append(keychainErrs, fmt.Errorf("--api-key-auth: %w", err))
 	}
 	cfg.Security.ApiKeyAuth = ""
 
 	if err := config.SaveConfig(cfg); err != nil {
 		return fmt.Errorf("failed to save configuration: %w", err)
 	}
+	if err := errors.Join(keychainErrs...); err != nil {
+		return fmt.Errorf("credentials were cleared from the config file, but removing them from the OS keychain failed: %w", err)
+	}
 
+	if output.IsMachineMode(cmd) {
+		return output.LocalResult(cmd, map[string]any{
+			"config_file":      config.GetConfigPath(),
+			"cleared":          true,
+			"keychain_cleared": config.KeyringAvailable(),
+		})
+	}
 	out := cmd.OutOrStdout()
-	fmt.Fprintln(out, "All authentication credentials have been cleared.")
+	if !config.KeyringAvailable() {
+		fmt.Fprintln(out, "Authentication credentials have been cleared from the config file; the OS keychain was skipped, so credentials stored there (if any) were kept.")
+	} else {
+		fmt.Fprintln(out, "All authentication credentials have been cleared.")
+	}
 	fmt.Fprintf(out, "Configuration saved to %s\n", config.GetConfigPath())
 	return nil
-}
-
-// authIsInteractive returns true when the auth command should use rich TUI forms.
-// When false, huh falls back to accessible text prompts (line-by-line stdin/stdout).
-// Agent mode forces accessible mode — agents should never see TUI rendering.
-func authIsInteractive(cmd *cobra.Command) bool {
-	if noInteractive, _ := cmd.Flags().GetBool("no-interactive"); noInteractive {
-		return false
-	}
-	if output.IsAgentMode() {
-		return false
-	}
-	return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd()))
-}
-
-// authFormTheme builds the form theme for auth login.
-func authFormTheme() *huh.Theme {
-	t := *huh.ThemeBase()
-
-	accent := lipgloss.Color("#38BDF8")
-	dimmed := lipgloss.Color("#64748B")
-	subtle := lipgloss.Color("#475569")
-	errColor := lipgloss.Color("#F87171")
-	greenColor := lipgloss.Color("#4ADE80")
-
-	t.Focused.Base = t.Focused.Base.
-		BorderLeft(true).
-		BorderStyle(lipgloss.ThickBorder()).
-		BorderForeground(accent).
-		PaddingLeft(1)
-	t.Focused.Title = t.Focused.Title.Foreground(accent).Bold(true)
-	t.Focused.Description = t.Focused.Description.Foreground(dimmed).Italic(true)
-	t.Focused.ErrorIndicator = t.Focused.ErrorIndicator.Foreground(errColor)
-	t.Focused.ErrorMessage = t.Focused.ErrorMessage.Foreground(errColor)
-	t.Focused.SelectSelector = t.Focused.SelectSelector.Foreground(accent).SetString("> ")
-	t.Focused.SelectedOption = t.Focused.SelectedOption.Foreground(accent).Bold(true)
-	t.Focused.SelectedPrefix = lipgloss.NewStyle().Foreground(greenColor).SetString("✓ ").Bold(true)
-	t.Focused.UnselectedPrefix = lipgloss.NewStyle().SetString("  ")
-	t.Focused.FocusedButton = t.Focused.FocusedButton.Background(accent).Foreground(lipgloss.Color("#FFFFFF"))
-	t.Focused.BlurredButton = t.Focused.BlurredButton.Background(subtle)
-	t.Focused.Next = t.Focused.FocusedButton
-
-	t.Focused.TextInput.Cursor = t.Focused.TextInput.Cursor.Foreground(accent)
-	t.Focused.TextInput.Placeholder = t.Focused.TextInput.Placeholder.Foreground(subtle).Italic(true)
-	t.Focused.TextInput.Prompt = t.Focused.TextInput.Prompt.Foreground(accent)
-
-	t.Blurred.Base = t.Blurred.Base.
-		BorderLeft(true).
-		BorderStyle(lipgloss.ThickBorder()).
-		BorderForeground(subtle).
-		PaddingLeft(1)
-	t.Blurred.Title = t.Blurred.Title.Foreground(dimmed)
-	t.Blurred.Description = t.Blurred.Description.Foreground(subtle).Italic(true)
-	t.Blurred.TextInput.Text = t.Blurred.TextInput.Text.Foreground(dimmed)
-	t.Blurred.TextInput.Placeholder = t.Blurred.TextInput.Placeholder.Foreground(subtle).Italic(true)
-	t.Blurred.SelectedOption = t.Blurred.SelectedOption.Foreground(dimmed)
-	t.Blurred.SelectSelector = t.Blurred.SelectSelector.Foreground(dimmed)
-	t.Blurred.SelectedPrefix = lipgloss.NewStyle().Foreground(dimmed).SetString("✓ ")
-	t.Blurred.UnselectedPrefix = lipgloss.NewStyle().SetString("  ")
-
-	return &t
-}
-
-// authFormWidth returns the terminal width for sizing huh forms.
-func authFormWidth() int {
-	width, _, err := term.GetSize(int(os.Stdout.Fd()))
-	if err != nil || width <= 0 {
-		width = 80
-	}
-	return width
 }

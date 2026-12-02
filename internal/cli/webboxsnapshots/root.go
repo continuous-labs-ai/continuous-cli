@@ -9,9 +9,11 @@ import (
 
 func InitWebboxSnapshotsRoot(parent *cobra.Command) error {
 	var WebboxSnapshotsCmd = &cobra.Command{
-		Use:   "webbox-snapshots",
-		Short: "Build Web Box Snapshots from a vendor's live web app, or use the catalog's",
-		Long:  "Build Web Box Snapshots from a vendor's live web app, or use the catalog's. Web Boxes start from a ready Snapshot.",
+		Use:         "webbox-snapshots",
+		Short:       "Build Web Box Snapshots from a vendor's live web app, or use the catalog's",
+		Long:        "Build Web Box Snapshots from a vendor's live web app, or use the catalog's. Web Boxes start from a ready Snapshot.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

@@ -5,14 +5,38 @@
 package output
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"io"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spyzhov/ajson"
 
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
 )
+
+// PaginationProbe describes the server-provided continuation value for an operation.
+type PaginationProbe struct {
+	Type       string
+	CursorKind string
+	NextCursor string
+	NextURL    string
+	Results    string
+	HasLimit   bool
+	// Transformed marks operations whose response is transformed after
+	// decoding, so pages must render from the typed value, not the wire bytes.
+	Transformed bool
+}
+
+type paginationContinuation struct {
+	key     string
+	kind    string
+	display string
+}
 
 // PaginatedResult streams all pages from a paginated response, outputting items
 // incrementally. contentFieldName is the Go field name of the content on the
@@ -21,20 +45,38 @@ import (
 // When resultsFieldName is empty (cursor/URL pagination without explicit results),
 // the entire content object is output per page. maxPages limits pagination depth
 // (0 = unlimited).
-func PaginatedResult(cmd *cobra.Command, res interface{}, contentFieldName, resultsFieldName string, maxPages int) error {
+func PaginatedResult(cmd *cobra.Command, res interface{}, contentFieldName, resultsFieldName string, maxPages int, probe PaginationProbe) error {
+	if flagutil.DidDryRunRequest(cmd) {
+		return nil
+	}
 	ctx := cmd.Context()
 	out := cmd.OutOrStdout()
 	format := resolveOutputFormat(cmd)
 	colorFlag, _ := flagutil.GetStringFlag(cmd, "color")
 	colorize := ShouldColorize(colorFlag)
 	jqExpr, _ := flagutil.GetStringFlag(cmd, "jq")
+	jqRaw := jqRawOutput(cmd)
+	rawJSON := WantsRawJSON(cmd) && !probe.Transformed
 
 	first := true
 	pageCount := 0
+	seenContinuations := make(map[string]struct{})
+	collectRows := format == "table" && jqExpr == "" && resultsFieldName != ""
+	var rows reflect.Value
+	flushRows := func(partial bool) error {
+		if !rows.IsValid() || (partial && rows.Len() == 0) {
+			return nil
+		}
+		if err := printTable(out, rows.Interface()); err != nil {
+			return prettyPrint(out, rows.Interface(), colorize)
+		}
+		return nil
+	}
 	for page := res; page != nil; {
 		// Check for context cancellation (ctrl+C)
 		select {
 		case <-ctx.Done():
+			_ = flushRows(true)
 			return ctx.Err()
 		default:
 		}
@@ -47,50 +89,233 @@ func PaginatedResult(cmd *cobra.Command, res interface{}, contentFieldName, resu
 			}
 			v = v.Elem()
 		}
+		handledRaw := false
+		if rawJSON {
+			var err error
+			handledRaw, err = outputRawPage(out, page, resultsFieldName != "", probe.Results, jqExpr, colorize, jqRaw)
+			if err != nil {
+				return err
+			}
+			if handledRaw {
+				first = false
+			}
+		}
 		content := extractResultContent(page)
-		if content != nil {
+		if content != nil && !handledRaw {
 			if resultsFieldName != "" {
 				// Stream individual items from the results array
 				contentVal := v.FieldByName(contentFieldName)
 				if contentVal.IsValid() && !((contentVal.Kind() == reflect.Ptr || contentVal.Kind() == reflect.Interface) && contentVal.IsNil()) {
 					itemsVal := extractFieldByPath(contentVal, resultsFieldName)
 					if itemsVal.IsValid() && itemsVal.Kind() == reflect.Slice {
-						for i := 0; i < itemsVal.Len(); i++ {
-							item := itemsVal.Index(i).Interface()
-							if err := outputOneItem(out, item, format, jqExpr, colorize, first); err != nil {
-								return err
+						if collectRows && derefType(itemsVal.Type().Elem()).Kind() != reflect.Struct {
+							collectRows = false
+						}
+						if collectRows {
+							if !rows.IsValid() {
+								rows = reflect.MakeSlice(itemsVal.Type(), 0, itemsVal.Len())
 							}
-							first = false
+							rows = reflect.AppendSlice(rows, itemsVal)
+						} else {
+							for i := 0; i < itemsVal.Len(); i++ {
+								if err := outputOneItem(out, itemsVal.Index(i).Interface(), format, jqExpr, colorize, jqRaw, first); err != nil {
+									return err
+								}
+								first = false
+							}
 						}
 					}
 				}
 			} else {
 				// No results field path — output the entire content per page
-				if err := outputOneItem(out, content, format, jqExpr, colorize, first); err != nil {
+				if err := outputOneItem(out, content, format, jqExpr, colorize, jqRaw, first); err != nil {
 					return err
 				}
 				first = false
 			}
 		}
 
+		if failure := outcomeResultFailure(cmd, page); failure != nil {
+			_ = flushRows(true)
+			return Error(cmd, failure)
+		}
+
 		pageCount++
 		if maxPages > 0 && pageCount >= maxPages {
-			// Check if there are more pages before warning about truncation
-			next, _ := callNext(page)
-			if next != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Warning: output truncated at %d pages (--max-pages). More results may be available.\n", maxPages)
+			if HasMorePages(page, probe) && !IsMachineMode(cmd) {
+				fmt.Fprintf(cmd.ErrOrStderr(), "Stopped after %d pages (--max-pages); more results may be available.", maxPages)
+				fmt.Fprintln(cmd.ErrOrStderr())
 			}
 			break
+		}
+
+		if continuation, ok := extractPaginationContinuation(page, probe); ok {
+			if _, seen := seenContinuations[continuation.key]; seen {
+				err := fmt.Errorf("pagination did not advance: the server repeated continuation %s %s", continuation.kind, continuation.display)
+				_ = flushRows(true)
+				return CLIError(cmd, WithCLIReason(err, ReasonCLIProtocol))
+			}
+			seenContinuations[continuation.key] = struct{}{}
 		}
 
 		// Get next page via SDK's Next() closure
 		var err error
 		page, err = callNext(page)
 		if err != nil {
+			_ = flushRows(true)
 			return Error(cmd, err)
 		}
 	}
+	return flushRows(false)
+}
+
+// outputRawPage prints a page from its response bytes so fields the SDK does
+// not model survive. It returns false when the page cannot be read that way
+// and the typed path should render it instead.
+func outputRawPage(out io.Writer, page interface{}, itemsOnly bool, resultsPath, jqExpr string, colorize, jqRaw bool) (bool, error) {
+	rawBody := peekRawBody(page)
+	if len(rawBody) == 0 || !json.Valid(rawBody) {
+		return false, nil
+	}
+	if !itemsOnly {
+		return true, outputRawItem(out, rawBody, jqExpr, colorize, jqRaw)
+	}
+	if resultsPath == "" {
+		return false, nil
+	}
+	root, err := ajson.Unmarshal(rawBody)
+	if err != nil {
+		return false, nil
+	}
+	results, err := ajson.Eval(root, resultsPath)
+	if err != nil {
+		return false, nil
+	}
+	if results.IsNull() {
+		return true, nil
+	}
+	if !results.IsArray() {
+		return false, nil
+	}
+	items, err := results.GetArray()
+	if err != nil {
+		return false, nil
+	}
+	sources := make([][]byte, 0, len(items))
+	for _, item := range items {
+		source := item.Source()
+		if source == nil {
+			return false, nil
+		}
+		sources = append(sources, source)
+	}
+	for _, source := range sources {
+		if err := outputRawItem(out, source, jqExpr, colorize, jqRaw); err != nil {
+			return true, err
+		}
+	}
+	return true, nil
+}
+
+func outputRawItem(out io.Writer, raw []byte, jqExpr string, colorize, jqRaw bool) error {
+	if jqExpr != "" {
+		var data interface{}
+		if err := json.Unmarshal(raw, &data); err != nil {
+			return fmt.Errorf("failed to parse response JSON for jq: %w", err)
+		}
+		return outputOneItem(out, data, "json", jqExpr, colorize, jqRaw, false)
+	}
+	var compacted bytes.Buffer
+	if err := json.Compact(&compacted, raw); err != nil {
+		return fmt.Errorf("failed to parse response JSON: %w", err)
+	}
+	printJSON(out, compacted.Bytes(), colorize)
 	return nil
+}
+
+func extractPaginationContinuation(res interface{}, probe PaginationProbe) (paginationContinuation, bool) {
+	rawBody := peekRawBody(res)
+	if len(rawBody) == 0 {
+		return paginationContinuation{}, false
+	}
+	b, err := ajson.Unmarshal(rawBody)
+	if err != nil {
+		return paginationContinuation{}, false
+	}
+	if (probe.Type == "cursor" || probe.Type == "url") && probe.Results != "" {
+		results, err := ajson.Eval(b, probe.Results)
+		if err != nil || !results.IsArray() {
+			return paginationContinuation{}, false
+		}
+		items, err := results.GetArray()
+		if err != nil || len(items) == 0 {
+			return paginationContinuation{}, false
+		}
+	}
+
+	switch probe.Type {
+	case "cursor":
+		if probe.NextCursor == "" {
+			return paginationContinuation{}, false
+		}
+		node, err := ajson.Eval(b, probe.NextCursor)
+		if err != nil {
+			return paginationContinuation{}, false
+		}
+		if node.IsNumeric() {
+			value, err := node.GetNumeric()
+			if err != nil {
+				return paginationContinuation{}, false
+			}
+			// Key on the value the SDK sends: it truncates numeric cursors for string and integer kinds.
+			var formatted string
+			switch probe.CursorKind {
+			case "string":
+				formatted = strconv.FormatFloat(value, 'f', 0, 64)
+			case "integer":
+				formatted = strconv.FormatInt(int64(value), 10)
+			default:
+				formatted = strconv.FormatFloat(value, 'g', -1, 64)
+			}
+			return paginationContinuation{
+				key:     "cursor:number:" + formatted,
+				kind:    "cursor",
+				display: formatted,
+			}, true
+		}
+		if !node.IsString() {
+			return paginationContinuation{}, false
+		}
+		value, err := node.GetString()
+		if err != nil || strings.TrimSpace(value) == "" {
+			return paginationContinuation{}, false
+		}
+		return paginationContinuation{
+			key:     "cursor:string:" + value,
+			kind:    "cursor",
+			display: strconv.Quote(value),
+		}, true
+
+	case "url":
+		if probe.NextURL == "" {
+			return paginationContinuation{}, false
+		}
+		node, err := ajson.Eval(b, probe.NextURL)
+		if err != nil || !node.IsString() {
+			return paginationContinuation{}, false
+		}
+		value, err := node.GetString()
+		if err != nil || value == "" {
+			return paginationContinuation{}, false
+		}
+		return paginationContinuation{
+			key:     "url:" + value,
+			kind:    "URL",
+			display: strconv.Quote(value),
+		}, true
+	}
+
+	return paginationContinuation{}, false
 }
 
 // callNext invokes the Next() pagination closure on a response envelope via reflection.
@@ -127,21 +352,14 @@ func callNext(res interface{}) (interface{}, error) {
 	return results[0].Interface(), nil
 }
 
-// HasMorePages checks if a paginated response has a non-nil Next closure,
-// indicating more pages are available. Does not make any API calls.
-func HasMorePages(res interface{}) bool {
-	v := reflect.ValueOf(res)
-	if v.Kind() == reflect.Ptr {
-		if v.IsNil() {
-			return false
-		}
-		v = v.Elem()
-	}
-	if v.Kind() != reflect.Struct {
+// HasMorePages never calls Next; offset/limit probes always report false.
+func HasMorePages(res interface{}, probe PaginationProbe) bool {
+	// Next also compares the results length with the runtime limit, which the probe lacks.
+	if probe.Results != "" && probe.HasLimit {
 		return false
 	}
-	nextField := v.FieldByName("Next")
-	return nextField.IsValid() && nextField.Kind() == reflect.Func && !nextField.IsNil()
+	_, ok := extractPaginationContinuation(res, probe)
+	return ok
 }
 
 // extractFieldByPath navigates a reflect.Value by dot-delimited Go field names.

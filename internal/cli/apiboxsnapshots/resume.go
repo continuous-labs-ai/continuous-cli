@@ -15,25 +15,44 @@ import (
 )
 
 var resumeCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Snapshot ID. [required]"},
 	{FlagName: "add-seconds", Shorthand: "a", FieldPath: "Body.AddSeconds", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Seconds to add to a build that waits for more time, from 1 to the largest timeout_seconds a build request accepts. Required for a build whose build.waiting.type is time_limit, and refused for any other wait. The build's time limit with every addition is at most 259200 seconds (72 hours)."},
-	{FlagName: "message", Shorthand: "m", FieldPath: "Body.Message", Kind: flagutil.FlagKindString, Optional: true, Description: "A message for the build, such as what changed while it waited. The agent of the stage that resumes, such as the builder, research, review or QA, reads it once, at its next turn. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000."},
+	{FlagName: "message", Shorthand: "m", FieldPath: "Body.Message", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 16384, Description: "A message for the build, such as what changed while it waited. The agent of the stage that resumes, such as the builder, research, review or QA, reads it once, at its next turn. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000."},
 }
 
 // initResumeCmd initializes the resume command.
 func initResumeCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "resume",
+		Use:     "resume [id]",
 		Short:   "Resume API Box Snapshot build",
 		Long:    "Resumes a build that waits, as build.waiting reports: because its live system rejected its credentials, rate limited its calls or could not be reached, because its model or sandbox provider was unavailable, for more time after it used its time limit, or because it was paused. For a credential wait, refresh each credential it names with PATCH /v1/credentials/{id} first. For a rate-limit wait, resume once the rate limit resets. For an unavailable wait, resume once what the wait's reason names can be reached. The build then tries it again and continues where it stopped, or waits again if it still fails. A paused build continues where it stopped. A resume after a pause, before build.waiting shows it, cancels the pause or ends it as soon as it shows. For a wait for more time, send add_seconds: the build continues where it stopped, with that much time from the resume. To tell the build what changed while it waited, send message: the agent of the stage that resumes, such as the builder or QA, reads it once. Returns the Snapshot, still building. A wait does not count toward the build's time limit: a build resumed from a live wait has the time it had left when it began waiting. A build that is not waiting returns 409 apibox_snapshot_not_waiting.",
 		Example: "  continuous apibox-snapshots resume --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runResumeCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "resume-apibox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, resumeCmdMeta)
 	if err := flagutil.ValidateMeta[operations.ResumeApiboxSnapshotRequest](resumeCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for resume: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Required: false, Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, resumeCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for resume: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for resume: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -43,14 +62,15 @@ func runResumeCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, resumeCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, resumeCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "resume-apibox-snapshot")
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.ResumeApiboxSnapshotRequest](cmd, resumeCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -71,7 +91,10 @@ func runResumeCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.ApiboxSnapshots.Resume(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

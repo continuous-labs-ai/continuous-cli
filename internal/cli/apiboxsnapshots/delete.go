@@ -15,21 +15,33 @@ import (
 )
 
 var deleteCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "API Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "API Box Snapshot ID. [required]"},
 }
 
 // initDeleteCmd initializes the delete command.
 func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "delete",
+		Use:     "delete [id]",
 		Short:   "Delete API Box Snapshot",
 		Long:    "Deletes an API Box Snapshot. A build that is still pending or building is canceled first. A Snapshot that API Boxes started from, or that MCP Box Snapshots or Web Box Snapshots name, returns 409 apibox_snapshot_in_use; delete those first. While a build that names it as parent_id is pending or building, it returns 409 apibox_snapshot_parent_in_use; retry after the build finishes. Catalog Snapshots cannot be deleted.",
 		Example: "  continuous apibox-snapshots delete --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "delete-apibox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.DeleteApiboxSnapshotRequest](deleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for delete: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "API Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "API Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for delete: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,14 +52,12 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, deleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, deleteCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.DeleteApiboxSnapshotRequest](cmd, deleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -68,7 +78,10 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.ApiboxSnapshots.Delete(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

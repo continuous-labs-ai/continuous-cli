@@ -15,26 +15,45 @@ import (
 )
 
 var cloneCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "Source Snapshot ID. [required]"},
-	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original clone; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new clone. Keys are scoped to the target workspace."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, Description: "Name for the clone. Defaults to the source Snapshot's name."},
-	{FlagName: "target-workspace-id", Shorthand: "t", FieldPath: "Body.TargetWorkspaceID", Kind: flagutil.FlagKindString, Required: true, Description: "Workspace that receives the clone. It must differ from the source workspace. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^mbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Source Snapshot ID. [required]"},
+	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original clone; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new clone. Keys are scoped to the target workspace."},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 128, Description: "Name for the clone. Defaults to the source Snapshot's name."},
+	{FlagName: "target-workspace-id", Shorthand: "t", FieldPath: "Body.TargetWorkspaceID", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Pattern: "^ws_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Workspace that receives the clone. It must differ from the source workspace. [required]"},
 }
 
 // initCloneCmd initializes the clone command.
 func initCloneCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "clone",
+		Use:     "clone [id]",
 		Short:   "Clone MCP Box Snapshot",
 		Long:    "Creates a ready copy of a ready MCP Box Snapshot in another workspace, without a build. The clone has a new ID and the source's artifact, documents and saved state; the source is unchanged. The clone records no credentials, since they belong to the source workspace, and no parent or source Snapshot. An API Box Snapshot of the source workspace that the MCP Box Snapshot was built against is cloned with it, and the clone is built against the copy; a catalog one is kept. The source is the caller's workspace. An API key may clone into any other workspace of its organization.",
 		Example: "  continuous mcpbox-snapshots clone --id <id> --target-workspace-id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runCloneCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "clone-mcpbox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, cloneCmdMeta)
 	if err := flagutil.ValidateMeta[operations.CloneMcpboxSnapshotRequest](cloneCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for clone: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Required: false, Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, cloneCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for clone: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Source Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "Source Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for clone: %w", err)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -44,14 +63,15 @@ func runCloneCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, cloneCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, cloneCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "clone-mcpbox-snapshot")
+	}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.CloneMcpboxSnapshotRequest](cmd, cloneCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -72,7 +92,10 @@ func runCloneCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.McpboxSnapshots.Clone(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

@@ -9,9 +9,11 @@ import (
 
 func InitMcpboxesRoot(parent *cobra.Command) error {
 	var McpboxesCmd = &cobra.Command{
-		Use:   "mcpboxes",
-		Short: "Start MCP Boxes from MCP Box Snapshots",
-		Long:  "Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.",
+		Use:         "mcpboxes",
+		Short:       "Start MCP Boxes from MCP Box Snapshots",
+		Long:        "Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

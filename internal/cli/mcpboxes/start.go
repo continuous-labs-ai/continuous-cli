@@ -15,21 +15,33 @@ import (
 )
 
 var startCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "MCP Box ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^mbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "MCP Box ID. [required]"},
 }
 
 // initStartCmd initializes the start command.
 func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "start",
+		Use:     "start [id]",
 		Short:   "Start MCP Box",
 		Long:    "Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.",
 		Example: "  continuous mcpboxes start --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "start-mcpbox",
+		},
 	}
 	flagutil.RegisterFlags(cmd, startCmdMeta)
 	if err := flagutil.ValidateMeta[operations.StartMcpboxRequest](startCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for start: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "MCP Box ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "MCP Box ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for start: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,14 +52,12 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, startCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, startCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.StartMcpboxRequest](cmd, startCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -68,7 +78,10 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Mcpboxes.Start(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

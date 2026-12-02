@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxsnapshots"
@@ -11,14 +12,18 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxsnapshots"
+	"github.com/continuous-labs-ai/continuous-cli/internal/clierrors"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
 	"github.com/continuous-labs-ai/continuous-cli/internal/explorer"
+	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
+	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"golang.org/x/term"
 	"os"
+	"os/signal"
 	"strings"
 )
 
@@ -29,6 +34,10 @@ var rootCmd *cobra.Command
 func NewRootCommand() (*cobra.Command, error) {
 	cobra.AddTemplateFunc("groupedFlagUsages", groupedFlagUsages)
 	cobra.AddTemplateFunc("groupedGlobalFlagUsages", groupedGlobalFlagUsages)
+	cobra.AddTemplateFunc("compactHelpDefaults", compactHelpDefaults)
+	cobra.AddTemplateFunc("compactHelpSettings", compactHelpSettings)
+	cobra.AddTemplateFunc("compactHelpFooter", compactHelpFooter)
+	cobra.AddTemplateFunc("compactRootHelpFooter", compactRootHelpFooter)
 	rootCmd := &cobra.Command{
 		Use:           "continuous",
 		Short:         "Continuous API: Start API Boxes, Web Boxes and MCP Boxes from Snapshots",
@@ -39,19 +48,45 @@ func NewRootCommand() (*cobra.Command, error) {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())
 			}
+			if compactHelpGlobalRequested(cmd) {
+				return output.WriteHelp(cmd, "Global flags (apply to every command):\n\n"+renderGroupedFlags(cmd.Root().PersistentFlags(), "Global Flags")+"\n")
+			}
 			return cmd.Help()
 		},
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if compactHelpGlobalRequested(cmd) {
+				return nil
+			}
 			if usage.UsageRequested(cmd) {
 				return nil
+			}
+			if err := flagutil.ValidateOutputFormatFlag(cmd, output.Formats); err != nil {
+				return err
+			}
+			if err := flagutil.ValidateEnumFlag(cmd, "color", []string{"auto", "always", "never"}); err != nil {
+				return err
+			}
+			if err := output.ValidateJqFlag(cmd); err != nil {
+				return err
 			}
 			if err := config.Init("continuous", "CONTINUOUS"); err != nil {
 				return err
 			}
+			config.SetKeyringWarningOutput(cmd.ErrOrStderr())
+			if noKeyring, changed := flagutil.GetBoolFlag(cmd, "no-keyring"); changed {
+				if noKeyring {
+					config.DisableKeyring()
+				}
+			} else if config.GetString("no-keyring") == "true" {
+				config.DisableKeyring()
+			}
 			output.InitAgentMode(cmd)
+			flagutil.SetStdinReadDeadline(output.IsAgentMode())
+			flagutil.ResetStdinSkip()
 			return nil
 		},
 	}
+	rootCmd.Flags().Bool("help-global", false, "Print global flags shared by every command")
 	if err := apiboxes.InitApiboxesRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init apiboxes: %w", err)
 	}
@@ -88,13 +123,14 @@ func NewRootCommand() (*cobra.Command, error) {
 	initExploreCmd(rootCmd)
 
 	// Global output format flag
-	rootCmd.PersistentFlags().StringP("output-format", "o", "pretty", "Specify the output format. Options: pretty, json, yaml, table, toon.")
+	rootCmd.PersistentFlags().StringP("output-format", "o", "pretty", "Specify the output format. Options: "+strings.Join(output.Formats, ", ")+".")
 
 	// Color control flag
 	rootCmd.PersistentFlags().String("color", "auto", "Control colored output: auto (color when output is a TTY), always, or never. Respects NO_COLOR and FORCE_COLOR env vars.")
 
 	// jq filtering flag
 	rootCmd.PersistentFlags().StringP("jq", "q", "", "Filter and transform output using a jq expression (e.g., '.name', '.items[] | .id')")
+	rootCmd.PersistentFlags().Bool("raw-output", false, "Write --jq string results as raw text instead of JSON strings (like jq -r); non-string results stay JSON")
 
 	// Global server URL flag
 	rootCmd.PersistentFlags().String("server-url", "", "Override the default server URL")
@@ -110,12 +146,12 @@ func NewRootCommand() (*cobra.Command, error) {
 
 	// Request timeout (always available)
 	rootCmd.PersistentFlags().String("timeout", "", "HTTP request timeout (e.g., 30s, 5m, 100ms)")
-	// Interactive mode control
+	rootCmd.PersistentFlags().Bool("interactive", true, "Prompt for missing inputs and open guided configure/auth forms (forms fall back to line prompts on stdin off-TTY)")
 	rootCmd.PersistentFlags().Bool("no-interactive", false, "Disable all interactive features (auto-prompting, explorer auto-launch, TUI forms)")
 
 	// Diagnostics flags
 	rootCmd.PersistentFlags().Bool("usage", false, "Print the CLI Usage schema in KDL format")
-	rootCmd.PersistentFlags().Bool("dry-run", false, "Preview the request that would be sent without executing it (output to stderr)")
+	rootCmd.PersistentFlags().Bool("dry-run", false, "Preview API requests without sending them (no network, no OS keychain). Human preview on stderr; with -o json or --jq, one JSON object per request on stdout. Local mutation commands (auth login, auth logout and configure) make no request: they skip prompts and writes and report a no-op (stderr, or one JSON object on stdout in the machine form)")
 	rootCmd.PersistentFlags().BoolP("debug", "d", false, "Log request and response diagnostics to stderr")
 
 	// Agent mode — optimized output for AI coding agent consumption.
@@ -123,7 +159,7 @@ func NewRootCommand() (*cobra.Command, error) {
 	// Use this flag to explicitly enable or disable (--agent-mode=false) the behavior.
 	rootCmd.PersistentFlags().Bool("agent-mode", false,
 		"Enable structured errors and default TOON output for AI coding agents. "+
-			"Automatically enabled when a known agent environment is detected (CLAUDE_CODE, CURSOR_AGENT, etc.). "+
+			"Automatically enabled when a known agent environment is detected (CLAUDECODE, CURSOR_AGENT, etc.). "+
 			"Use --agent-mode=false to disable.")
 	// Retry control flags
 	// Defaults: exponential backoff, 500ms initial / 10s max interval, 1.5x exponent, 30s max elapsed time.
@@ -135,13 +171,17 @@ func NewRootCommand() (*cobra.Command, error) {
 	// Global security flags
 	rootCmd.PersistentFlags().String("api-key-auth", "", "Use a Continuous API key. Send it in the Authorization header as a Bearer token.")
 	_ = rootCmd.PersistentFlags().SetAnnotation("api-key-auth", "speakeasy:group", []string{"Authentication"})
+	rootCmd.PersistentFlags().Bool("no-keyring", false, "Never read or write the OS keychain; store secrets in the config file instead (env: CONTINUOUS_NO_KEYRING)")
+	_ = rootCmd.PersistentFlags().SetAnnotation("no-keyring", "speakeasy:group", []string{"Authentication"})
 
 	// Annotate persistent flags for grouped help display
 	for _, ga := range []struct{ flag, group string }{
 		{"output-format", "Output"},
 		{"color", "Output"},
+		{"raw-output", "Output"},
 		{"jq", "Output"},
 		{"include-headers", "Output"},
+		{"interactive", "Output"},
 		{"no-interactive", "Output"},
 		{"server-url", "Server"},
 		{"server", "Server"},
@@ -160,6 +200,21 @@ func NewRootCommand() (*cobra.Command, error) {
 
 	rootCmd.SetUsageTemplate(groupedUsageTemplate())
 
+	if err := initIntentCmds(rootCmd); err != nil {
+		return nil, err
+	}
+
+	usage.MarkGenerated(rootCmd)
+
+	// Cobra creates its default help and completion commands lazily inside Execute.
+	usage.InitDefaultCommands(rootCmd)
+	applyDeclaredCommandOrder(rootCmd)
+	interactive.Intercept(rootCmd)
+	usage.Intercept(rootCmd)
+	// Cobra validates Args before any PersistentPreRunE runs.
+	output.InstallErrorHandling(rootCmd)
+	output.InstallHelpStyling(rootCmd)
+
 	return rootCmd, nil
 }
 
@@ -169,21 +224,44 @@ func Execute() error {
 	if err != nil {
 		return err
 	}
+	ctx, stop := InterruptContext(context.Background())
+	defer stop()
 
-	// Early agent mode detection from env vars (flag parsing hasn't happened yet).
-	// This prevents the explorer TUI from launching when an AI agent is driving the CLI.
 	output.InitAgentMode(rootCmd)
-
-	// Auto-launch explorer when invoked with no subcommand from a TTY
 	if shouldAutoExplore() {
-		return runExplorer(rootCmd)
+		return runExplorer(ctx, rootCmd)
 	}
 
-	return rootCmd.Execute()
+	return ExecuteRoot(ctx, rootCmd, os.Args[1:])
 }
 
-// shouldAutoExplore returns true when the CLI is invoked with no subcommand
-// from an interactive terminal and agent mode is not active.
+// InterruptContext cancels on the first interrupt. The default signal
+// behavior is restored once the context is done, so a second interrupt still
+// terminates a command that does not observe its context.
+func InterruptContext(parent context.Context) (context.Context, context.CancelFunc) {
+	ctx, stop := signal.NotifyContext(parent, os.Interrupt)
+	go func() {
+		<-ctx.Done()
+		stop()
+	}()
+	return ctx, stop
+}
+
+func ExecuteRoot(ctx context.Context, root *cobra.Command, args []string) error {
+	// Cobra aborts on an unknown command or flag before PersistentPreRunE runs.
+	output.InitAgentMode(root)
+	target, _, _ := root.Find(args)
+	if target == nil {
+		target = root
+	}
+	output.PreparseRenderingFlags(target, args)
+	root.SetArgs(args)
+	executed, err := root.ExecuteContextC(ctx)
+	if executed == nil {
+		executed = root
+	}
+	return output.CLIError(executed, err)
+}
 func shouldAutoExplore() bool {
 	if len(os.Args) > 1 {
 		return false
@@ -198,7 +276,6 @@ func shouldAutoExplore() bool {
 	return true
 }
 
-// initExploreCmd registers the "explore" subcommand.
 func initExploreCmd(parent *cobra.Command) {
 	parent.AddCommand(&cobra.Command{
 		Use:   "explore",
@@ -209,13 +286,40 @@ func initExploreCmd(parent *cobra.Command) {
 			if output.IsAgentMode() {
 				return cmd.Root().Help()
 			}
-			return runExplorer(cmd.Root())
+			if err := interactive.Resolve(cmd).ValidateDirectExplore(); err != nil {
+				return err
+			}
+			return runExplorer(cmd.Context(), cmd.Root())
 		},
 	})
 }
 
+func ExplorerHandoffArgs(root *cobra.Command, selectedArgs []string) []string {
+	interactionFlag := "--interactive"
+	if noInteractive, _ := root.PersistentFlags().GetBool("no-interactive"); noInteractive {
+		interactionFlag = "--no-interactive"
+	}
+	handoffArgs := []string{interactionFlag}
+	if dryRun, _ := root.PersistentFlags().GetBool("dry-run"); dryRun {
+		handoffArgs = append(handoffArgs, "--dry-run")
+	}
+	if debug, _ := root.PersistentFlags().GetBool("debug"); debug {
+		handoffArgs = append(handoffArgs, "--debug")
+	}
+	// Rendering flags given to the explore invocation apply to the selected
+	// command: the fresh command tree re-parses argv (and resets the
+	// preparsed rendering state), so they must travel with it. The
+	// --name=value form keeps boolean flags from swallowing the next token.
+	for _, name := range []string{"output-format", "jq", "raw-output", "color"} {
+		if flag := root.PersistentFlags().Lookup(name); flag != nil && flag.Changed {
+			handoffArgs = append(handoffArgs, "--"+name+"="+flag.Value.String())
+		}
+	}
+	return append(handoffArgs, selectedArgs...)
+}
+
 // runExplorer launches the explorer TUI and handles command execution handoff.
-func runExplorer(root *cobra.Command) error {
+func runExplorer(ctx context.Context, root *cobra.Command) error {
 	selectedArgs, err := explorer.Run(root, Version)
 	if err != nil {
 		return err
@@ -228,8 +332,7 @@ func runExplorer(root *cobra.Command) error {
 	if err != nil {
 		return err
 	}
-	freshRoot.SetArgs(selectedArgs)
-	return freshRoot.Execute()
+	return ExecuteRoot(ctx, freshRoot, ExplorerHandoffArgs(root, selectedArgs))
 }
 
 // globalFlagGroupOrder defines the display order for flag groups in help output.
@@ -326,7 +429,29 @@ func groupedGlobalFlagUsages(flags *pflag.FlagSet) string {
 func renderOperationGroups(flags *pflag.FlagSet) string {
 	groups := make(map[string]*pflag.FlagSet)
 	groupOrder := []string{}
+	groupOrders := make(map[string]int)
 	ungrouped := pflag.NewFlagSet("ungrouped", pflag.ContinueOnError)
+
+	parseOrder := func(raw string) (int, bool) {
+		if raw == "" {
+			return 0, false
+		}
+		sign, start := 1, 0
+		if raw[0] == '-' {
+			sign, start = -1, 1
+		}
+		if start == len(raw) {
+			return 0, false
+		}
+		value := 0
+		for i := start; i < len(raw); i++ {
+			if raw[i] < '0' || raw[i] > '9' {
+				return 0, false
+			}
+			value = value*10 + int(raw[i]-'0')
+		}
+		return sign * value, true
+	}
 
 	flags.VisitAll(func(f *pflag.Flag) {
 		if f.Hidden {
@@ -339,10 +464,29 @@ func renderOperationGroups(flags *pflag.FlagSet) string {
 				groupOrder = append(groupOrder, name)
 			}
 			groups[name].AddFlag(f)
+			if orderAnn, ok := f.Annotations["speakeasy:group-order"]; ok && len(orderAnn) > 0 {
+				if order, valid := parseOrder(orderAnn[0]); valid {
+					current, exists := groupOrders[name]
+					if !exists || order < current {
+						groupOrders[name] = order
+					}
+				}
+			}
 		} else {
 			ungrouped.AddFlag(f)
 		}
 	})
+
+	for i := 1; i < len(groupOrder); i++ {
+		for j := i; j > 0; j-- {
+			current, currentOrdered := groupOrders[groupOrder[j]]
+			previous, previousOrdered := groupOrders[groupOrder[j-1]]
+			if !currentOrdered || (previousOrdered && current >= previous) {
+				break
+			}
+			groupOrder[j], groupOrder[j-1] = groupOrder[j-1], groupOrder[j]
+		}
+	}
 
 	var buf strings.Builder
 
@@ -412,6 +556,118 @@ func renderGroupedFlags(flags *pflag.FlagSet, fallbackHeader string) string {
 	return strings.TrimRight(buf.String(), "\n")
 }
 
+func compactHelpGlobalRequested(cmd *cobra.Command) bool {
+	if cmd == nil || cmd.Root() == nil {
+		return false
+	}
+	requested, err := cmd.Root().Flags().GetBool("help-global")
+	return err == nil && requested
+}
+
+func compactMachineInterface(cmd *cobra.Command) string {
+	if cmd == nil || cmd.Root() == nil {
+		return ""
+	}
+	cmd.InheritedFlags()
+	has := func(name string) bool {
+		return cmd.Flags().Lookup(name) != nil || cmd.InheritedFlags().Lookup(name) != nil
+	}
+	parts := []string{}
+	if has("json") {
+		parts = append(parts, "--json")
+	} else if has("output-format") {
+		parts = append(parts, "--output-format json")
+	}
+	if has("transform") {
+		parts = append(parts, "--transform <dot.path>")
+	} else if has("jq") {
+		parts = append(parts, "--jq <expr>")
+	}
+	if has("raw") {
+		parts = append(parts, "--raw")
+	}
+	if has("dry-run") {
+		parts = append(parts, "--dry-run")
+	}
+	if has("usage") {
+		parts = append(parts, "--usage")
+	}
+	return strings.Join(parts, " · ")
+}
+
+func compactHelpDefaults(cmd *cobra.Command) string {
+	if cmd == nil || cmd.Annotations == nil {
+		return ""
+	}
+	return cmd.Annotations["speakeasy_help_defaults"]
+}
+
+func compactHelpSettings(cmd *cobra.Command) string {
+	if cmd == nil || cmd.Annotations["speakeasy_help_settings"] == "" {
+		return ""
+	}
+	settings := pflag.NewFlagSet("settings", pflag.ContinueOnError)
+	settings.SortFlags = false
+	inherited := cmd.InheritedFlags()
+	for _, name := range strings.Split(cmd.Annotations["speakeasy_help_settings"], ",") {
+		if f := inherited.Lookup(name); f != nil && !f.Hidden {
+			settings.AddFlag(f)
+		}
+	}
+	if !settings.HasFlags() {
+		return ""
+	}
+	return "Settings Flags:" + string(rune(10)) + strings.TrimRight(settings.FlagUsages(), string(rune(10)))
+}
+
+func compactHelpFooter(cmd *cobra.Command) string {
+	if cmd == nil || cmd.Annotations["speakeasy_help_footer"] == "false" {
+		return ""
+	}
+	lines := []string{}
+	if machine := compactMachineInterface(cmd); machine != "" {
+		lines = append(lines, "Machine interface: "+machine)
+	}
+	lines = append(lines, "Globals (auth, network, output): "+cmd.Root().Name()+" --help-global")
+	learn := cmd.Annotations["speakeasy_help_learn"]
+	escalate := cmd.Annotations["speakeasy_help_escalate"]
+	switch {
+	case learn != "" && escalate != "":
+		lines = append(lines, "Learn: "+learn+" · escalate: "+escalate)
+	case learn != "":
+		lines = append(lines, "Learn: "+learn)
+	case escalate != "":
+		lines = append(lines, "Escalate: "+escalate)
+	}
+	if seeAlso := cmd.Annotations["speakeasy_help_see_also"]; seeAlso != "" {
+		refs := []string{}
+		for _, path := range strings.Split(seeAlso, ",") {
+			full := cmd.Root().Name() + " " + path
+			if target, _, err := cmd.Root().Find(strings.Fields(path)); err == nil && target.CommandPath() == full && target.Annotations["speakeasy_settings_command"] == "true" {
+				refs = append(refs, full)
+			}
+		}
+		if len(refs) > 0 {
+			lines = append(lines, "See also: "+strings.Join(refs, " · "))
+		}
+	}
+	return strings.Join(lines, string(rune(10)))
+}
+
+func compactRootHelpFooter(cmd *cobra.Command) string {
+	if cmd == nil || cmd.Root() == nil {
+		return ""
+	}
+	rootName := cmd.Root().Name()
+	lines := []string{}
+	if machine := compactMachineInterface(cmd); machine != "" {
+		lines = append(lines, "Machine interface: "+machine)
+	}
+	lines = append(lines, "Globals (auth, network, output): "+rootName+" --help-global")
+	lines = append(lines, "Setup: export CONTINUOUS_API_KEY_AUTH=...   or   "+rootName+" configure")
+	return strings.Join(lines, string(rune(10)))
+}
+
 // groupedUsageTemplate returns Cobra's default usage template with the local
 // and global Flags sections replaced to use grouped rendering.
 // Built at runtime via strings.Replace to avoid template delimiter conflicts
@@ -419,17 +675,30 @@ func renderGroupedFlags(flags *pflag.FlagSet, fallbackHeader string) string {
 func groupedUsageTemplate() string {
 	ob := string([]byte{'{', '{'})
 	cb := string([]byte{'}', '}'})
+	nl := string(rune(10))
 	defaultTmpl := (&cobra.Command{}).UsageTemplate()
 
-	// Replace local flags section
-	oldLocal := "Flags:\n" + ob + ".LocalFlags.FlagUsages | trimTrailingWhitespaces" + cb
-	replLocal := ob + "groupedFlagUsages .LocalFlags | trimTrailingWhitespaces" + cb
-	result := strings.Replace(defaultTmpl, oldLocal, replLocal, 1)
+	oldLocalCondition := ob + "if .HasAvailableLocalFlags" + cb
+	oldLocal := oldLocalCondition + nl + nl + "Flags:" + nl + ob + ".LocalFlags.FlagUsages | trimTrailingWhitespaces" + cb + ob + "end" + cb
+	newLocalCondition := ob + "if and .HasParent .HasAvailableLocalFlags" + cb
+	newLocal := newLocalCondition + nl + nl + ob + "groupedFlagUsages .LocalFlags | trimTrailingWhitespaces" + cb + ob + "end" + cb +
+		ob + "with compactHelpSettings ." + cb + nl + nl + ob + "." + cb + ob + "end" + cb
+	result := strings.Replace(defaultTmpl, oldLocal, newLocal, 1)
 
-	// Replace global flags section
-	oldGlobal := "Global Flags:\n" + ob + ".InheritedFlags.FlagUsages | trimTrailingWhitespaces" + cb
-	replGlobal := ob + "groupedGlobalFlagUsages .InheritedFlags | trimTrailingWhitespaces" + cb
-	result = strings.Replace(result, oldGlobal, replGlobal, 1)
+	defaults := ob + "with compactHelpDefaults ." + cb + nl + nl + "Defaults: " + ob + "." + cb + ob + "end" + cb
+	result = strings.Replace(result, newLocalCondition, defaults+newLocalCondition, 1)
+
+	oldGlobal := ob + "if .HasAvailableInheritedFlags" + cb + nl + nl + "Global Flags:" + nl + ob + ".InheritedFlags.FlagUsages | trimTrailingWhitespaces" + cb + ob + "end" + cb
+	result = strings.Replace(result, oldGlobal, "", 1)
+
+	result = strings.Replace(result, nl+nl+"Examples:"+nl, nl+nl+"Just works:"+nl, 1)
+
+	oldFooter := ob + "if .HasAvailableSubCommands" + cb + nl + nl + "Use \"" + ob + ".CommandPath" + cb + " [command] --help\" for more information about a command." + ob + "end" + cb
+	rootFooter := ob + "if not .HasParent" + cb + ob + "with compactRootHelpFooter ." + cb + nl + nl + ob + "." + cb + ob + "end" + cb + ob + "end" + cb
+	commandFooter := ob + "if .HasParent" + cb + ob + "with compactHelpFooter ." + cb + nl + nl + ob + "." + cb + ob + "end" + cb + ob + "end" + cb
+	result = strings.Replace(result, oldFooter, rootFooter+oldFooter+commandFooter, 1)
+
+	result = strings.TrimRight(result, nl) + nl + nl + clierrors.HelpFooter + nl
 
 	return result
 }
