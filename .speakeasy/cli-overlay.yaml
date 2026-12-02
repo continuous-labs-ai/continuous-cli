@@ -27,6 +27,9 @@ actions:
     remove: true
   - target: $.paths.*.get.parameters[?(@.name == 'limit')].schema.default
     remove: true
+  # Replace any earlier manifest: overlay updates merge into existing maps.
+  - target: $["x-speakeasy-cli-commands"]
+    remove: true
   # A wait command per Snapshot group, implemented in internal/cli/custom.
   - target: $
     update:
