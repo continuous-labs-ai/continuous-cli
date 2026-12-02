@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
-	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/operations"
@@ -15,11 +14,11 @@ import (
 )
 
 var createCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the same MCP Box and token. The same key with a different request returns 409 idempotency_conflict."},
-	{FlagName: "apibox-id", Shorthand: "a", FieldPath: "Body.ApiboxID", Kind: flagutil.FlagKindString, Required: true, Description: "An API Box of the workspace, started from the API Box Snapshot the MCP Box Snapshot was built against. [required]"},
+	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the same MCP Box and token. The same key with a different request returns 409 idempotency_conflict."},
+	{FlagName: "apibox-id", Shorthand: "a", FieldPath: "Body.ApiboxID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "An API Box of the workspace, started from the API Box Snapshot the MCP Box Snapshot was built against. [required]"},
 	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Customer JSON metadata, up to 16 KiB and 64 nesting levels."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, Description: "Name for the MCP Box. Omission generates a name."},
-	{FlagName: "snapshot-id", Shorthand: "s", FieldPath: "Body.SnapshotID", Kind: flagutil.FlagKindString, Required: true, Description: "A ready MCP Box Snapshot of the workspace or the catalog. [required]"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 128, Description: "Name for the MCP Box. Omission generates a name."},
+	{FlagName: "snapshot-id", Shorthand: "s", FieldPath: "Body.SnapshotID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^mbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "A ready MCP Box Snapshot of the workspace or the catalog. [required]"},
 }
 
 // initCreateCmd initializes the create command.
@@ -29,13 +28,24 @@ func initCreateCmd(parent *cobra.Command) error {
 		Short:   "Create MCP Box",
 		Long:    "Creates an MCP Box that serves an MCP Box Snapshot's tools over MCP in front of an API Box, and starts it. The API Box must be in the workspace and started from the API Box Snapshot the MCP Box Snapshot was built against. It returns at once with status starting and the MCP Box's token; get the MCP Box until it is running. Send MCP requests to its endpoint followed by /mcp, with the token in X-Continuous-Token. The MCP Box keeps no state: its tools read and change the API Box, and a tool call while the API Box is stopped returns the API Box's refusal as a tool error.",
 		Example: "  continuous mcpboxes create --apibox-id abx_01J8Z5X4K70000000000000001 --snapshot-id mbs_01J8Z5X4K70000000000000007",
+		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "create-mcpbox",
+		},
 	}
 	flagutil.RegisterFlags(cmd, createCmdMeta)
 	if err := flagutil.ValidateMeta[operations.CreateMcpboxRequest](createCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Required: false, Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, createCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -45,14 +55,12 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, createCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, createCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "create-mcpbox")
 	}
 	req, err := flagutil.BuildRequest[operations.CreateMcpboxRequest](cmd, createCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -73,7 +81,10 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Mcpboxes.Create(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

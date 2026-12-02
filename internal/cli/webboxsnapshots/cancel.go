@@ -15,21 +15,33 @@ import (
 )
 
 var cancelCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "Web Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box Snapshot ID. [required]"},
 }
 
 // initCancelCmd initializes the cancel command.
 func initCancelCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "cancel",
+		Use:     "cancel [id]",
 		Short:   "Cancel Web Box Snapshot build",
 		Long:    "Requests cancellation of a pending or active build and returns the Snapshot without waiting for the build to stop. Get the Snapshot until its status leaves pending or building. The build can finish before cancellation takes effect. A Snapshot whose build has settled is returned unchanged.",
 		Example: "  continuous webbox-snapshots cancel --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runCancelCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "cancel-webbox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, cancelCmdMeta)
 	if err := flagutil.ValidateMeta[operations.CancelWebboxSnapshotRequest](cancelCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for cancel: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "Web Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for cancel: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,14 +52,12 @@ func runCancelCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, cancelCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, cancelCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.CancelWebboxSnapshotRequest](cmd, cancelCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -68,7 +78,10 @@ func runCancelCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.WebboxSnapshots.Cancel(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

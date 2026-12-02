@@ -9,9 +9,11 @@ import (
 
 func InitApiboxSnapshotsRoot(parent *cobra.Command) error {
 	var ApiboxSnapshotsCmd = &cobra.Command{
-		Use:   "apibox-snapshots",
-		Short: "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's",
-		Long:  "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's. API Boxes start from a ready Snapshot.",
+		Use:         "apibox-snapshots",
+		Short:       "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's",
+		Long:        "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's. API Boxes start from a ready Snapshot.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
-	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/operations"
@@ -15,11 +14,11 @@ import (
 )
 
 var createCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status, even with other secrets; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource."},
+	{FlagName: "idempotency-key", Shorthand: "i", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status, even with other secrets; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource."},
 	{FlagName: "base-url", Shorthand: "b", FieldPath: "Body.BaseURL", Kind: flagutil.FlagKindString, Optional: true, Description: "The https URL of the real system. Requests go to paths under it. Send exactly one of base_url and login."},
-	{FlagName: "header", FieldPath: "Body.Header", Kind: flagutil.FlagKindString, Optional: true, Description: "The HTTP header that carries the value. Defaults to Authorization. Not allowed with login."},
+	{FlagName: "header-param", FieldPath: "Body.Header", Kind: flagutil.FlagKindString, Optional: true, Description: "The HTTP header that carries the value. Defaults to Authorization. Not allowed with login."},
 	{FlagName: "login", Shorthand: "l", FieldPath: "Body.Login", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"login,omitempty"`, Description: "JSON object"},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Required: true, Description: "Credential name. [required]"},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "Credential name. [required]"},
 	{FlagName: "oauth", FieldPath: "Body.Oauth", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"oauth,omitempty"`, Description: "JSON object"},
 	{FlagName: "value", Shorthand: "v", FieldPath: "Body.Value", Kind: flagutil.FlagKindString, Optional: true, Description: "The full header value, for example Bearer followed by a token. Required with base_url unless oauth is sent; not allowed with login, which a person signs in to by hand after the credential exists. The API never returns it."},
 }
@@ -31,13 +30,24 @@ func initCreateCmd(parent *cobra.Command) error {
 		Short:   "Create credential",
 		Long:    "Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a Web App login with its sign-in URL, which a person then signs in to by hand in the console. Returns the credential without its value.",
 		Example: "  continuous credentials create --name stripe-test",
+		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "create-credential",
+		},
 	}
 	flagutil.RegisterFlags(cmd, createCmdMeta)
 	if err := flagutil.ValidateMeta[operations.CreateCredentialRequest](createCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for create: %w", err)
 	}
-	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin.")
+	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
+	_ = flagutil.AnnotatePromptFlag(cmd, "body", flagutil.PromptFlagSpec{Required: false, Kind: "json", BodyFlag: true})
+	cmd.Annotations[flagutil.AnnotationWholeBodyFlag] = "body"
+	if err := flagutil.AnnotateBodyFields(cmd, createCmdMeta, "Body", "body"); err != nil {
+		return fmt.Errorf("annotate body fields for create: %w", err)
+	}
+	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
+	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -47,14 +57,12 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, createCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, createCmdMeta); err != nil {
-			return err
-		}
+	if requested, _ := cmd.Flags().GetBool("schema"); requested {
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "create-credential")
 	}
 	req, err := flagutil.BuildRequest[operations.CreateCredentialRequest](cmd, createCmdMeta, "Body", "body")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -75,7 +83,10 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Credentials.Create(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

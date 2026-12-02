@@ -15,21 +15,33 @@ import (
 )
 
 var deleteCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "MCP Box ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^mbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "MCP Box ID. [required]"},
 }
 
 // initDeleteCmd initializes the delete command.
 func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "delete",
+		Use:     "delete [id]",
 		Short:   "Delete MCP Box",
 		Long:    "Deletes an MCP Box, running or stopped. Its API Box stays. Its runtime is released after the response.",
 		Example: "  continuous mcpboxes delete --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "delete-mcpbox",
+		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)
 	if err := flagutil.ValidateMeta[operations.DeleteMcpboxRequest](deleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for delete: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "MCP Box ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "MCP Box ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for delete: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,14 +52,12 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, deleteCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, deleteCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.DeleteMcpboxRequest](cmd, deleteCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -68,7 +78,10 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Mcpboxes.Delete(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}

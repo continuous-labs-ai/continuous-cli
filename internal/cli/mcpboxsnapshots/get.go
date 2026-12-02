@@ -15,21 +15,33 @@ import (
 )
 
 var getCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "MCP Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^mbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "MCP Box Snapshot ID. [required]"},
 }
 
 // initGetCmd initializes the get command.
 func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "get",
+		Use:     "get [id]",
 		Short:   "Get MCP Box Snapshot",
 		Long:    "Returns an MCP Box Snapshot of the workspace or the catalog, and its build status.",
 		Example: "  continuous mcpbox-snapshots get --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "get-mcpbox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
 	if err := flagutil.ValidateMeta[operations.GetMcpboxSnapshotRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "MCP Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "MCP Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for get: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,41 +52,52 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, getCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, getCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetMcpboxSnapshotRequest](cmd, getCmdMeta, "", "")
+	res, err := executeGetCmd(cmd, args, false)
 	if err != nil {
 		return err
 	}
-	s, err := client.NewClient(cmd)
-	if err != nil {
-		return err
+	if res == nil {
+		return nil
 	}
-	sdkOpts, err := output.PrepareCallOpts(cmd)
-	if err != nil {
-		return err
-	}
-	// Dry-run: force skip deserialization so the synthetic empty response
-	// does not cause parse failures in typed response handling.
-	if client.IsDryRun(cmd) {
-		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
-	}
-	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
-		return err
-	}
-	if output.WantsRawJSON(cmd) {
-		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
-	}
-	res, err := s.McpboxSnapshots.Get(cmd.Context(), *req, sdkOpts...)
-	if err != nil {
-		return output.Error(cmd, err)
-	}
-
 	if err := output.Result(cmd, res); err != nil {
 		return err
 	}
 	return nil
+}
+func executeGetCmd(cmd *cobra.Command, args []string, asyncIntent bool) (*operations.GetMcpboxSnapshotResponse, error) {
+	req, err := flagutil.BuildRequest[operations.GetMcpboxSnapshotRequest](cmd, getCmdMeta, "", "")
+	if err != nil {
+		return nil, flagutil.WithCLIValidation(err)
+	}
+	s, err := client.NewClient(cmd)
+	if err != nil {
+		return nil, err
+	}
+	sdkOpts, err := output.PrepareCallOpts(cmd)
+	if err != nil {
+		return nil, err
+	}
+	if client.IsDryRun(cmd) || asyncIntent {
+		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
+	}
+	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
+		return nil, err
+	}
+	if asyncIntent || output.WantsRawJSON(cmd) {
+		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
+	}
+	stopProgress := func() {}
+	if !asyncIntent {
+		stopProgress = output.StartRequestProgress(cmd)
+	}
+	defer stopProgress()
+	res, err := s.McpboxSnapshots.Get(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
+	if err != nil {
+		return nil, output.Error(cmd, err)
+	}
+	return res, nil
 }

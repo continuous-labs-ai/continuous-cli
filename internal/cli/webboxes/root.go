@@ -9,9 +9,11 @@ import (
 
 func InitWebboxesRoot(parent *cobra.Command) error {
 	var WebboxesCmd = &cobra.Command{
-		Use:   "webboxes",
-		Short: "Start Web Boxes from Web Box Snapshots",
-		Long:  "Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.",
+		Use:         "webboxes",
+		Short:       "Start Web Boxes from Web Box Snapshots",
+		Long:        "Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

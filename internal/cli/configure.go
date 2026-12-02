@@ -3,15 +3,17 @@
 package cli
 
 import (
+	"encoding/json"
 	"fmt"
-	"github.com/charmbracelet/huh"
-	"github.com/charmbracelet/lipgloss"
+	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
+	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
+	"github.com/continuous-labs-ai/continuous-cli/internal/forms"
+	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 	"github.com/spf13/cobra"
-	"golang.org/x/term"
-	"os"
+	"strings"
 )
 
 // initConfigureCmd initializes the configure command.
@@ -24,11 +26,18 @@ Settings are stored in ~/.config/continuous/config.yaml.
 Secret credentials are stored in the OS keychain when available.
 
 You can also set values via environment variables with the CONTINUOUS_ prefix
-(e.g., CONTINUOUS_API_KEY) or pass them as flags to individual commands.
+(e.g., CONTINUOUS_API_KEY_AUTH) or pass them as flags to individual commands.
 
 Priority: CLI flags > environment variables > OS keychain > config file`,
+		Args: cobra.NoArgs,
 		RunE: runConfigureCmd,
 	}
+	cmd.Annotations = map[string]string{"speakeasy_settings_command": "true"}
+	cmd.Example = "  continuous configure\n  continuous configure --api-key-auth \"$CONTINUOUS_API_KEY_AUTH\""
+	cmd.Annotations["speakeasy_help_settings"] = "api-key-auth"
+	cmd.Annotations["speakeasy_help_see_also"] = "whoami,auth logout"
+	cmd.Flags().String("default-output-format", "", "Store the default output format without opening the form. Options: "+strings.Join(output.Formats, ", ")+". Pass an empty value to clear it.")
+	cmd.Flags().StringSlice("clear", nil, "Remove stored values without opening the form (repeatable or comma-separated). Options: api-key-auth, default-output-format")
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -38,27 +47,36 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	// Agent mode: reject interactive configure — agents should use env vars/flags.
-	if output.IsAgentMode() {
-		return output.AgentModeError(cmd,
-			"configure_blocked",
-			"the 'configure' command is interactive and cannot be used in agent mode",
-			[]string{
-				fmt.Sprintf("Set credentials via environment variables (prefix: %s_)", "CONTINUOUS"),
-				"Pass credentials directly as CLI flags for each command",
-				fmt.Sprintf("Run '%s whoami' to verify current authentication", "continuous"),
-			},
-		)
+	if dryRunLocalNoop(cmd, "configure changes local settings only (no API request); nothing was changed.") {
+		return nil
 	}
-
+	defer output.PinOutputFormat(cmd)()
+	machineOutput := output.IsMachineMode(cmd)
 	cfg := config.GetConfig()
 	if cfg == nil {
 		cfg = &config.Config{}
 	}
 
 	keychainStored := false
-	if noInteractive, _ := cmd.Flags().GetBool("no-interactive"); noInteractive {
+
+	var cleared []string
+	formMode := interactive.Resolve(cmd).SetupFormMode(flagutil.AnyFlagChanged(cmd, "api-key-auth", "default-output-format", "clear"))
+	if cmd.Flags().Changed("default-output-format") || cmd.Flags().Changed("clear") {
+		formMode = interactive.FormOff
+	}
+	if formMode == interactive.FormOff {
 		changed := false
+		if f := cmd.Flags().Lookup("default-output-format"); f != nil && f.Changed {
+			switch v := f.Value.String(); v {
+			case "":
+				cfg.OutputFormat = ""
+			case "pretty", "json", "yaml", "table", "toon":
+				cfg.OutputFormat = v
+			default:
+				return flagutil.WithCLIValidation(fmt.Errorf("invalid --default-output-format %q; options: pretty, json, yaml, table, toon", v))
+			}
+			changed = true
+		}
 		if f := cmd.Flags().Lookup("api-key-auth"); f != nil && f.Changed {
 			v, _ := cmd.Flags().GetString("api-key-auth")
 			if config.StoreSecret("api-key-auth", v, &cfg.Security.ApiKeyAuth) == nil {
@@ -66,52 +84,70 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 			}
 			changed = true
 		}
+		if f := cmd.Flags().Lookup("clear"); f != nil && f.Changed {
+			names, _ := cmd.Flags().GetStringSlice("clear")
+			keys := make([]string, 0, len(names))
+			for _, name := range names {
+				switch key := strings.TrimPrefix(strings.TrimSpace(name), "--"); key {
+				case "api-key-auth", "default-output-format":
+					keys = append(keys, key)
+				default:
+					return flagutil.WithCLIValidation(fmt.Errorf("invalid --clear %q; options: api-key-auth, default-output-format", name))
+				}
+			}
+			for _, key := range keys {
+				switch key {
+				case "api-key-auth":
+					if err := config.DeleteStoredSecret("api-key-auth"); err != nil {
+						return fmt.Errorf("failed to remove --api-key-auth from the OS keychain: %w", err)
+					}
+					cfg.Security.ApiKeyAuth = ""
+				case "default-output-format":
+					cfg.OutputFormat = ""
+				}
+				cleared = append(cleared, key)
+			}
+			changed = true
+		}
 
 		if !changed {
-			return fmt.Errorf("no flags provided; use flags to set values non-interactively, or remove --no-interactive")
+			return flagutil.WithCLIValidation(fmt.Errorf("no flags provided; use flags to store values in %s, or pass --interactive to open the form", config.GetConfigPath()))
 		}
 	} else {
 		var authApiKeyAuth string
-		accessible := !configureIsInteractive(cmd)
+		accessible := formMode == interactive.FormAccessible
 
-		var groups []*huh.Group
-		securityFields := []huh.Field{
-			huh.NewInput().
+		var pages []*forms.Page
+		securityFields := []*forms.Field{
+			forms.NewInput(&authApiKeyAuth).
 				Title("Use a Continuous API key. Send it in the Authorization header as a Bearer token.").
 				Description("--api-key-auth").
-				EchoMode(huh.EchoModePassword).
-				Placeholder(maskSecret(config.GetStoredSecret("api-key-auth", cfg.Security.ApiKeyAuth))).
-				Value(&authApiKeyAuth),
+				Password().
+				Placeholder(maskSecret(config.GetStoredSecret("api-key-auth", cfg.Security.ApiKeyAuth))),
 		}
-		groups = append(groups, huh.NewGroup(securityFields...).Title("Authentication"))
+		pages = append(pages, forms.NewPage("Authentication", securityFields...))
 
-		// Preference fields use huh.Select which loops forever on EOF in
-		// accessible mode (non-TTY). Only show them when truly interactive.
+		// Preferences are only offered in the interactive form; line prompts
+		// cover credentials and global parameters.
 		var cfgOutputFormat string
 		if !accessible {
-			preferenceFields := []huh.Field{
-				huh.NewSelect[string]().
+			preferenceFields := []*forms.Field{
+				forms.NewSelect(&cfgOutputFormat,
+					forms.NewOption("Keep current", ""),
+					forms.NewOption("Clear (use built-in default: pretty)", "__CLEAR__"),
+					forms.NewOption("pretty", "pretty"),
+					forms.NewOption("json", "json"),
+					forms.NewOption("yaml", "yaml"),
+					forms.NewOption("table", "table"),
+					forms.NewOption("toon", "toon"),
+				).
 					Title("Default output format").
-					Description("Choose the default response rendering format for this CLI").
-					Options(
-						huh.NewOption("Keep current", ""),
-						huh.NewOption("Clear (use built-in default: pretty)", "__CLEAR__"),
-						huh.NewOption("pretty", "pretty"),
-						huh.NewOption("json", "json"),
-						huh.NewOption("yaml", "yaml"),
-						huh.NewOption("table", "table"),
-						huh.NewOption("toon", "toon"),
-					).
-					Value(&cfgOutputFormat),
+					Description("Choose the default response rendering format for this CLI"),
 			}
-			groups = append(groups, huh.NewGroup(preferenceFields...).Title("Preferences"))
+			pages = append(pages, forms.NewPage("Preferences", preferenceFields...))
 		}
 
-		form := huh.NewForm(groups...).
-			WithAccessible(accessible).
-			WithTheme(configureFormTheme()).
-			WithWidth(configureFormWidth()).
-			WithShowHelp(false)
+		form := forms.New(pages...).Accessible(accessible).IO(cmd.InOrStdin(), cmd.OutOrStdout())
 
 		if err := form.Run(); err != nil {
 			return fmt.Errorf("configure: %w", err)
@@ -135,79 +171,44 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to save configuration: %w", err)
 	}
 
+	if machineOutput {
+		result := map[string]any{"config_file": config.GetConfigPath()}
+		result["keychain_stored"] = keychainStored
+		if len(cleared) > 0 {
+			result["cleared"] = cleared
+		}
+		return output.LocalResult(cmd, result)
+	}
 	out := cmd.OutOrStdout()
 	if keychainStored {
 		fmt.Fprintln(out, "Secret credentials stored in OS keychain")
+	}
+	for _, name := range cleared {
+		fmt.Fprintf(out, "Cleared --%s\n", name)
 	}
 	fmt.Fprintf(out, "Configuration saved to %s\n", config.GetConfigPath())
 	return nil
 }
 
-// configureIsInteractive returns true when the configure command should use rich TUI forms.
-// Returns false in agent mode — agents should never see TUI rendering.
-func configureIsInteractive(cmd *cobra.Command) bool {
-	if noInteractive, _ := cmd.Flags().GetBool("no-interactive"); noInteractive {
+// dryRunLocalNoop implements the append-safe dry-run contract for local
+// mutation commands: no prompts, keychain access, or filesystem writes. The
+// machine preview protocol still receives an explicit local no-op record —
+// silence would be indistinguishable from a failed preview.
+func dryRunLocalNoop(cmd *cobra.Command, message string) bool {
+	if !client.IsDryRun(cmd) {
 		return false
 	}
-	if output.IsAgentMode() {
-		return false
+	if client.IsJSONDryRun(cmd) {
+		enc := json.NewEncoder(cmd.OutOrStdout())
+		enc.SetEscapeHTML(false)
+		_ = enc.Encode(struct {
+			DryRun  bool   `json:"dry_run"`
+			Local   bool   `json:"local"`
+			Command string `json:"command"`
+			Message string `json:"message"`
+		}{DryRun: true, Local: true, Command: cmd.CommandPath(), Message: message})
+	} else {
+		fmt.Fprintln(cmd.ErrOrStderr(), "[DRY-RUN] "+message)
 	}
-	return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd()))
-}
-
-// configureFormTheme builds the form theme for the configure command.
-func configureFormTheme() *huh.Theme {
-	t := *huh.ThemeBase()
-
-	accent := lipgloss.Color("#38BDF8")
-	dimmed := lipgloss.Color("#64748B")
-	subtle := lipgloss.Color("#475569")
-	errColor := lipgloss.Color("#F87171")
-	greenColor := lipgloss.Color("#4ADE80")
-
-	t.Focused.Base = t.Focused.Base.
-		BorderLeft(true).
-		BorderStyle(lipgloss.ThickBorder()).
-		BorderForeground(accent).
-		PaddingLeft(1)
-	t.Focused.Title = t.Focused.Title.Foreground(accent).Bold(true)
-	t.Focused.Description = t.Focused.Description.Foreground(dimmed).Italic(true)
-	t.Focused.ErrorIndicator = t.Focused.ErrorIndicator.Foreground(errColor)
-	t.Focused.ErrorMessage = t.Focused.ErrorMessage.Foreground(errColor)
-	t.Focused.SelectSelector = t.Focused.SelectSelector.Foreground(accent).SetString("> ")
-	t.Focused.SelectedOption = t.Focused.SelectedOption.Foreground(accent).Bold(true)
-	t.Focused.SelectedPrefix = lipgloss.NewStyle().Foreground(greenColor).SetString("✓ ").Bold(true)
-	t.Focused.UnselectedPrefix = lipgloss.NewStyle().SetString("  ")
-	t.Focused.FocusedButton = t.Focused.FocusedButton.Background(accent).Foreground(lipgloss.Color("#FFFFFF"))
-	t.Focused.BlurredButton = t.Focused.BlurredButton.Background(subtle)
-	t.Focused.Next = t.Focused.FocusedButton
-
-	t.Focused.TextInput.Cursor = t.Focused.TextInput.Cursor.Foreground(accent)
-	t.Focused.TextInput.Placeholder = t.Focused.TextInput.Placeholder.Foreground(subtle).Italic(true)
-	t.Focused.TextInput.Prompt = t.Focused.TextInput.Prompt.Foreground(accent)
-
-	t.Blurred.Base = t.Blurred.Base.
-		BorderLeft(true).
-		BorderStyle(lipgloss.ThickBorder()).
-		BorderForeground(subtle).
-		PaddingLeft(1)
-	t.Blurred.Title = t.Blurred.Title.Foreground(dimmed)
-	t.Blurred.Description = t.Blurred.Description.Foreground(subtle).Italic(true)
-	t.Blurred.TextInput.Text = t.Blurred.TextInput.Text.Foreground(dimmed)
-	t.Blurred.TextInput.Placeholder = t.Blurred.TextInput.Placeholder.Foreground(subtle).Italic(true)
-	t.Blurred.SelectedOption = t.Blurred.SelectedOption.Foreground(dimmed)
-	t.Blurred.SelectSelector = t.Blurred.SelectSelector.Foreground(dimmed)
-	t.Blurred.SelectedPrefix = lipgloss.NewStyle().Foreground(dimmed).SetString("✓ ")
-	t.Blurred.UnselectedPrefix = lipgloss.NewStyle().SetString("  ")
-
-	return &t
-}
-
-// configureFormWidth returns the terminal width for sizing huh forms.
-func configureFormWidth() int {
-	width, _, err := term.GetSize(int(os.Stdout.Fd()))
-	if err != nil || width <= 0 {
-		width = 80
-	}
-	return width
+	return true
 }

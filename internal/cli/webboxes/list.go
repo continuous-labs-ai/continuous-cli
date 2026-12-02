@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
-	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/operations"
@@ -16,7 +15,7 @@ import (
 
 var listCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "status", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"starting", "running", "stopping", "stopped"}, Description: "Only Web Boxes with this status. (options: starting, running, stopping, stopped)"},
-	{FlagName: "snapshot-id", FieldPath: "SnapshotID", Kind: flagutil.FlagKindString, Optional: true, Description: "Only Web Boxes started from this Snapshot."},
+	{FlagName: "snapshot-id", FieldPath: "SnapshotID", Kind: flagutil.FlagKindString, Optional: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Only Web Boxes started from this Snapshot."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
 	{FlagName: "deleted", FieldPath: "Deleted", Kind: flagutil.FlagKindBool, Optional: true, Description: "List only the Web Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted."},
@@ -29,7 +28,11 @@ func initListCmd(parent *cobra.Command) error {
 		Short:   "List Web Boxes",
 		Long:    "Returns the workspace's Web Boxes, newest first. Results can be filtered by status and Snapshot. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead.",
 		Example: "  continuous webboxes list",
+		Args:    cobra.NoArgs,
 		RunE:    runListCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "list-webboxes",
+		},
 	}
 	flagutil.RegisterFlags(cmd, listCmdMeta)
 	if err := flagutil.ValidateMeta[operations.ListWebboxesRequest](listCmdMeta); err != nil {
@@ -46,14 +49,17 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, listCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, listCmdMeta); err != nil {
-			return err
-		}
+	allPages, _ := flagutil.GetBoolFlag(cmd, "all")
+	maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if maxPages < 0 {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages must be zero or greater"))
+	}
+	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
 	req, err := flagutil.BuildRequest[operations.ListWebboxesRequest](cmd, listCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -71,27 +77,45 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
 		return err
 	}
-	if allPages, _ := flagutil.GetBoolFlag(cmd, "all"); allPages && !client.IsDryRun(cmd) {
-		maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if allPages && !client.IsDryRun(cmd) {
 		res, err := s.Webboxes.List(cmd.Context(), req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
-		return output.PaginatedResult(cmd, res, "ListWebBoxesResponse", "", maxPages)
+		return output.PaginatedResult(cmd, res, "ListWebBoxesResponse", "", maxPages, output.PaginationProbe{
+			Type:        "cursor",
+			CursorKind:  "string",
+			NextCursor:  "$.next_cursor",
+			NextURL:     "",
+			Results:     "",
+			HasLimit:    false,
+			Transformed: false,
+		})
 	}
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.Webboxes.List(cmd.Context(), req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}
+	morePages := output.HasMorePages(res, output.PaginationProbe{
+		Type:       "cursor",
+		CursorKind: "string",
+		NextCursor: "$.next_cursor",
+		NextURL:    "",
+		Results:    "",
+		HasLimit:   false,
+	})
 
 	if err := output.Result(cmd, res); err != nil {
 		return err
 	}
-	if output.HasMorePages(res) {
-		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or use --cursor for manual pagination.")
+	if morePages && !client.IsDryRun(cmd) && !output.IsMachineMode(cmd) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or --cursor for manual pagination.")
 	}
 	return nil
 }

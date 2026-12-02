@@ -15,6 +15,7 @@ generation:
     sharedErrorComponentsApr2025: true
     sharedNestedComponentsJan2026: true
     nameOverrideFeb2026: true
+    openSingleValueEnumsOct2026: false
   auth:
     oAuth2ClientCredentialsEnabled: false
     oAuth2PasswordEnabled: false
@@ -31,9 +32,14 @@ generation:
     generateNewTests: false
     skipResponseBodyAssertions: false
 cli:
-  version: 0.7.0
+  version: 0.8.0
   additionalDependencies: {}
+  agentEnvironmentDetection: true
+  arrayFlagFormat: repeatable
+  classifiedErrors: false
   cliName: continuous
+  defaultColor: auto
+  defaultTimeout: ""
   distribution:
     homebrew:
       enabled: true
@@ -52,7 +58,10 @@ cli:
       repositoryOwner: ""
   enableCustomCodeRegions: false
   envVarPrefix: CONTINUOUS
+  fixFlags:
+    encodePathParams: false
   generateRelease: true
+  helpStyle: auto
   idiomaticMethodCollisionNames: true
   imports:
     option: openapi
@@ -63,6 +72,7 @@ cli:
       shared: models/components
       webhooks: models/webhooks
   interactiveAuth: true
+  interactiveByDefault: true
   interactiveMode: true
   interactiveTheme:
     accentColor: '#38BDF8'
@@ -70,5 +80,10 @@ cli:
     errorColor: '#F87171'
     subtleColor: '#475569'
     successColor: '#4ADE80'
+  jqRawOutput: false
   packageName: github.com/continuous-labs-ai/continuous-cli
   removeStutter: true
+  retryFlagsVisibility: visible
+  retryMethodPolicy: spec
+  rootVersionFlag: false
+  serverSelectionFlag: visible

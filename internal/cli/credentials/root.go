@@ -9,9 +9,11 @@ import (
 
 func InitCredentialsRoot(parent *cobra.Command) error {
 	var CredentialsCmd = &cobra.Command{
-		Use:   "credentials",
-		Short: "Store connections to real systems: a base URL, the header that carries the credential, and its value",
-		Long:  "Store connections to real systems: a base URL, the header that carries the credential, and its value. The API never returns a value.",
+		Use:         "credentials",
+		Short:       "Store connections to real systems: a base URL, the header that carries the credential, and its value",
+		Long:        "Store connections to real systems: a base URL, the header that carries the credential, and its value. The API never returns a value.",
+		Args:        cobra.NoArgs,
+		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if usage.UsageRequested(cmd) {
 				return usage.EmitSchema(cmd, cmd.OutOrStdout())

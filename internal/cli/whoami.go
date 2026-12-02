@@ -5,6 +5,7 @@ package cli
 import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
+	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 	"github.com/spf13/cobra"
 )
@@ -19,12 +20,15 @@ func initWhoamiCmd(parent *cobra.Command) error {
 Sources are shown as:
   [flag]    - Set via command line flag
   [env]     - Set via environment variable (CONTINUOUS_*)
-  [keyring] - Set via OS keychain (stored by configure command)
+  [keyring] - Set via OS credential store: macOS Keychain, Windows Credential Manager or Secret Service (stored by configure command)
   [config]  - Set via config file (~/.config/continuous/config.yaml)
+  [default] - Built-in default
   [unset]   - Not configured
 
 Credential values are masked for security.`,
-		RunE: runWhoamiCmd,
+		Annotations: map[string]string{"speakeasy_settings_command": "true"},
+		Args:        cobra.NoArgs,
+		RunE:        runWhoamiCmd,
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -35,6 +39,26 @@ func runWhoamiCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
+
+	if output.IsMachineMode(cmd) {
+		info := map[string]any{
+			"config_file":        config.GetConfigPath(),
+			"environment_prefix": "CONTINUOUS_",
+		}
+		credentials := map[string]any{}
+		{
+			value, source := config.ResolveRequestSecurityCredential(cmd, "api-key-auth")
+			credentials["api-key-auth"] = map[string]any{"source": source, "value": maskSecret(value)}
+		}
+		info["credentials"] = credentials
+
+		outputFormat, outputFormatSource := whoamiOutputFormat(cmd)
+		info["preferences"] = map[string]any{
+			"output-format": map[string]any{"source": outputFormatSource, "value": outputFormat},
+		}
+		return output.LocalResult(cmd, info)
+	}
+
 	out := cmd.OutOrStdout()
 	fmt.Fprintln(out, "Configuration")
 	fmt.Fprintln(out, "=============")
@@ -46,9 +70,24 @@ func runWhoamiCmd(cmd *cobra.Command, args []string) error {
 
 	// Use a Continuous API key. Send it in the Authorization header as a Bearer token.
 	{
-		value, source := config.ResolveSecurityCredential(cmd, "api-key-auth")
+		value, source := config.ResolveRequestSecurityCredential(cmd, "api-key-auth")
 		fmt.Fprintf(out, "  --%-25s [%-7s] %s\n", "api-key-auth", source, maskSecret(value))
 	}
 
+	fmt.Fprintln(out)
+	fmt.Fprintln(out, "Preferences:")
+	outputFormat, outputFormatSource := whoamiOutputFormat(cmd)
+	fmt.Fprintf(out, "  --%-25s [%-7s] %s\n", "output-format", outputFormatSource, outputFormat)
+
 	return nil
+}
+
+func whoamiOutputFormat(cmd *cobra.Command) (value, source string) {
+	if value, source := config.ResolveCredential(cmd, "output-format", false); source != "unset" {
+		return value, source
+	}
+	if output.IsAgentMode() {
+		return "toon", "default"
+	}
+	return "pretty", "default"
 }

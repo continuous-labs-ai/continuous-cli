@@ -15,21 +15,33 @@ import (
 )
 
 var pauseCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Description: "Web Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box Snapshot ID. [required]"},
 }
 
 // initPauseCmd initializes the pause command.
 func initPauseCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
-		Use:     "pause",
+		Use:     "pause [id]",
 		Short:   "Pause Web Box Snapshot build",
 		Long:    "Requests a pause of a running build and returns the Snapshot without waiting for the pause to take effect. The build interrupts its agent's turn and pauses, usually within a minute; a host tool call in progress, such as a submit, finishes first. build.waiting then has type paused. Get the Snapshot until build.waiting is set. A build that is accepted before the pause takes effect finishes instead. Resume the build with POST /v1/webbox-snapshots/{id}/resume. The pause does not count toward the build's time limit, and a build not resumed within 7 days fails. A build that is waiting or has settled returns 409 webbox_snapshot_not_ready.",
 		Example: "  continuous webbox-snapshots pause --id <id>",
+		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runPauseCmd,
+		Annotations: map[string]string{
+			"speakeasy_operation": "pause-webbox-snapshot",
+		},
 	}
 	flagutil.RegisterFlags(cmd, pauseCmdMeta)
 	if err := flagutil.ValidateMeta[operations.PauseWebboxSnapshotRequest](pauseCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for pause: %w", err)
+	}
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+		return err
+	}
+	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
+		{Name: "id", Summary: "Web Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+	}}); err != nil {
+		return fmt.Errorf("declare interactive arguments for pause: %w", err)
 	}
 	parent.AddCommand(cmd)
 	return nil
@@ -40,14 +52,12 @@ func runPauseCmd(cmd *cobra.Command, args []string) error {
 	if usage.UsageRequested(cmd) {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
-	if interactive.ShouldPrompt(cmd, pauseCmdMeta) {
-		if err := interactive.PromptAndSetFlags(cmd, pauseCmdMeta); err != nil {
-			return err
-		}
+	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
+		return err
 	}
 	req, err := flagutil.BuildRequest[operations.PauseWebboxSnapshotRequest](cmd, pauseCmdMeta, "", "")
 	if err != nil {
-		return err
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
@@ -68,7 +78,10 @@ func runPauseCmd(cmd *cobra.Command, args []string) error {
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
+	stopProgress := output.StartRequestProgress(cmd)
+	defer stopProgress()
 	res, err := s.WebboxSnapshots.Pause(cmd.Context(), *req, sdkOpts...)
+	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}
