@@ -3,8 +3,6 @@
 package components
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -22,26 +20,16 @@ const (
 func (e BuildMCPBoxSnapshotRequestModel) ToPointer() *BuildMCPBoxSnapshotRequestModel {
 	return &e
 }
-func (e *BuildMCPBoxSnapshotRequestModel) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BuildMCPBoxSnapshotRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6-astra", "gpt-6.1-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
 	}
-	switch v {
-	case "gpt-6-astra":
-		fallthrough
-	case "gpt-6.1-sol":
-		fallthrough
-	case "claude-opus-5-5":
-		fallthrough
-	case "claude-fable-5-2":
-		fallthrough
-	case "combined":
-		*e = BuildMCPBoxSnapshotRequestModel(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for BuildMCPBoxSnapshotRequestModel: %v", v)
-	}
+	return false
 }
 
 type BuildMCPBoxSnapshotRequest struct {
@@ -55,12 +43,12 @@ type BuildMCPBoxSnapshotRequest struct {
 	Model *BuildMCPBoxSnapshotRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
-	// A ready MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's API Box Snapshot and index and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot, its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. timeout_seconds keeps its default.
+	// A ready MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's index, its API Box Snapshot has the parent's spec, and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot, its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. timeout_seconds keeps its default.
 	ParentID *string `json:"parent_id,omitzero"`
 	// Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
 	ReviewRounds *int64 `json:"review_rounds,omitzero"`
 	// Time limit for generation and validation in seconds, from 1 to 172800. Defaults to 43200 (twelve hours). Excludes queue wait, finalization, and any wait for the requester. Retries share the same deadline.
-	TimeoutSeconds *int64 `default:"43200" json:"timeout_seconds"`
+	TimeoutSeconds *int64 `json:"timeout_seconds,omitzero"`
 }
 
 func (b BuildMCPBoxSnapshotRequest) MarshalJSON() ([]byte, error) {

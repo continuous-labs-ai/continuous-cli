@@ -13,18 +13,7 @@ type ListApiboxStepsRequest struct {
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
-	Limit *int64 `default:"50" queryParam:"style=form,explode=false,name=limit"`
-}
-
-func (l ListApiboxStepsRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListApiboxStepsRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
 func (l *ListApiboxStepsRequest) GetID() string {

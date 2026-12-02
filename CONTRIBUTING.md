@@ -4,6 +4,8 @@ Generate this CLI from the public Continuous API. Keep credentials and private A
 
 Change the API contract in `continuous-labs-ai/continuous`. Keep Eval and Internal APIs out of this repository.
 
+`.speakeasy/cli-overlay.yaml` holds the changes that apply to the CLI only: model fields accept values this release does not know, and the CLI sends no schema defaults. It also adds a `wait` command to each Snapshot group. The SDKs build from the contract without the overlay.
+
 Set command names and generator options in `.speakeasy/gen.yaml`. Do not patch generated runtime files.
 
 Review owned settings, workflows, and documentation. Treat generated source as build output, not an exhaustive source review target.
@@ -12,7 +14,7 @@ Keep generated output marked with `linguist-generated`. Keep owned files visible
 
 The `.genignore` file protects owned documentation, the license, and review attributes. Confirm that these files survive regeneration.
 
-Run generation with Speakeasy 1.796.4:
+Run generation with Speakeasy 1.806.0:
 
 ```bash
 speakeasy run --target continuous-cli
@@ -26,7 +28,7 @@ CLI test suites are disabled. Keep generated test files excluded through `.genig
 
 The `Generate` workflow is the standard Speakeasy workflow that `speakeasy configure github` writes. It runs nightly, on manual dispatch, and when a pull request label changes. It opens a pull request when generation changes files; review those changes before merging them.
 
-Store `SPEAKEASY_API_KEY` as a repository secret. Store `SPEAKEASY_GITHUB_TOKEN` too; the workflow passes it as `pr_creation_pat` so that checks run on generation pull requests. Use a fine-grained token limited to this repository with read and write access to contents and pull requests.
+Store `SPEAKEASY_API_KEY` as a repository secret. Store `SPEAKEASY_GITHUB_TOKEN` too; the workflow pushes and opens generation pull requests with it, so that checks run on them and generation can update `.github/workflows/release.yaml`. Use a fine-grained token limited to this repository with read and write access to contents, pull requests and workflows.
 
 ## Releases
 
