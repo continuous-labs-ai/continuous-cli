@@ -55,49 +55,39 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	res, err := executeGetCmd(cmd, args, false)
-	if err != nil {
-		return err
-	}
-	if res == nil {
-		return nil
-	}
-	if err := output.Result(cmd, res); err != nil {
-		return err
-	}
-	return nil
-}
-func executeGetCmd(cmd *cobra.Command, args []string, asyncIntent bool) (*operations.GetApiboxSnapshotResponse, error) {
 	req, err := flagutil.BuildRequest[operations.GetApiboxSnapshotRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
-		return nil, flagutil.WithCLIValidation(err)
+		return flagutil.WithCLIValidation(err)
 	}
 	s, err := client.NewClient(cmd)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	sdkOpts, err := output.PrepareCallOpts(cmd)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if client.IsDryRun(cmd) || asyncIntent {
+	// Dry-run: force skip deserialization so the synthetic empty response
+	// does not cause parse failures in typed response handling.
+	if client.IsDryRun(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
 	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
-		return nil, err
+		return err
 	}
-	if asyncIntent || output.WantsRawJSON(cmd) {
+	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
-	stopProgress := func() {}
-	if !asyncIntent {
-		stopProgress = output.StartRequestProgress(cmd)
-	}
+	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
 	res, err := s.ApiboxSnapshots.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
-		return nil, output.Error(cmd, err)
+		return output.Error(cmd, err)
 	}
-	return res, nil
+
+	if err := output.Result(cmd, res); err != nil {
+		return err
+	}
+	return nil
 }

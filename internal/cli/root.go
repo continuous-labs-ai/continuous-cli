@@ -8,6 +8,7 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/credentials"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/custom"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxes"
@@ -205,6 +206,8 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 
 	usage.MarkGenerated(rootCmd)
+
+	custom.Register(rootCmd)
 
 	// Cobra creates its default help and completion commands lazily inside Execute.
 	usage.InitDefaultCommands(rootCmd)
