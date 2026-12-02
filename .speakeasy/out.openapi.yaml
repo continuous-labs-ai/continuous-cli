@@ -7299,74 +7299,14 @@ x-speakeasy-cli-commands:
   version: 1
   commands:
     apibox-snapshots wait:
-      summary: Wait for a API Box Snapshot build to finish
-      description: Polls the API Box Snapshot until its build is ready, failed or canceled, and prints it. Exits with an error when the build failed or was canceled.
-      op: get-apibox-snapshot
-      async:
-        op: get-apibox-snapshot
-        id:
-          from: $.id
-          to:
-            in: path
-            name: id
-        statePointer: $.status
-        states:
-          pending: pending
-          building: pending
-          ready: success
-          failed: failure
-          canceled: failure
-        errorField: error
-        errorMessageField: detail
-        interval: 10s
-        backoff: 1.5
-        maxInterval: 60s
-        timeout: 72h
+      summary: Wait for an API Box Snapshot build to finish
+      description: Polls the API Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+      custom: true
     mcpbox-snapshots wait:
-      summary: Wait for a MCP Box Snapshot build to finish
-      description: Polls the MCP Box Snapshot until its build is ready, failed or canceled, and prints it. Exits with an error when the build failed or was canceled.
-      op: get-mcpbox-snapshot
-      async:
-        op: get-mcpbox-snapshot
-        id:
-          from: $.id
-          to:
-            in: path
-            name: id
-        statePointer: $.status
-        states:
-          pending: pending
-          building: pending
-          ready: success
-          failed: failure
-          canceled: failure
-        errorField: error
-        errorMessageField: detail
-        interval: 10s
-        backoff: 1.5
-        maxInterval: 60s
-        timeout: 72h
+      summary: Wait for an MCP Box Snapshot build to finish
+      description: Polls the MCP Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+      custom: true
     webbox-snapshots wait:
       summary: Wait for a Web Box Snapshot build to finish
-      description: Polls the Web Box Snapshot until its build is ready, failed or canceled, and prints it. Exits with an error when the build failed or was canceled.
-      op: get-webbox-snapshot
-      async:
-        op: get-webbox-snapshot
-        id:
-          from: $.id
-          to:
-            in: path
-            name: id
-        statePointer: $.status
-        states:
-          pending: pending
-          building: pending
-          ready: success
-          failed: failure
-          canceled: failure
-        errorField: error
-        errorMessageField: detail
-        interval: 10s
-        backoff: 1.5
-        maxInterval: 60s
-        timeout: 72h
+      description: Polls the Web Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+      custom: true

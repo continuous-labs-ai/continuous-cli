@@ -4,9 +4,6 @@ package cli
 
 import (
 	"fmt"
-	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxsnapshots"
-	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxsnapshots"
-	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 	"github.com/spf13/cobra"
@@ -19,25 +16,19 @@ func init() {
 
 func initIntentCmds(rootCmd *cobra.Command) error {
 	if parent := findCommandByPath(rootCmd, []string{"apibox-snapshots"}); parent == nil {
-		return fmt.Errorf("declared parent %q for intent command %q does not exist in the generated CLI", "apibox-snapshots", "apibox-snapshots-wait")
-	} else {
-		if err := apiboxsnapshots.InitIntentApiboxSnapshotsWait(parent); err != nil {
-			return fmt.Errorf("init intent apibox-snapshots-wait: %w", err)
-		}
+		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
+	} else if !commandExists(parent, "wait") {
+		parent.AddCommand(newCustomCmd("wait", "Wait for an API Box Snapshot build to finish", "Polls the API Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
 	if parent := findCommandByPath(rootCmd, []string{"mcpbox-snapshots"}); parent == nil {
-		return fmt.Errorf("declared parent %q for intent command %q does not exist in the generated CLI", "mcpbox-snapshots", "mcpbox-snapshots-wait")
-	} else {
-		if err := mcpboxsnapshots.InitIntentMcpboxSnapshotsWait(parent); err != nil {
-			return fmt.Errorf("init intent mcpbox-snapshots-wait: %w", err)
-		}
+		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
+	} else if !commandExists(parent, "wait") {
+		parent.AddCommand(newCustomCmd("wait", "Wait for an MCP Box Snapshot build to finish", "Polls the MCP Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
 	if parent := findCommandByPath(rootCmd, []string{"webbox-snapshots"}); parent == nil {
-		return fmt.Errorf("declared parent %q for intent command %q does not exist in the generated CLI", "webbox-snapshots", "webbox-snapshots-wait")
-	} else {
-		if err := webboxsnapshots.InitIntentWebboxSnapshotsWait(parent); err != nil {
-			return fmt.Errorf("init intent webbox-snapshots-wait: %w", err)
-		}
+		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
+	} else if !commandExists(parent, "wait") {
+		parent.AddCommand(newCustomCmd("wait", "Wait for a Web Box Snapshot build to finish", "Polls the Web Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
 
 	return nil

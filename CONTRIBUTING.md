@@ -4,7 +4,7 @@ Generate this CLI from the public Continuous API. Keep credentials and private A
 
 Change the API contract in `continuous-labs-ai/continuous`. Keep Eval and Internal APIs out of this repository.
 
-`.speakeasy/cli-overlay.yaml` holds the changes that apply to the CLI only: model fields accept values this release does not know, and the CLI sends no schema defaults. It also adds a `wait` command to each Snapshot group. The SDKs build from the contract without the overlay.
+`.speakeasy/cli-overlay.yaml` holds the changes that apply to the CLI only: model fields accept values this release does not know, and the CLI sends no schema defaults. It also declares a `wait` command for each Snapshot group, written by hand in `internal/cli/custom/`, because the generated async commands cannot stop on a build that waits for the requester. Speakeasy creates `internal/cli/custom/register.go` only when it is missing and never overwrites that package. The SDKs build from the contract without the overlay.
 
 Set command names and generator options in `.speakeasy/gen.yaml`. Do not patch generated runtime files.
 
