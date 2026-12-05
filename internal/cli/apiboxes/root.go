@@ -42,6 +42,14 @@ func InitApiboxesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initGetModelCmd(ApiboxesCmd); err != nil {
+		return err
+	}
+
+	if err := initListRecordsCmd(ApiboxesCmd); err != nil {
+		return err
+	}
+
 	if err := initSaveSnapshotCmd(ApiboxesCmd); err != nil {
 		return err
 	}
