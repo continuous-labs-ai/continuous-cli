@@ -2,15 +2,57 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
+)
+
 type BoxModelField struct {
+	// The values the contract allows the field, or each of its items for a repeated field. Absent when the contract lists none.
+	AllowedValues []string `json:"allowed_values,omitzero"`
+	// The first 500 characters of the field's description in the service's contract, or the build's for an entity the contract does not list. Absent when neither states one.
+	Description *string `json:"description,omitzero"`
+	// The format a REST contract names for the field's values, such as date-time. Absent when the contract names none.
+	Format *string `json:"format,omitzero"`
 	// Field name.
 	Name string `json:"name"`
 	// Whether the value may be null.
 	Nullable bool `json:"nullable"`
 	// Whether the value is a list of the type.
 	Repeated bool `json:"repeated"`
-	// The field's type as the service's contract names it, or the kind of value the Box stores for a Box built without a contract.
+	// The field's type as the service's contract names it, or as the build declares it for an entity the contract does not list; for a Box built with neither, the kind of value the Box stores.
 	Type string `json:"type"`
+}
+
+func (b BoxModelField) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(b, "", false)
+}
+
+func (b *BoxModelField) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &b, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (b *BoxModelField) GetAllowedValues() []string {
+	if b == nil {
+		return nil
+	}
+	return b.AllowedValues
+}
+
+func (b *BoxModelField) GetDescription() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Description
+}
+
+func (b *BoxModelField) GetFormat() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Format
 }
 
 func (b *BoxModelField) GetName() string {
