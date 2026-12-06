@@ -732,6 +732,9 @@ components:
     BoxModelEntity:
       additionalProperties: false
       properties:
+        description:
+          description: "The first 500 characters of the entity's description: the service's contract's, or the build's where the contract states none. Absent when neither states one."
+          type: string
         fields:
           description: The fields of the entity's records.
           items:
@@ -758,6 +761,17 @@ components:
     BoxModelField:
       additionalProperties: false
       properties:
+        allowed_values:
+          description: The values the contract allows the field, or each of its items for a repeated field. Absent when the contract lists none.
+          items:
+            type: string
+          type: array
+        description:
+          description: The first 500 characters of the field's description in the service's contract, or the build's for an entity the contract does not list. Absent when neither states one.
+          type: string
+        format:
+          description: The format a REST contract names for the field's values, such as date-time. Absent when the contract names none.
+          type: string
         name:
           description: Field name.
           type: string
@@ -768,7 +782,7 @@ components:
           description: Whether the value is a list of the type.
           type: boolean
         type:
-          description: The field's type as the service's contract names it, or the kind of value the Box stores for a Box built without a contract.
+          description: The field's type as the service's contract names it, or as the build declares it for an entity the contract does not list; for a Box built with neither, the kind of value the Box stores.
           type: string
       required:
         - name

@@ -3,6 +3,8 @@
 package components
 
 type BoxModelEntity struct {
+	// The first 500 characters of the entity's description: the service's contract's, or the build's where the contract states none. Absent when neither states one.
+	Description *string `json:"description,omitzero"`
 	// The fields of the entity's records.
 	Fields []BoxModelField `json:"fields"`
 	// The fields whose values identify a record, in order; empty when the Box holds no records of the entity.
@@ -11,6 +13,13 @@ type BoxModelEntity struct {
 	Name string `json:"name"`
 	// Number of records of the entity the Box holds.
 	RecordCount int64 `json:"record_count"`
+}
+
+func (b *BoxModelEntity) GetDescription() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Description
 }
 
 func (b *BoxModelEntity) GetFields() []BoxModelField {
