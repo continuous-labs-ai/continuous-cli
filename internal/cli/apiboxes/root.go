@@ -50,6 +50,10 @@ func InitApiboxesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initListRecordCountsCmd(ApiboxesCmd); err != nil {
+		return err
+	}
+
 	if err := initSaveSnapshotCmd(ApiboxesCmd); err != nil {
 		return err
 	}

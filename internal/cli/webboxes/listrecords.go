@@ -26,7 +26,7 @@ func initListRecordsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-records [id]",
 		Short:   "List Web Box records",
-		Long:    "Lists the records of one entity of a running Web Box's model, in key order. Each record has the entity's fields. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its runtime was built before records.",
+		Long:    "Lists the records of one entity of a running Web Box's model, in key order. Each record has the entity's fields. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its Snapshot was built before the data model.",
 		Example: "  continuous webboxes list-records --id <id> --entity <value>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListRecordsCmd,

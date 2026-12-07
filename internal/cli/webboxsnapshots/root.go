@@ -51,6 +51,10 @@ func InitWebboxSnapshotsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initGetModelCmd(WebboxSnapshotsCmd); err != nil {
+		return err
+	}
+
 	if err := initPauseCmd(WebboxSnapshotsCmd); err != nil {
 		return err
 	}
