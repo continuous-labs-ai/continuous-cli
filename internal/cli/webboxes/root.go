@@ -50,6 +50,10 @@ func InitWebboxesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initListRecordCountsCmd(WebboxesCmd); err != nil {
+		return err
+	}
+
 	if err := initSaveSnapshotCmd(WebboxesCmd); err != nil {
 		return err
 	}

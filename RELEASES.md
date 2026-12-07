@@ -669,3 +669,13 @@ Based on:
 - [cli v0.8.3] .
 ### Releases
 - [CLI v0.8.3] https://github.com/continuous-labs-ai/continuous-cli/releases/tag/v0.8.3 - .
+
+## 2026-12-07 00:05:26
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.806.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [cli v0.8.4] .
+### Releases
+- [CLI v0.8.4] https://github.com/continuous-labs-ai/continuous-cli/releases/tag/v0.8.4 - .
