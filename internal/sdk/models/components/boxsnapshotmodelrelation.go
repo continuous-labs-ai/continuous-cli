@@ -2,7 +2,7 @@
 
 package components
 
-type BoxModelRelation struct {
+type BoxSnapshotModelRelation struct {
 	// The entity whose records refer to to_entity.
 	FromEntity string `json:"from_entity"`
 	// The field whose value names a record of to_entity, or null when from_entity is a child of to_entity.
@@ -11,21 +11,21 @@ type BoxModelRelation struct {
 	ToEntity string `json:"to_entity"`
 }
 
-func (b *BoxModelRelation) GetFromEntity() string {
+func (b *BoxSnapshotModelRelation) GetFromEntity() string {
 	if b == nil {
 		return ""
 	}
 	return b.FromEntity
 }
 
-func (b *BoxModelRelation) GetFromField() *string {
+func (b *BoxSnapshotModelRelation) GetFromField() *string {
 	if b == nil {
 		return nil
 	}
 	return b.FromField
 }
 
-func (b *BoxModelRelation) GetToEntity() string {
+func (b *BoxSnapshotModelRelation) GetToEntity() string {
 	if b == nil {
 		return ""
 	}

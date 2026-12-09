@@ -47,6 +47,8 @@ type ListMcpboxesRequest struct {
 	Status *ListMcpboxesStatus `queryParam:"style=form,explode=false,name=status"`
 	// Only MCP Boxes that serve this Snapshot.
 	SnapshotID *string `queryParam:"style=form,explode=false,name=snapshot_id"`
+	// Only MCP Boxes whose metadata contains this JSON object, for example {"team":"payments"}. A key matches when its value is equal; a nested object matches when it contains the given keys.
+	Metadata *string `queryParam:"style=form,explode=false,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
@@ -67,6 +69,13 @@ func (l *ListMcpboxesRequest) GetSnapshotID() *string {
 		return nil
 	}
 	return l.SnapshotID
+}
+
+func (l *ListMcpboxesRequest) GetMetadata() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
 }
 
 func (l *ListMcpboxesRequest) GetLimit() *int64 {

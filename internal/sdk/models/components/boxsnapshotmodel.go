@@ -6,7 +6,7 @@ type BoxSnapshotModel struct {
 	// The entities of the Snapshot's data, in the order its Boxes show them; by name for a Snapshot whose build did not record the order.
 	Entities []BoxSnapshotModelEntity `json:"entities"`
 	// The relations between the entities.
-	Relations []BoxModelRelation `json:"relations"`
+	Relations []BoxSnapshotModelRelation `json:"relations"`
 }
 
 func (b *BoxSnapshotModel) GetEntities() []BoxSnapshotModelEntity {
@@ -16,9 +16,9 @@ func (b *BoxSnapshotModel) GetEntities() []BoxSnapshotModelEntity {
 	return b.Entities
 }
 
-func (b *BoxSnapshotModel) GetRelations() []BoxModelRelation {
+func (b *BoxSnapshotModel) GetRelations() []BoxSnapshotModelRelation {
 	if b == nil {
-		return []BoxModelRelation{}
+		return []BoxSnapshotModelRelation{}
 	}
 	return b.Relations
 }
