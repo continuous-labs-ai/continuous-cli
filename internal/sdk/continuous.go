@@ -140,10 +140,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Continuous {
 	sdk := &Continuous{
-		SDKVersion: "0.8.4",
+		SDKVersion: "0.8.5",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.8.4 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
-			SDKVersion:        "0.8.4",
+			UserAgent:         "speakeasy-sdk/go 0.8.5 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
+			SDKVersion:        "0.8.5",
 			GenVersion:        "2.956.1",
 			OpenAPIDocVersion: "v1",
 			ServerList:        ServerList,
