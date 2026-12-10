@@ -7,6 +7,8 @@ type BoxSnapshotModelEntity struct {
 	Description *string `json:"description,omitzero"`
 	// The fields of the entity's records, in the order its Boxes show them; by name for a Snapshot whose build did not record the order.
 	Fields []BoxSnapshotModelField `json:"fields"`
+	// Whether an import can write the entity's records: false where its build cannot write them back. Absent for a Snapshot whose build did not record it; build on the Snapshot to add it.
+	Injectable *bool `json:"injectable,omitzero"`
 	// The fields whose values identify a record, in order.
 	Key []string `json:"key"`
 	// Entity name.
@@ -25,6 +27,13 @@ func (b *BoxSnapshotModelEntity) GetFields() []BoxSnapshotModelField {
 		return []BoxSnapshotModelField{}
 	}
 	return b.Fields
+}
+
+func (b *BoxSnapshotModelEntity) GetInjectable() *bool {
+	if b == nil {
+		return nil
+	}
+	return b.Injectable
 }
 
 func (b *BoxSnapshotModelEntity) GetKey() []string {

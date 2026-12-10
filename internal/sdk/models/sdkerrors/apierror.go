@@ -12,6 +12,7 @@ type APIError struct {
 	Code string `json:"code"`
 	// Safe human-readable error detail.
 	Detail     string                              `json:"detail"`
+	Records    *components.RecordsRefusal          `json:"records"`
 	Validation *components.SpecificationValidation `json:"validation"`
 	HTTPMeta   components.HTTPMetadata             `json:"-"`
 }
