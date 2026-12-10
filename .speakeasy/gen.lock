@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: 41f38443fcc8d1b5cc37ac251b82810f
+  docChecksum: 9fa5905af9b9542e130f22b243405c30
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.8.5
-  configChecksum: 2117ab6d4f34696753db793a7c1e8c4a
+  releaseVersion: 0.8.6
+  configChecksum: 87af95fdd3a20bd930d1eee3aa4906bd
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: 9caa4ac1-1bb6-4454-836c-ce0f5d769bb9
-  pristine_commit_hash: 31fe2bff99557de88bd125c9c95a46ad49fe9c5a
-  pristine_tree_hash: 4993200ea9d11e088efd0407cffa0e8ab627365b
+  generation_id: 11ef9d02-ebde-47d6-bd92-47caceb98d1b
+  pristine_commit_hash: 01465d5168080d211d04fecb24143f59c14e19e7
+  pristine_tree_hash: b1c3460377e6b83d47e0aeb5b927365d1d1739e5
 features:
   cli:
     cliCommands: 0.3.1
@@ -58,6 +58,10 @@ trackedFiles:
     id: 95fac2ed3cb5
     last_write_checksum: sha1:db12f496a74ffe42b9604a491fe852c61143f1b0
     pristine_git_object: 71001bf104ac420f7947fde5196f2f3a3d16c8cc
+  internal/cli/apiboxes/importrecords.go:
+    id: b9769436a7c4
+    last_write_checksum: sha1:452dd7a8206ef985a55004ce71e672f502f6dd48
+    pristine_git_object: 65c519a5ddc20cbfc89740339cca96b8d8ac1611
   internal/cli/apiboxes/list.go:
     id: f6f9e47123d0
     last_write_checksum: sha1:308c3e356fcc11a822fe7f48b516cecdafac7405
@@ -76,8 +80,8 @@ trackedFiles:
     pristine_git_object: 0df6ca69f939ac43d8150e61068905eb97a881f7
   internal/cli/apiboxes/root.go:
     id: b0e457c37220
-    last_write_checksum: sha1:24bd0ee8cd42243ffaaaacb195aa21c0dec2e9a9
-    pristine_git_object: b6919f2ba629513fb8671ab372e8a308b801e796
+    last_write_checksum: sha1:032e85835ef2745ccbd285c88ddff9c5e24d1a01
+    pristine_git_object: 6e05acca3c764d5a6fac9f60c9cd664864960127
   internal/cli/apiboxes/savesnapshot.go:
     id: 1fb9ef916e40
     last_write_checksum: sha1:231d47855259141e1fcc892951745b158ba7ed66
@@ -260,8 +264,8 @@ trackedFiles:
     pristine_git_object: 1c8df7e2fa00a44b70001736e6dcfdb398b424c2
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:18a3dfe7d12effbc5ce56ce15221d1ed7aeb00b1
-    pristine_git_object: f33f9b958b3c37c61ae2e9a80b4a5d7378a163d9
+    last_write_checksum: sha1:04f66dd95e2a397631a409d31e17db2b0b7165cc
+    pristine_git_object: 9d572daae1704146fd4aaf73123147e0140f60c0
   internal/cli/webboxes/create.go:
     id: a6bacfcea714
     last_write_checksum: sha1:b2da427a0d177395cf59a2a056d7d7caa2c487e4
@@ -274,6 +278,10 @@ trackedFiles:
     id: 141fa06820c7
     last_write_checksum: sha1:02ba061c472fa2fc92c1c8cc50da80a60547fbbf
     pristine_git_object: a44f4c4ec08fcc85dec1f44021f2ef6886acadf5
+  internal/cli/webboxes/importrecords.go:
+    id: 08e961d33b68
+    last_write_checksum: sha1:95d741cf9700d92d2bc2e6a17dbe9036b519ec5c
+    pristine_git_object: ff7bb866830a778b949674e4e64ef511e2cf2813
   internal/cli/webboxes/list.go:
     id: 27b353a5ad18
     last_write_checksum: sha1:7d39220b0831830be486d69538774a336038b2b2
@@ -292,8 +300,8 @@ trackedFiles:
     pristine_git_object: 67a88d5491a93f1f7c84533fdbcb21b137396d04
   internal/cli/webboxes/root.go:
     id: 33b50400d085
-    last_write_checksum: sha1:cf25ca15dd7d6e8f46c0727bc08f401ec3f5d854
-    pristine_git_object: 8a9f113d809c7e8a5159d80323f493b0675f05e3
+    last_write_checksum: sha1:8f0e5cc83210352ae283f6b1d6aeae646edd6da7
+    pristine_git_object: c803d2b66ffd158da575ce81fa71417613d8fd73
   internal/cli/webboxes/savesnapshot.go:
     id: 75b458f36053
     last_write_checksum: sha1:8803a4e50403a84a1ccf33f0339b9b1fbc8696d0
@@ -472,16 +480,16 @@ trackedFiles:
     pristine_git_object: 1063d175705b17533b9bd49c52e560edf3194277
   internal/sdk/apiboxes.go:
     id: 42b4fa80e52c
-    last_write_checksum: sha1:22a210d6206893e9110d011b4d96668cfacac7c8
-    pristine_git_object: ac214d1cc53e0b5c6bc012a13b71309273983cb0
+    last_write_checksum: sha1:f11c9f66b67cd15cc41ed974ff2ad6d6eb605fa1
+    pristine_git_object: 19eea8ecf7e62916873c8c1907141f315fe817e8
   internal/sdk/apiboxsnapshots.go:
     id: 977378330b70
     last_write_checksum: sha1:11f7865582fde06aa7981de55a91930f373903f9
     pristine_git_object: a7cd1059731d86792a5466e5af6cc9cffd52bdd5
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:b735dd73e60c0c3ec3e9eb305f7a2097544f3623
-    pristine_git_object: 056305a2e7a4fab151b81271d87caec594cdc51b
+    last_write_checksum: sha1:58f68dca18a645fb1066d021e74a92792461f89d
+    pristine_git_object: b185193ecfb2ee2779cf9ee694d862e20d98c472
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
     last_write_checksum: sha1:d9cbba41c799efa8413019b0e846e5755b4733ed
@@ -526,14 +534,18 @@ trackedFiles:
     id: 570518338b6f
     last_write_checksum: sha1:e09d617f976723b549a11751ed86f6faf106a24b
     pristine_git_object: 6bb990350949143c46ee581c6db25e864a3ffbea
+  internal/sdk/models/components/boxrecordsimport.go:
+    id: f010227123dd
+    last_write_checksum: sha1:65b8d3b5582171643966373eaa715e0c243175b5
+    pristine_git_object: 294cc52fea68352bf7556f50a011b2975a64de97
   internal/sdk/models/components/boxsnapshotmodel.go:
     id: d612d4736e67
     last_write_checksum: sha1:b4941de65ea2e9dfbaae246529814f08c3882f75
     pristine_git_object: 92fe0d4b67f5314a0e025d0c37b6347a47031a02
   internal/sdk/models/components/boxsnapshotmodelentity.go:
     id: 148aa546c4a0
-    last_write_checksum: sha1:36a8b2f91c71ca113d478a9b5d04fc59ab6abd94
-    pristine_git_object: 59d1b03e94a377c9c4eed9029101bee66b13de60
+    last_write_checksum: sha1:e5d26d825cf559986b5b77cfa0c2dcaa37ffea10
+    pristine_git_object: 0a1dfd013e75e4783c5f7af061742f7c8dc9ee15
   internal/sdk/models/components/boxsnapshotmodelfield.go:
     id: aade843e195f
     last_write_checksum: sha1:76e18ec82c15cee9bb5f9fa76d590cd23b352674
@@ -646,6 +658,14 @@ trackedFiles:
     id: 2e30cdb779b3
     last_write_checksum: sha1:01a20fcff33179809ff9920ee431c7adabbd98f1
     pristine_git_object: 148ec47fb2dea6c188ec68eb3532d93169608168
+  internal/sdk/models/components/importboxrecordsrequest.go:
+    id: 1a73819dca9b
+    last_write_checksum: sha1:6306ca6257370d26fdec807046f66d90f7a34be8
+    pristine_git_object: 23dea14360904dcba45f6b26524edba9841069dc
+  internal/sdk/models/components/importrecordstime.go:
+    id: 783514b641b9
+    last_write_checksum: sha1:f78f9acb60bcd22f8ab09c150f77ffc26341e0ab
+    pristine_git_object: 0092c9945ac92ca48f2c74a0c09142d9a0570b62
   internal/sdk/models/components/limitation.go:
     id: ad3c3d42b49d
     last_write_checksum: sha1:cd88ffe39a0a97a585c6deb38e90d50bd7d50cc7
@@ -698,6 +718,14 @@ trackedFiles:
     id: 10e617259103
     last_write_checksum: sha1:160fe21dd8a193b7ddc29a49de0cd60fe706b18e
     pristine_git_object: bede5cd1ecf240ba82914dda1f32d627e05c1be8
+  internal/sdk/models/components/recordissue.go:
+    id: ba1ad774ddef
+    last_write_checksum: sha1:267e81bcce5a71abe1f2967ebd669ea14b290fa9
+    pristine_git_object: 48453c80b04d24cf9c0264b438f2b1c2a1489247
+  internal/sdk/models/components/recordsrefusal.go:
+    id: 95c7bfbbb606
+    last_write_checksum: sha1:a7691bf05d9341364382e49f453ffdfbf72e9790
+    pristine_git_object: 67bd0c92ccfb3163dfc81daadd072c1ee49b3a06
   internal/sdk/models/components/resumebuildrequest.go:
     id: 97f88d956ea4
     last_write_checksum: sha1:ff5cbf1991ac705acc622e9c1e5c147c89fbd09e
@@ -882,6 +910,14 @@ trackedFiles:
     id: c534ca2eb01e
     last_write_checksum: sha1:195c00280582c0f3ee03e02c7d1812d3f6f5cd62
     pristine_git_object: b4b68d6c1d51ddf9b1dfddb577c5a11b5da577e3
+  internal/sdk/models/operations/importapiboxrecords.go:
+    id: 3c79651f2be4
+    last_write_checksum: sha1:d78663256195c40d2f912d6432bcaad9b450adf5
+    pristine_git_object: 1ca67147348db3ed4f7f1c6831a26a07bcdb9ecb
+  internal/sdk/models/operations/importwebboxrecords.go:
+    id: 7bbaff2df12e
+    last_write_checksum: sha1:e65516526601fc1216d0c52efd10798cf1a53279
+    pristine_git_object: 5c184b507fbecef218d2b598534dac08acd3b1ce
   internal/sdk/models/operations/listapiboxes.go:
     id: e550f22e2f0e
     last_write_checksum: sha1:68651fad69fd12c75be382f909f7317118fdba22
@@ -1028,8 +1064,8 @@ trackedFiles:
     pristine_git_object: 07c0cfaa0dd4d5af6d46e4efe7b5136188cbcc2d
   internal/sdk/models/sdkerrors/apierror.go:
     id: 59c5d308c646
-    last_write_checksum: sha1:65b470fb0160f1226b31c5eeb8723e7b070a9d08
-    pristine_git_object: 0e3717dc1f1266db1b88f75c28db4415e60ec5ae
+    last_write_checksum: sha1:4d178a7b581a2949e993a1322bcd5af86481a2dc
+    pristine_git_object: b29a6fe4be939b9754a5c7d685ada4c3767ebbb0
   internal/sdk/models/sdkerrors/responsevalidationerror.go:
     id: 055ef02d0eb3
     last_write_checksum: sha1:77189808f8c0d0fc49a2e8cc77a8a4006e61682c
@@ -1120,8 +1156,8 @@ trackedFiles:
     pristine_git_object: 35c439d2661e08fcb6a854096fd7b9a8561b3938
   internal/sdk/webboxes.go:
     id: 6f5255fc1777
-    last_write_checksum: sha1:574e2209d629ca443ab9f27c9fb2af9b19bdf401
-    pristine_git_object: 2872d10625df67fbcd685f810bcf3316926c4c06
+    last_write_checksum: sha1:9ef4c3685d616ce18142ce307a10125931524ff9
+    pristine_git_object: ffa9d4a358b1f40eb047c0d089660c7dff103066
   internal/sdk/webboxsnapshots.go:
     id: 3a97e9be55d9
     last_write_checksum: sha1:4614555356b249e82e6602865bf1d8723b7173ba
@@ -1132,12 +1168,12 @@ trackedFiles:
     pristine_git_object: 159a87ec97aba99e4edd132f69652e123434303e
   internal/usage/bodyschemas.go:
     id: 4b0b56c39dfb
-    last_write_checksum: sha1:2b29d2335714fe3e1527868d2a149a776b43c912
-    pristine_git_object: 211df534db375411360680d406e82c0076e99d0d
+    last_write_checksum: sha1:c0c77a1e11704be2472ebe941a5c0e35277e0ee4
+    pristine_git_object: 6eb45a72307808c576ea3460f8b1e19fcaf24470
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:f2213a267f0633a292dfeb0db2439a8a83e51c4d
-    pristine_git_object: 5ad5e7cbfde217dc2592528b5e514f0f7c0f557e
+    last_write_checksum: sha1:a7a63905418f59fbd50b2a8d976f08a14872b7a5
+    pristine_git_object: e28e58ea9a858614fa65ebbeee1a9ef01ec2c4c3
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -1154,9 +1190,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-credentials:
       parameters:
         query:
@@ -1165,18 +1201,18 @@ examples:
         "200":
           application/json: {"credentials": [{"base_url": "https://api.stripe.com", "created_at": "2026-01-15T12:00:00Z", "header": "Authorization", "id": "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA", "login": {"signed_in_at": "2024-04-26T11:06:30.206Z", "url": "https://sarcastic-curl.com/"}, "name": "stripe-test", "oauth": {"algorithm": "<value>", "auth_method": "client_secret", "client_id": "<id>", "key_id": "<id>", "scope": "<value>", "token_url": "https://each-characterization.net"}}], "next_cursor": "<value>"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   create-credential:
     bad_request_body:
       requestBody:
         application/json: {"base_url": "https://api.stripe.com", "header": "Authorization", "name": "stripe-test", "value": "Bearer <redacted>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-credential:
       requestBody:
         application/json: {"base_url": "https://api.stripe.com", "header": "Authorization", "name": "stripe-test", "value": "Bearer <redacted>"}
@@ -1184,9 +1220,9 @@ examples:
         "201":
           application/json: {"base_url": "https://api.stripe.com", "created_at": "2026-01-15T12:00:00Z", "header": "Authorization", "id": "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA", "login": null, "name": "stripe-test", "oauth": null}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   delete-credential:
     auth_invalid:
       parameters:
@@ -1194,9 +1230,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1212,18 +1248,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-credential:
     auth_invalid:
       parameters:
@@ -1231,9 +1267,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1251,18 +1287,18 @@ examples:
         "200":
           application/json: {"base_url": "https://api.stripe.com", "created_at": "2026-01-15T12:00:00Z", "header": "Authorization", "id": "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA", "login": null, "name": "stripe-test", "oauth": null}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-credential:
     bad_request_body:
       parameters:
@@ -1272,9 +1308,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-credential:
       parameters:
         path:
@@ -1285,9 +1321,9 @@ examples:
         "200":
           application/json: {"base_url": "https://api.stripe.com", "created_at": "2026-01-15T12:00:00Z", "header": "Authorization", "id": "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA", "login": null, "name": "stripe-test", "oauth": null}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   list-apiboxes:
     bad_request:
       parameters:
@@ -1295,9 +1331,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-apiboxes:
       parameters:
         query:
@@ -1306,18 +1342,18 @@ examples:
         "200":
           application/json: {"apiboxes": [{"created_at": "2024-07-05T21:08:06.089Z", "deleted_at": "2024-07-05T21:08:06.089Z", "endpoint": "<value>", "error": {"code": "mcpbox_apibox_unissued", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2024-07-05T21:08:06.089Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2025-11-09T10:39:21.130Z"}], "next_cursor": "<value>"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   create-apibox:
     bad_request_body:
       requestBody:
         application/json: {"metadata": {"customer_id": "cust_123"}, "name": "billing-sandbox", "snapshot_id": "abs_01J8Z5X4K70000000000000002"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-apibox:
       requestBody:
         application/json: {"metadata": {"customer_id": "cust_123"}, "name": "billing-sandbox", "snapshot_id": "abs_01J8Z5X4K70000000000000002"}
@@ -1325,9 +1361,9 @@ examples:
         "202":
           application/json: {"apibox": {"created_at": "2026-01-12T17:07:11.060Z", "deleted_at": "2024-03-07T17:49:13.896Z", "endpoint": "<value>", "error": null, "id": "<id>", "include_sample_data": false, "last_active_at": "2026-01-12T17:07:11.060Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopping", "status_changed_at": "2024-03-07T17:49:13.896Z"}, "token": "<value>"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   delete-apibox:
     auth_invalid:
       parameters:
@@ -1335,9 +1371,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1353,18 +1389,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-apibox:
     auth_invalid:
       parameters:
@@ -1372,9 +1408,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1392,18 +1428,18 @@ examples:
         "200":
           application/json: {"connection": {"endpoint": "https://low-step.info", "private_endpoint": "<value>", "token": "<value>"}, "created_at": "2025-10-19T04:21:06.269Z", "deleted_at": "2026-01-15T05:29:36.607Z", "endpoint": "<value>", "error": {"code": "apibox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2026-09-03T06:03:50.119Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "running", "status_changed_at": "2025-07-26T02:01:28.629Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-apibox:
     bad_request_body:
       parameters:
@@ -1413,9 +1449,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-apibox:
       parameters:
         path:
@@ -1426,9 +1462,9 @@ examples:
         "200":
           application/json: {"created_at": "2024-10-17T23:01:29.557Z", "deleted_at": "2024-04-14T21:28:00.141Z", "endpoint": "<value>", "error": null, "id": "<id>", "include_sample_data": false, "last_active_at": "2024-10-17T23:01:29.557Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "running", "status_changed_at": "2024-04-14T21:28:00.141Z"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   start-apibox:
     auth_invalid:
       parameters:
@@ -1436,9 +1472,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1456,18 +1492,18 @@ examples:
         "202":
           application/json: {"created_at": "2025-05-02T08:41:53.286Z", "deleted_at": "2024-10-30T11:33:52.382Z", "endpoint": "https://buttery-restaurant.org/", "error": {"code": "mcpbox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2026-03-16T14:16:30.970Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2026-05-06T06:35:24.487Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   list-apibox-steps:
     bad_request:
       parameters:
@@ -1477,9 +1513,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-apibox-steps:
       parameters:
         path:
@@ -1490,9 +1526,9 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "steps": []}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   stop-apibox:
     auth_invalid:
       parameters:
@@ -1500,9 +1536,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1520,18 +1556,18 @@ examples:
         "202":
           application/json: {"created_at": "2026-02-08T10:27:40.078Z", "deleted_at": "2025-04-01T06:35:21.137Z", "endpoint": "<value>", "error": {"code": "mcpbox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2025-04-01T06:35:21.137Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2024-06-07T14:54:05.697Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   list-apibox-snapshots:
     bad_request:
       parameters:
@@ -1539,9 +1575,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-apibox-snapshots:
       parameters:
         query:
@@ -1550,22 +1586,22 @@ examples:
         "200":
           application/json: {"next_cursor": null, "snapshots": []}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": null, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": null, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   create-apibox-snapshot:
     bad_request_body:
       requestBody:
         multipart/form-data: {"request": {}}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "429":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "503":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-apibox-snapshot:
       requestBody:
         multipart/form-data: {"request": {}}
@@ -1573,13 +1609,13 @@ examples:
         "202":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 848274, "last_activity_at": null, "last_submission": null, "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": false}], "model": "claude-opus-5-5", "phase": "review", "review_round": 132479, "review_rounds": 275550, "stage": "derive", "submissions": 995961, "tool_calls": 180750, "waited_seconds": 121407, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2025-03-13T17:04:42.031Z", "reason": "<value>", "since": "2024-11-13T22:02:31.552Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2025-11-17T12:26:18.537Z", "warnings": []}, "composition": {"entities": 26097, "operations": 27093, "sample": false}, "created_at": "2026-01-02T09:15:33.916Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "build_failed", "detail": "<value>", "reason": "time_limit", "user_message": "<value>", "validation": {"issues": []}}, "filter": ["<value 1>", "<value 2>"], "hidden_limitations": 67986, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": null, "research": {"bytes": 504376, "pages": 407090, "status": "running"}, "source": "catalog", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "graphql", "status": "pending"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "429":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "503":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   delete-apibox-snapshot:
     auth_invalid:
       parameters:
@@ -1587,9 +1623,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1605,18 +1641,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-apibox-snapshot:
     auth_invalid:
       parameters:
@@ -1624,9 +1660,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1644,18 +1680,18 @@ examples:
         "200":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "build": {"agent_state": "idle", "hidden_limitations": 572730, "last_activity_at": "2026-08-04T19:13:45.780Z", "last_submission": "rejected", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": false}], "model": "combined", "phase": "qa", "review_round": 958108, "review_rounds": 954301, "stage": "derive", "submissions": 787879, "tool_calls": 313673, "waited_seconds": 24106, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2024-10-26T11:15:18.060Z", "reason": "<value>", "since": "2024-06-15T00:46:52.554Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2026-11-09T00:56:50.207Z", "warnings": [{"code": "spec.response_untyped", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "composition": {"entities": 378974, "operations": 318763, "sample": true}, "created_at": "2026-05-14T17:48:17.691Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "build_canceled", "detail": "<value>", "reason": "service_unavailable", "user_message": "<value>", "validation": {"issues": []}}, "filter": ["<value 1>", "<value 2>", "<value 3>"], "hidden_limitations": 386771, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 76014, "pages": 58309, "status": "provided"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "wsdl", "status": "pending"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-apibox-snapshot:
     bad_request_body:
       parameters:
@@ -1665,9 +1701,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-apibox-snapshot:
       parameters:
         path:
@@ -1678,9 +1714,9 @@ examples:
         "200":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 905406, "last_activity_at": "2024-01-29T16:35:58.973Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "combined", "phase": "review", "review_round": 999719, "review_rounds": 991039, "stage": "derive", "submissions": 189402, "tool_calls": 430488, "waited_seconds": 68581, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2026-12-05T16:36:01.484Z", "reason": "<value>", "since": "2024-05-15T02:51:42.790Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2025-09-20T01:15:25.555Z", "warnings": [{"code": "spec.response_untyped", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 376304, "operations": 26866, "sample": true}, "created_at": "2026-09-05T07:30:26.413Z", "credential_ids": [], "error": {"agent_message": "<value>", "code": "build_canceled", "detail": "<value>", "reason": "build_failed", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "filter": ["<value 1>", "<value 2>"], "hidden_limitations": 308705, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": null, "source": "catalog", "source_box_id": null, "source_snapshot_id": "<id>", "spec_kind": "openapi", "status": "canceled"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   cancel-apibox-snapshot:
     auth_invalid:
       parameters:
@@ -1688,9 +1724,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1708,18 +1744,18 @@ examples:
         "202":
           application/json: {"actors": [], "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 824912, "last_activity_at": "2024-06-28T18:32:53.310Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [], "model": "claude-opus-5-5", "phase": "build", "review_round": 772058, "review_rounds": 502781, "stage": "build", "submissions": 809825, "tool_calls": 672398, "waited_seconds": 866645, "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-12-27T22:26:00.508Z", "reason": "<value>", "since": "2025-08-01T18:15:03.714Z", "type": "live_credentials", "user_message": "<value>"}, "waiting_until": "2024-03-12T01:52:57.246Z", "warnings": []}, "composition": {"entities": 464177, "operations": 923035, "sample": false}, "created_at": "2024-10-31T11:17:28.722Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"agent_message": "<value>", "code": "live_credential_rejected", "detail": "<value>", "reason": "canceled", "user_message": "<value>", "validation": {"issues": []}}, "filter": ["<value 1>"], "hidden_limitations": 83866, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 931596, "pages": 370110, "status": "pending"}, "source": "catalog", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "openapi", "status": "failed"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   resume-apibox-snapshot:
     auth_invalid:
       parameters:
@@ -1749,27 +1785,27 @@ examples:
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     bad_request_add_seconds:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
     bad_request_body:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
   list-mcpboxes:
     bad_request:
       parameters:
@@ -1777,9 +1813,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-mcpboxes:
       parameters:
         query:
@@ -1788,18 +1824,18 @@ examples:
         "200":
           application/json: {"mcpboxes": [], "next_cursor": "<value>"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   create-mcpbox:
     bad_request_body:
       requestBody:
         application/json: {"apibox_id": "abx_01J8Z5X4K70000000000000001", "name": "billing-tools", "snapshot_id": "mbs_01J8Z5X4K70000000000000007"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-mcpbox:
       requestBody:
         application/json: {"apibox_id": "abx_01J8Z5X4K70000000000000001", "name": "billing-tools", "snapshot_id": "mbs_01J8Z5X4K70000000000000007"}
@@ -1807,9 +1843,9 @@ examples:
         "202":
           application/json: {"mcpbox": {"apibox_id": "<id>", "created_at": "2024-12-30T16:29:38.237Z", "deleted_at": "2026-04-19T13:50:14.178Z", "endpoint": "<value>", "error": {"code": "webbox_start_failed", "detail": "<value>"}, "id": "<id>", "last_active_at": "2026-04-19T13:50:14.178Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "running", "status_changed_at": "2024-07-04T10:29:57.849Z"}, "token": "<value>"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   delete-mcpbox:
     auth_invalid:
       parameters:
@@ -1817,9 +1853,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1835,18 +1871,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-mcpbox:
     auth_invalid:
       parameters:
@@ -1854,9 +1890,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1874,18 +1910,18 @@ examples:
         "200":
           application/json: {"apibox_id": "<id>", "connection": {"endpoint": "https://glossy-plastic.name/", "token": "<value>"}, "created_at": "2025-11-22T11:20:36.012Z", "deleted_at": "2025-01-11T19:22:49.743Z", "endpoint": "<value>", "error": {"code": "apibox_start_failed", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-10-07T04:15:27.783Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopping", "status_changed_at": "2025-12-30T13:03:17.944Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-mcpbox:
     bad_request_body:
       parameters:
@@ -1895,9 +1931,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-mcpbox:
       parameters:
         path:
@@ -1908,9 +1944,9 @@ examples:
         "200":
           application/json: {"apibox_id": "<id>", "created_at": "2024-06-24T11:15:12.351Z", "deleted_at": "2025-07-23T17:37:26.392Z", "endpoint": "<value>", "error": {"code": "apibox_runtime_lost", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-07-23T17:37:26.392Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2025-06-26T08:36:39.907Z"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   start-mcpbox:
     auth_invalid:
       parameters:
@@ -1918,9 +1954,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1938,18 +1974,18 @@ examples:
         "202":
           application/json: {"apibox_id": "<id>", "created_at": "2026-04-15T16:34:11.301Z", "deleted_at": "2024-03-21T10:37:20.154Z", "endpoint": "https://critical-unique.org/", "error": {"code": "mcpbox_apibox_unissued", "detail": "<value>"}, "id": "<id>", "last_active_at": "2026-09-19T13:33:47.714Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2025-09-28T02:19:47.591Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   stop-mcpbox:
     auth_invalid:
       parameters:
@@ -1957,9 +1993,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -1977,18 +2013,18 @@ examples:
         "202":
           application/json: {"apibox_id": "<id>", "created_at": "2026-11-02T10:02:39.001Z", "deleted_at": "2024-06-11T09:21:42.504Z", "endpoint": "<value>", "error": {"code": "mcpbox_apibox_unissued", "detail": "<value>"}, "id": "<id>", "last_active_at": "2024-06-11T09:21:42.504Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "running", "status_changed_at": "2025-02-12T08:45:06.014Z"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   list-mcpbox-snapshots:
     bad_request:
       parameters:
@@ -1996,9 +2032,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-mcpbox-snapshots:
       parameters:
         query:
@@ -2007,22 +2043,22 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "snapshots": []}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": null}
   create-mcpbox-snapshot:
     bad_request_body:
       requestBody:
         multipart/form-data: {"request": {}}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "429":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "503":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-mcpbox-snapshot:
       requestBody:
         multipart/form-data: {"request": {}}
@@ -2030,13 +2066,13 @@ examples:
         "202":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 741990, "last_activity_at": "2024-01-09T22:13:12.724Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": true}], "model": "combined", "phase": "review", "review_round": 392293, "review_rounds": 958047, "stage": "build", "submissions": 475968, "tool_calls": 953993, "waited_seconds": 949523, "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2024-11-29T07:13:28.056Z", "reason": "<value>", "since": "2026-06-22T11:38:11.258Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2025-10-03T12:04:01.952Z", "warnings": [{"code": "spec.default_invalid", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 718593, "operations": 8144, "sample": true}, "created_at": "2024-06-10T12:49:50.134Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": "<value>", "code": "specification_validation_failed", "detail": "<value>", "reason": "canceled", "user_message": "<value>", "validation": null}, "hidden_limitations": 585313, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 353810, "pages": 538370, "status": "running"}, "source": "build", "source_box_id": null, "source_snapshot_id": "<id>", "source_url": "https://sticky-harp.name/", "spec_kind": "graphql", "status": "ready"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "429":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "503":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   delete-mcpbox-snapshot:
     auth_invalid:
       parameters:
@@ -2044,9 +2080,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2062,18 +2098,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-mcpbox-snapshot:
     auth_invalid:
       parameters:
@@ -2081,9 +2117,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2101,18 +2137,18 @@ examples:
         "200":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "idle", "hidden_limitations": 655164, "last_activity_at": "2024-01-20T01:32:15.952Z", "last_submission": "accepted", "last_tool": null, "limitations": [], "model": "claude-opus-5-5", "phase": null, "review_round": 659172, "review_rounds": 330766, "stage": "build", "submissions": 501097, "tool_calls": 104558, "waited_seconds": 671426, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2024-10-25T06:16:06.956Z", "reason": "<value>", "since": "2024-11-25T02:00:36.387Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": null, "warnings": [{"code": "spec.example_null", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "composition": {"entities": 778551, "operations": 17394, "sample": true}, "created_at": "2024-07-12T17:21:14.400Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": "<value>", "code": "live_credential_rejected", "detail": "<value>", "reason": "specification_invalid", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 335163, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": [], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 427258, "pages": 809391, "status": "running"}, "source": "catalog", "source_box_id": null, "source_snapshot_id": null, "source_url": "https://cultivated-humor.com/", "spec_kind": "graphql", "status": "building"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-mcpbox-snapshot:
     bad_request_body:
       parameters:
@@ -2122,9 +2158,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-mcpbox-snapshot:
       parameters:
         path:
@@ -2135,9 +2171,9 @@ examples:
         "200":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "working", "hidden_limitations": 46013, "last_activity_at": "2024-03-29T12:49:30.810Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": false}], "model": "gpt-6.1-sol", "phase": null, "review_round": 633758, "review_rounds": 949957, "stage": "build", "submissions": 265086, "tool_calls": 429360, "waited_seconds": 490838, "waiting": {"credential_ids": [], "deadline": "2024-10-22T09:26:10.632Z", "reason": "<value>", "since": "2024-05-26T21:00:30.855Z", "type": "live_credentials", "user_message": "<value>"}, "waiting_until": "2025-12-07T09:15:39.066Z", "warnings": [{"code": "spec.response_untyped", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "composition": null, "created_at": "2026-06-18T11:02:14.504Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": "<value>", "code": "specification_validation_failed", "detail": "<value>", "reason": "specification_invalid", "user_message": null, "validation": {"issues": []}}, "hidden_limitations": 284886, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": null, "research": null, "source": "box", "source_box_id": "<id>", "source_snapshot_id": null, "source_url": "https://interesting-ceramic.info/", "spec_kind": "openapi", "status": "building"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   cancel-mcpbox-snapshot:
     auth_invalid:
       parameters:
@@ -2145,9 +2181,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2165,18 +2201,18 @@ examples:
         "202":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 754708, "last_activity_at": "2025-10-23T04:10:50.140Z", "last_submission": "rejected", "last_tool": "<value>", "limitations": [], "model": "combined", "phase": null, "review_round": 556321, "review_rounds": 153929, "stage": "assemble", "submissions": 687062, "tool_calls": 820610, "waited_seconds": 255190, "waiting": null, "waiting_until": "2025-03-24T20:10:27.705Z", "warnings": []}, "composition": {"entities": 754708, "operations": 886578, "sample": false}, "created_at": "2024-04-09T02:05:02.182Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": "<value>", "code": "build_canceled", "detail": "<value>", "reason": "specification_invalid", "user_message": "<value>", "validation": null}, "hidden_limitations": 976587, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 747569, "pages": 959600, "status": "pending"}, "source": "box", "source_box_id": "<id>", "source_snapshot_id": "<id>", "source_url": "https://lively-role.net/", "spec_kind": "graphql", "status": "canceled"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   resume-mcpbox-snapshot:
     auth_invalid:
       parameters:
@@ -2206,27 +2242,27 @@ examples:
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     bad_request_add_seconds:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
     bad_request_body:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
   list-webboxes:
     bad_request:
       parameters:
@@ -2234,9 +2270,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-webboxes:
       parameters:
         query:
@@ -2245,18 +2281,18 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "webboxes": []}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   create-webbox:
     bad_request_body:
       requestBody:
         application/json: {"name": "crm-sandbox", "snapshot_id": "wbs_01J8Z5X4K70000000000000005"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-webbox:
       requestBody:
         application/json: {"name": "crm-sandbox", "snapshot_id": "wbs_01J8Z5X4K70000000000000005"}
@@ -2264,9 +2300,9 @@ examples:
         "202":
           application/json: {"webbox": {"apibox_id": "<id>", "created_at": "2026-10-15T23:31:46.171Z", "deleted_at": "2026-08-20T00:47:33.649Z", "error": {"code": "webbox_start_failed", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2026-10-20T00:44:44.973Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2024-11-21T06:12:28.062Z", "url": "https://heartfelt-summer.biz/"}}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   delete-webbox:
     auth_invalid:
       parameters:
@@ -2274,9 +2310,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2292,18 +2328,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-webbox:
     auth_invalid:
       parameters:
@@ -2311,9 +2347,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2331,18 +2367,18 @@ examples:
         "200":
           application/json: {"apibox_id": "<id>", "connection": {"url": "https://overdue-handover.biz"}, "created_at": "2025-01-12T10:31:00.189Z", "deleted_at": "2026-02-13T20:01:18.169Z", "error": {"code": "mcpbox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": true, "last_active_at": "2026-09-01T05:21:39.542Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2024-08-24T03:13:34.321Z", "url": "https://lighthearted-cannon.com"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-webbox:
     bad_request_body:
       parameters:
@@ -2352,9 +2388,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-webbox:
       parameters:
         path:
@@ -2365,9 +2401,9 @@ examples:
         "200":
           application/json: {"apibox_id": "<id>", "created_at": "2026-02-07T02:19:31.223Z", "deleted_at": "2026-03-29T04:33:53.395Z", "error": {"code": "mcpbox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": false, "last_active_at": "2026-03-29T04:33:53.395Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2024-02-29T13:19:06.324Z", "url": "https://quiet-epic.info/"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   start-webbox:
     auth_invalid:
       parameters:
@@ -2375,9 +2411,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2395,18 +2431,18 @@ examples:
         "202":
           application/json: {"apibox_id": "<id>", "created_at": "2024-07-08T12:50:27.883Z", "deleted_at": "2025-03-23T18:57:03.975Z", "error": {"code": "apibox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": false, "last_active_at": "2025-03-23T18:57:03.975Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2024-11-18T05:37:50.557Z", "url": "https://soft-freezing.net"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   list-webbox-steps:
     bad_request:
       parameters:
@@ -2416,9 +2452,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-webbox-steps:
       parameters:
         path:
@@ -2429,9 +2465,9 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "steps": [{"label": "<value>", "step": 598348, "time": null}]}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   stop-webbox:
     auth_invalid:
       parameters:
@@ -2439,9 +2475,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2459,18 +2495,18 @@ examples:
         "202":
           application/json: {"apibox_id": "<id>", "created_at": "2024-06-28T15:37:50.275Z", "deleted_at": "2026-03-29T03:01:39.450Z", "error": {"code": "apibox_runtime_lost", "detail": "<value>"}, "id": "<id>", "include_sample_data": false, "last_active_at": "2026-03-29T03:01:39.450Z", "metadata": "<value>", "name": "<value>", "snapshot_id": "<id>", "status": "stopping", "status_changed_at": "2025-08-17T03:41:41.326Z", "url": "https://direct-pop.biz/"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   list-webbox-snapshots:
     bad_request:
       parameters:
@@ -2478,9 +2514,9 @@ examples:
           limit: 50
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-webbox-snapshots:
       parameters:
         query:
@@ -2489,22 +2525,22 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "snapshots": []}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
   create-webbox-snapshot:
     bad_request_body:
       requestBody:
         multipart/form-data: {"request": {}}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "429":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "503":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-create-webbox-snapshot:
       requestBody:
         multipart/form-data: {"request": {}}
@@ -2512,13 +2548,13 @@ examples:
         "202":
           application/json: {"actors": [{"default": true, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": null, "composition": {"entities": 612094, "operations": 173088, "sample": true}, "created_at": "2025-07-20T04:18:20.874Z", "credential_ids": [], "error": {"agent_message": "<value>", "code": "specification_validation_failed", "detail": "<value>", "reason": "time_limit", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 187300, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "reference": "screenshots", "research": {"bytes": 859524, "pages": 193083, "status": "failed"}, "source": "catalog", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": null, "status": "failed"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "429":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "503":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   delete-webbox-snapshot:
     auth_invalid:
       parameters:
@@ -2526,9 +2562,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2544,18 +2580,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": []}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   get-webbox-snapshot:
     auth_invalid:
       parameters:
@@ -2563,9 +2599,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2583,18 +2619,18 @@ examples:
         "200":
           application/json: {"actors": [{"default": true, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "working", "hidden_limitations": 274990, "last_activity_at": "2024-06-09T23:43:19.228Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [], "model": "claude-fable-5-2", "phase": "qa", "review_round": 201325, "review_rounds": 376128, "stage": "build", "submissions": 555331, "tool_calls": 216313, "waited_seconds": 931441, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2024-01-24T06:18:51.778Z", "reason": "<value>", "since": "2026-10-12T23:14:16.042Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2024-08-17T12:39:02.008Z", "warnings": []}, "composition": {"entities": 913012, "operations": 905337, "sample": true}, "created_at": "2026-01-11T01:58:04.589Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "build_canceled", "detail": "<value>", "reason": "service_unavailable", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 43874, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "reference": "live_app", "research": {"bytes": 944345, "pages": 855128, "status": "provided"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "wsdl", "status": "building"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   update-webbox-snapshot:
     bad_request_body:
       parameters:
@@ -2604,9 +2640,9 @@ examples:
         application/json: {}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-update-webbox-snapshot:
       parameters:
         path:
@@ -2617,9 +2653,9 @@ examples:
         "200":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "idle", "hidden_limitations": 505615, "last_activity_at": "2024-10-10T09:45:17.769Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": true}], "model": "gpt-6-astra", "phase": "review", "review_round": 528940, "review_rounds": 892022, "stage": "derive", "submissions": 630384, "tool_calls": 529798, "waited_seconds": 729072, "waiting": null, "waiting_until": "2026-05-20T19:43:02.884Z", "warnings": [{"code": "spec.default_invalid", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 782736, "operations": 205545, "sample": false}, "created_at": "2025-10-06T09:27:11.733Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": "<value>", "code": "build_failed", "detail": "<value>", "reason": "time_limit", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 582869, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": true}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "reference": "screenshots", "research": {"bytes": 573766, "pages": 554828, "status": "complete"}, "source": "catalog", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "graphql", "status": "canceled"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   cancel-webbox-snapshot:
     auth_invalid:
       parameters:
@@ -2627,9 +2663,9 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_missing:
       parameters:
         path:
@@ -2647,18 +2683,18 @@ examples:
         "202":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 701435, "last_activity_at": null, "last_submission": null, "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "claude-opus-5-5", "phase": "review", "review_round": 783619, "review_rounds": 115693, "stage": "assemble", "submissions": 976451, "tool_calls": 192244, "waited_seconds": 878838, "waiting": null, "waiting_until": "2026-12-02T07:56:52.694Z", "warnings": [{"code": "spec.enum_duplicate", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"]}]}, "composition": {"entities": 134882, "operations": 665100, "sample": false}, "created_at": "2024-07-27T05:47:37.047Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"agent_message": null, "code": "specification_validation_failed", "detail": "<value>", "reason": "time_limit", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 816904, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": null, "reference": "live_app", "research": {"bytes": 487724, "pages": 384341, "status": "pending"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "graphql", "status": "pending"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
   resume-webbox-snapshot:
     auth_invalid:
       parameters:
@@ -2688,27 +2724,27 @@ examples:
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
     bad_request_add_seconds:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "add_seconds must be an integer from 1 to 172800.", "records": null, "validation": null}
     bad_request_body:
       parameters:
         path:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
   save-apibox-snapshot:
     bad_request_body:
       parameters:
@@ -2716,9 +2752,9 @@ examples:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-save-apibox-snapshot:
       parameters:
         path:
@@ -2727,9 +2763,9 @@ examples:
         "201":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 898674, "last_activity_at": "2024-12-01T23:50:47.270Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": true}], "model": "gpt-6-astra", "phase": "repair", "review_round": 275836, "review_rounds": 158664, "stage": "build", "submissions": 672512, "tool_calls": 609689, "waited_seconds": 699591, "waiting": {"credential_ids": [], "deadline": "2024-11-03T06:09:14.813Z", "reason": "<value>", "since": "2025-04-28T18:16:32.373Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2026-07-14T02:49:22.222Z", "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 634199, "operations": 828029, "sample": true}, "created_at": "2026-08-23T15:45:35.787Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "specification_validation_failed", "detail": "<value>", "reason": "build_failed", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "filter": ["<value 1>", "<value 2>", "<value 3>"], "hidden_limitations": 282999, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": true}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 382324, "pages": 170313, "status": "pending"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "openapi", "status": "canceled"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   save-mcpbox-snapshot:
     bad_request_body:
       parameters:
@@ -2737,9 +2773,9 @@ examples:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-save-mcpbox-snapshot:
       parameters:
         path:
@@ -2748,9 +2784,9 @@ examples:
         "201":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 676111, "last_activity_at": "2025-09-26T19:22:51.450Z", "last_submission": "rejected", "last_tool": "<value>", "limitations": [], "model": "gpt-6-astra", "phase": "build", "review_round": 257210, "review_rounds": 122778, "stage": "derive", "submissions": 156660, "tool_calls": 564194, "waited_seconds": 861641, "waiting": {"credential_ids": [], "deadline": "2025-02-10T20:41:03.871Z", "reason": "<value>", "since": "2025-08-17T09:56:19.309Z", "type": "live_credentials", "user_message": "<value>"}, "waiting_until": "2024-10-30T19:17:05.384Z", "warnings": []}, "composition": {"entities": 11609, "operations": 505464, "sample": true}, "created_at": "2025-02-13T11:24:27.062Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"agent_message": "<value>", "code": "live_credential_rejected", "detail": "<value>", "reason": "service_unavailable", "user_message": "<value>", "validation": {"issues": []}}, "hidden_limitations": 849934, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 781750, "pages": 235294, "status": "pending"}, "source": "box", "source_box_id": "<id>", "source_snapshot_id": "<id>", "source_url": "https://soggy-expansion.info", "spec_kind": "graphql", "status": "failed"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   save-webbox-snapshot:
     bad_request_body:
       parameters:
@@ -2758,9 +2794,9 @@ examples:
           id: "<id>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     speakeasy-default-save-webbox-snapshot:
       parameters:
         path:
@@ -2769,9 +2805,9 @@ examples:
         "201":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "waiting_for_limit", "hidden_limitations": 673245, "last_activity_at": null, "last_submission": null, "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "gpt-6.1-sol", "phase": "build", "review_round": 837291, "review_rounds": 833393, "stage": "build", "submissions": 616355, "tool_calls": 939890, "waited_seconds": 23234, "waiting": {"credential_ids": ["<value 1>"], "deadline": "2026-08-29T11:39:49.433Z", "reason": "<value>", "since": "2026-10-08T14:05:59.508Z", "type": "live_credentials", "user_message": "<value>"}, "waiting_until": "2026-05-20T09:08:56.817Z", "warnings": [{"code": "spec.path_parameter_optional", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 106658, "operations": 560897, "sample": true}, "created_at": "2024-04-16T21:30:45.687Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"agent_message": "<value>", "code": "build_failed", "detail": "<value>", "reason": "build_failed", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 293696, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "reference": "live_app", "research": {"bytes": 255994, "pages": 898749, "status": "failed"}, "source": "build", "source_box_id": null, "source_snapshot_id": "<id>", "spec_kind": "openapi", "status": "canceled"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   clone-apibox-snapshot:
     bad_request_body:
       parameters:
@@ -2781,9 +2817,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     bad_request_clone_target:
       parameters:
         path:
@@ -2792,9 +2828,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
     speakeasy-default-clone-apibox-snapshot:
       parameters:
         path:
@@ -2805,9 +2841,9 @@ examples:
         "201":
           application/json: {"actors": [], "build": {"agent_state": "idle", "hidden_limitations": 462152, "last_activity_at": "2026-05-06T01:11:29.295Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": false}], "model": "gpt-6.1-sol", "phase": "research", "review_round": 648980, "review_rounds": 256864, "stage": "build", "submissions": 894443, "tool_calls": 470439, "waited_seconds": 827010, "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2026-07-29T05:51:53.646Z", "reason": "<value>", "since": "2026-07-09T02:06:51.436Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2026-12-31T10:11:32.295Z", "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "composition": {"entities": 585217, "operations": 834758, "sample": true}, "created_at": "2025-05-25T18:00:10.053Z", "credential_ids": [], "error": null, "filter": ["<value 1>"], "hidden_limitations": 987823, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": null, "research": {"bytes": 679637, "pages": 774532, "status": "complete"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": null, "status": "pending"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   clone-mcpbox-snapshot:
     bad_request_body:
       parameters:
@@ -2817,9 +2853,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     bad_request_clone_target:
       parameters:
         path:
@@ -2828,9 +2864,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
     speakeasy-default-clone-mcpbox-snapshot:
       parameters:
         path:
@@ -2841,9 +2877,9 @@ examples:
         "201":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "idle", "hidden_limitations": 149772, "last_activity_at": "2024-07-18T05:16:24.127Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [], "model": "combined", "phase": "review", "review_round": 874727, "review_rounds": 27582, "stage": "build", "submissions": 850970, "tool_calls": 414180, "waited_seconds": 986470, "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-06-13T00:27:51.286Z", "reason": "<value>", "since": "2026-06-10T04:36:28.743Z", "type": "live_credentials", "user_message": "<value>"}, "waiting_until": null, "warnings": [{"code": "spec.default_invalid", "location": "<value>", "message": "<value>", "operations": []}]}, "composition": {"entities": 593804, "operations": 63723, "sample": false}, "created_at": "2025-05-28T15:10:56.092Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": null, "hidden_limitations": 913059, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": [], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 669838, "pages": 526171, "status": "complete"}, "source": "catalog", "source_box_id": "<id>", "source_snapshot_id": "<id>", "source_url": "https://appropriate-ribbon.com/", "spec_kind": "graphql", "status": "pending"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   clone-webbox-snapshot:
     bad_request_body:
       parameters:
@@ -2853,9 +2889,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
     bad_request_clone_target:
       parameters:
         path:
@@ -2864,9 +2900,9 @@ examples:
         application/json: {"target_workspace_id": "<id>"}
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "target_workspace_id must differ from the source workspace", "records": null, "validation": null}
     speakeasy-default-clone-webbox-snapshot:
       parameters:
         path:
@@ -2877,9 +2913,9 @@ examples:
         "201":
           application/json: {"actors": [{"default": false, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "apibox_snapshot_id": "<id>", "build": {"agent_state": "idle", "hidden_limitations": 676797, "last_activity_at": "2026-01-11T18:27:27.509Z", "last_submission": "accepted", "last_tool": "<value>", "limitations": [], "model": "combined", "phase": "qa", "review_round": 245752, "review_rounds": 560689, "stage": "build", "submissions": 757537, "tool_calls": 292781, "waited_seconds": 515826, "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2025-12-19T09:03:38.566Z", "reason": "<value>", "since": "2025-10-23T07:16:40.280Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2024-10-14T18:01:19.445Z", "warnings": []}, "composition": {"entities": 740533, "operations": 222825, "sample": false}, "created_at": "2025-10-17T02:48:29.707Z", "credential_ids": ["<value 1>"], "error": null, "hidden_limitations": 811168, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": false}], "metadata": "<value>", "name": "<value>", "parent_id": null, "reference": "screenshots", "research": {"bytes": 310415, "pages": 376632, "status": "running"}, "source": "box", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "graphql", "status": "pending"}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   pause-apibox-snapshot:
     auth_invalid:
       parameters:
@@ -2887,18 +2923,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-pause-apibox-snapshot:
       parameters:
         path:
@@ -2907,9 +2943,9 @@ examples:
         "202":
           application/json: {"actors": [{"default": true, "entity": "<value>", "id": "<id>", "name": "<value>", "role": "<value>"}], "build": {"agent_state": "<value>", "hidden_limitations": 70960, "last_activity_at": null, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "gpt-6-astra", "phase": "<value>", "review_round": 69475, "review_rounds": 925824, "stage": "<value>", "submissions": 309164, "tool_calls": 956617, "waited_seconds": 61495, "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2025-04-17T12:29:59.932Z", "reason": "<value>", "since": "2026-10-22T08:33:46.251Z", "type": "time_limit", "user_message": "<value>"}, "waiting_until": "2024-12-14T23:53:49.880Z", "warnings": []}, "composition": {"entities": 275869, "operations": 813898, "sample": false}, "created_at": "2025-07-05T14:52:38.852Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "live_credential_rejected", "detail": "<value>", "reason": null, "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "filter": ["<value 1>", "<value 2>", "<value 3>"], "hidden_limitations": 92854, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 532033, "pages": 664203, "status": "failed"}, "source": "box", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "graphql", "status": "canceled"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   pause-mcpbox-snapshot:
     auth_invalid:
       parameters:
@@ -2917,18 +2953,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-pause-mcpbox-snapshot:
       parameters:
         path:
@@ -2937,9 +2973,9 @@ examples:
         "202":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "<value>", "hidden_limitations": 868797, "last_activity_at": "2025-07-21T18:17:27.566Z", "last_submission": "<value>", "last_tool": "<value>", "limitations": [], "model": "claude-opus-5-5", "phase": "<value>", "review_round": 210595, "review_rounds": 493728, "stage": "<value>", "submissions": 642837, "tool_calls": 95524, "waited_seconds": 688837, "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-04-29T13:04:07.225Z", "reason": "<value>", "since": "2026-07-03T18:17:36.266Z", "type": "unavailable", "user_message": "<value>"}, "waiting_until": null, "warnings": []}, "composition": {"entities": 898101, "operations": 271213, "sample": true}, "created_at": "2026-04-24T08:33:15.299Z", "credential_ids": [], "error": {"agent_message": "<value>", "code": "build_failed", "detail": "<value>", "reason": "build_failed", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 934022, "id": "<id>", "instructions": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": true}], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "research": {"bytes": 982497, "pages": 993124, "status": "provided"}, "source": "box", "source_box_id": "<id>", "source_snapshot_id": "<id>", "source_url": "https://warped-bakeware.org", "spec_kind": "graphql", "status": "failed"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   pause-webbox-snapshot:
     auth_invalid:
       parameters:
@@ -2947,18 +2983,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-pause-webbox-snapshot:
       parameters:
         path:
@@ -2967,9 +3003,9 @@ examples:
         "202":
           application/json: {"actors": [], "apibox_snapshot_id": "<id>", "build": {"agent_state": "<value>", "hidden_limitations": 908176, "last_activity_at": "2024-08-06T00:19:59.836Z", "last_submission": null, "last_tool": "<value>", "limitations": [], "model": "gpt-6.1-sol", "phase": "<value>", "review_round": 533451, "review_rounds": 532888, "stage": "<value>", "submissions": 422042, "tool_calls": 388283, "waited_seconds": 51588, "waiting": null, "waiting_until": "2025-10-29T08:10:04.644Z", "warnings": [{"code": "spec.response_untyped", "location": "<value>", "message": "<value>", "operations": []}]}, "composition": {"entities": 102108, "operations": 609293, "sample": false}, "created_at": "2025-02-25T21:49:29.796Z", "credential_ids": ["<value 1>"], "error": {"agent_message": "<value>", "code": "build_canceled", "detail": "<value>", "reason": "service_unavailable", "user_message": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "hidden_limitations": 374116, "id": "<id>", "instructions": "<value>", "limitations": [], "metadata": "<value>", "name": "<value>", "parent_id": "<id>", "reference": "screenshots", "research": {"bytes": 303208, "pages": 500125, "status": "failed"}, "source": "build", "source_box_id": "<id>", "source_snapshot_id": "<id>", "spec_kind": "recorded", "status": "building"}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": null}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": null}
   get-apibox-model:
     auth_invalid:
       parameters:
@@ -3009,9 +3045,9 @@ examples:
           entity: "<value>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-apibox-records:
       parameters:
         path:
@@ -3022,9 +3058,9 @@ examples:
         "200":
           application/json: {"next_cursor": "<value>", "records": [{}, {}]}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   get-webbox-model:
     auth_invalid:
       parameters:
@@ -3064,9 +3100,9 @@ examples:
           entity: "<value>"
       responses:
         "400":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "validation": null}
+          application/problem+json: {"code": "bad_request", "detail": "The cursor is invalid.", "records": null, "validation": null}
     speakeasy-default-list-webbox-records:
       parameters:
         path:
@@ -3077,9 +3113,9 @@ examples:
         "200":
           application/json: {"next_cursor": null, "records": [{"key": "<value>", "key1": "<value>", "key2": "<value>"}, {"key": "<value>", "key1": "<value>"}]}
         "400":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": null, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": null, "validation": {"issues": [{"code": "<value>", "kind": "unsupported", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   list-apibox-record-counts:
     auth_invalid:
       parameters:
@@ -3087,18 +3123,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-list-apibox-record-counts:
       parameters:
         path:
@@ -3107,9 +3143,9 @@ examples:
         "200":
           application/json: {"counts": []}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "incomplete", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   get-apibox-snapshot-model:
     auth_invalid:
       parameters:
@@ -3117,18 +3153,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-get-apibox-snapshot-model:
       parameters:
         path:
@@ -3137,9 +3173,9 @@ examples:
         "200":
           application/json: {"entities": [{"fields": [{"name": "<value>"}], "key": ["<key 1>", "<key 2>", "<key 3>"], "name": "<value>"}], "relations": []}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": []}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": [{"message": "<value>", "pointer": "<value>"}]}, "validation": {"issues": []}}
   list-webbox-record-counts:
     auth_invalid:
       parameters:
@@ -3147,18 +3183,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-list-webbox-record-counts:
       parameters:
         path:
@@ -3167,9 +3203,9 @@ examples:
         "200":
           application/json: {"counts": [{"entity": "<value>", "record_count": 135931}]}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
   get-webbox-snapshot-model:
     auth_invalid:
       parameters:
@@ -3177,18 +3213,18 @@ examples:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "The authentication credential is invalid.", "records": null, "validation": null}
     auth_invalid_missing:
       parameters:
         path:
           id: "<id>"
       responses:
         "401":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
         "500":
-          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "validation": null}
+          application/problem+json: {"code": "auth_invalid", "detail": "Authentication credentials are required.", "records": null, "validation": null}
     speakeasy-default-get-webbox-snapshot-model:
       parameters:
         path:
@@ -3197,8 +3233,58 @@ examples:
         "200":
           application/json: {"entities": [{"fields": [], "key": ["<key 1>", "<key 2>", "<key 3>"], "name": "<value>"}], "relations": []}
         "401":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
         "500":
-          application/problem+json: {"code": "<value>", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+  import-apibox-records:
+    bad_request_body:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {"entities": {"key": [{"key": "<value>", "key1": "<value>", "key2": "<value>"}], "key1": [{"key": "<value>"}]}}
+      responses:
+        "400":
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
+        "500":
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
+    speakeasy-default-import-apibox-records:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {"entities": {"key": [{"key": "<value>", "key1": "<value>", "key2": "<value>"}], "key1": [{"key": "<value>"}]}}
+      responses:
+        "200":
+          application/json: {"imported": [{"entity": "<value>", "record_count": 149751}]}
+        "400":
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}
+  import-webbox-records:
+    bad_request_body:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {"entities": {}}
+      responses:
+        "400":
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
+        "500":
+          application/problem+json: {"code": "bad_request", "detail": "request body is invalid", "records": null, "validation": null}
+    speakeasy-default-import-webbox-records:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {"entities": {}}
+      responses:
+        "200":
+          application/json: {"imported": [{"entity": "<value>", "record_count": 263973}]}
+        "400":
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": null}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>", "records": {"issues": []}, "validation": null}
 examplesVersion: 1.0.2
-releaseNotes: "## Cli SDK Changes:\n* `Continuous.Apiboxes.GetModel()`: **Removed** (Breaking ⚠️)\n* `Continuous.Webboxes.GetModel()`: **Removed** (Breaking ⚠️)\n* `Continuous.Apiboxes.List()`: \n  *  `request.Request.Metadata` **Added**\n* `Continuous.Mcpboxes.List()`: \n  *  `request.Request.Metadata` **Added**\n* `Continuous.Webboxes.List()`: \n  *  `request.Request.Metadata` **Added**\n"
+releaseNotes: "## Cli SDK Changes:\n* `Continuous.Apiboxes.ImportRecords()`: **Added**\n* `Continuous.Webboxes.ImportRecords()`: **Added**\n* `Continuous.Apiboxes.List()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Create()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Delete()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Get()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Update()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.ListRecords()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.ListRecordCounts()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.SaveSnapshot()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Start()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.ListSteps()`:  `error.Records` **Added**\n* `Continuous.Apiboxes.Stop()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.List()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Create()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Delete()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Get()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Update()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Cancel()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Clone()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.GetModel()`: \n  *  `response.Entities[].Injectable` **Added**\n  *  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Pause()`:  `error.Records` **Added**\n* `Continuous.ApiboxSnapshots.Resume()`:  `error.Records` **Added**\n* `Continuous.Credentials.List()`:  `error.Records` **Added**\n* `Continuous.Credentials.Create()`:  `error.Records` **Added**\n* `Continuous.Credentials.Delete()`:  `error.Records` **Added**\n* `Continuous.Credentials.Get()`:  `error.Records` **Added**\n* `Continuous.Credentials.Update()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.List()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Create()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Delete()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Get()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Update()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.SaveSnapshot()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Start()`:  `error.Records` **Added**\n* `Continuous.Mcpboxes.Stop()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.List()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Create()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Delete()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Get()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Update()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Cancel()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Clone()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Pause()`:  `error.Records` **Added**\n* `Continuous.McpboxSnapshots.Resume()`:  `error.Records` **Added**\n* `Continuous.Webboxes.List()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Create()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Delete()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Get()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Update()`:  `error.Records` **Added**\n* `Continuous.Webboxes.ListRecords()`:  `error.Records` **Added**\n* `Continuous.Webboxes.ListRecordCounts()`:  `error.Records` **Added**\n* `Continuous.Webboxes.SaveSnapshot()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Start()`:  `error.Records` **Added**\n* `Continuous.Webboxes.ListSteps()`:  `error.Records` **Added**\n* `Continuous.Webboxes.Stop()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.List()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Create()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Delete()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Get()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Update()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Cancel()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Clone()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.GetModel()`: \n  *  `response.Entities[].Injectable` **Added**\n  *  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Pause()`:  `error.Records` **Added**\n* `Continuous.WebboxSnapshots.Resume()`:  `error.Records` **Added**\n"
