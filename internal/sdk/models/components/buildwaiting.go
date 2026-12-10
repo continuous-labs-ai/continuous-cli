@@ -7,23 +7,23 @@ import (
 	"time"
 )
 
-// Type - live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
-type Type string
+// BuildWaitingType - live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
+type BuildWaitingType string
 
 const (
-	TypeLiveCredentials Type = "live_credentials"
-	TypeLiveRateLimit   Type = "live_rate_limit"
-	TypeUnavailable     Type = "unavailable"
-	TypeTimeLimit       Type = "time_limit"
-	TypePaused          Type = "paused"
+	BuildWaitingTypeLiveCredentials BuildWaitingType = "live_credentials"
+	BuildWaitingTypeLiveRateLimit   BuildWaitingType = "live_rate_limit"
+	BuildWaitingTypeUnavailable     BuildWaitingType = "unavailable"
+	BuildWaitingTypeTimeLimit       BuildWaitingType = "time_limit"
+	BuildWaitingTypePaused          BuildWaitingType = "paused"
 )
 
-func (e Type) ToPointer() *Type {
+func (e BuildWaitingType) ToPointer() *BuildWaitingType {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Type) IsExact() bool {
+func (e *BuildWaitingType) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "live_credentials", "live_rate_limit", "unavailable", "time_limit", "paused":
@@ -43,7 +43,7 @@ type BuildWaiting struct {
 	// When the build started waiting.
 	Since time.Time `json:"since"`
 	// live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
-	Type Type `json:"type"`
+	Type BuildWaitingType `json:"type"`
 	// One or two plain sentences for the requester on why the build waits and what to do, from the build's agent or the platform. Null for a wait from before builds wrote them, or one the agent reported without them. At most 4096 UTF-8 bytes.
 	UserMessage *string `json:"user_message"`
 }
@@ -87,9 +87,9 @@ func (b *BuildWaiting) GetSince() time.Time {
 	return b.Since
 }
 
-func (b *BuildWaiting) GetType() Type {
+func (b *BuildWaiting) GetType() BuildWaitingType {
 	if b == nil {
-		return Type("")
+		return BuildWaitingType("")
 	}
 	return b.Type
 }

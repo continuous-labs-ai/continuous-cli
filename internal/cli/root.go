@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxsnapshots"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/cloudboxes"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/cloudboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/credentials"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/custom"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxes"
@@ -41,8 +43,8 @@ func NewRootCommand() (*cobra.Command, error) {
 	cobra.AddTemplateFunc("compactRootHelpFooter", compactRootHelpFooter)
 	rootCmd := &cobra.Command{
 		Use:           "continuous",
-		Short:         "Continuous API: Start API Boxes, Web Boxes and MCP Boxes from Snapshots",
-		Long:          "Continuous API: Start API Boxes, Web Boxes and MCP Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.",
+		Short:         "Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots",
+		Long:          "Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -93,6 +95,12 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := apiboxsnapshots.InitApiboxSnapshotsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init apibox-snapshots: %w", err)
+	}
+	if err := cloudboxes.InitCloudboxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init cloudboxes: %w", err)
+	}
+	if err := cloudboxsnapshots.InitCloudboxSnapshotsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init cloudbox-snapshots: %w", err)
 	}
 	if err := credentials.InitCredentialsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init credentials: %w", err)
