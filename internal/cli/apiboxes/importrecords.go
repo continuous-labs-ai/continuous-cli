@@ -17,7 +17,7 @@ import (
 var importRecordsCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Box ID. [required]"},
 	{FlagName: "entities", Shorthand: "e", FieldPath: "Body.Entities", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"entities"`, Description: "Each entity's records, by entity name, at most 1000 of each, in the form the entity's model gives and its records list. [required]"},
-	{FlagName: "mode", Shorthand: "m", FieldPath: "Body.Mode", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"merge", "replace"}, Description: "merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes every record of each entity the import names. An import that would remove the record of the Box's default actor is refused, unless it includes that record. (options: merge, replace)"},
+	{FlagName: "mode", Shorthand: "m", FieldPath: "Body.Mode", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"merge", "replace"}, Description: "merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record. (options: merge, replace)"},
 	{FlagName: "time", Shorthand: "t", FieldPath: "Body.Time", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"time,omitempty"`, Description: "JSON object"},
 }
 
