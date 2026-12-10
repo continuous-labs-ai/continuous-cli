@@ -1,394 +1,511 @@
 components:
   examples:
+    apibox_customer_hosted:
+      value:
+        code: apibox_customer_hosted
+        detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" is served at an edge that cannot import records yet, such as one in its workspace's own cloud.
+        records: null
+        validation: null
     apibox_in_use:
       value:
         code: apibox_in_use
         detail: MCP Boxes or a Web Box front the API Box with ID "abx_01J8Z5X4K70000000000000001". Delete them before you delete it.
+        records: null
         validation: null
     apibox_in_use_webbox:
       value:
         code: apibox_in_use
         detail: MCP Boxes or a Web Box front the API Box with ID "abx_068Y33TJ9225RJS0PHJ2MYZBMB". Delete them before you delete it.
+        records: null
         validation: null
     apibox_not_found:
       value:
         code: apibox_not_found
         detail: No API Box was found with ID "abx_01J8Z5X4K70000000000000001".
+        records: null
         validation: null
     apibox_not_stopped:
       value:
         code: apibox_not_stopped
         detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" is not stopped. Stop it before you start it.
+        records: null
         validation: null
     apibox_rebuild_required:
       value:
         code: apibox_rebuild_required
         detail: The runtime of the API Box with ID "abx_01J8Z5X4K70000000000000001" cannot save its state. Rebuild its Snapshot, then save a Box created from the new one.
+        records: null
+        validation: null
+    apibox_rebuild_required_import:
+      value:
+        code: apibox_rebuild_required
+        detail: The runtime of the API Box with ID "abx_01J8Z5X4K70000000000000001" cannot import records. Build on its Snapshot, then import into a Box created from the new one.
+        records: null
         validation: null
     apibox_rebuild_required_model:
       value:
         code: apibox_rebuild_required
         detail: The API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" was built before the data model. Build on it to get one.
+        records: null
         validation: null
     apibox_rebuild_required_records:
       value:
         code: apibox_rebuild_required
         detail: The Snapshot of the API Box with ID "abx_01J8Z5X4K70000000000000001" was built before the data model, so the API Box has no records. Build on the Snapshot, then read a Box created from the new one.
+        records: null
         validation: null
     apibox_snapshot_in_use:
       value:
         code: apibox_snapshot_in_use
         detail: Boxes or Snapshots use the API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002". Delete them before you delete it.
+        records: null
         validation: null
     apibox_snapshot_not_found:
       value:
         code: apibox_snapshot_not_found
         detail: No API Box Snapshot was found with ID "abs_01J8Z5X4K70000000000000002".
+        records: null
         validation: null
     apibox_snapshot_not_found_parent:
       value:
         code: apibox_snapshot_not_found
         detail: No API Box Snapshot of the workspace or the catalog has the parent_id "abs_01J8Z5X4K70000000000000002".
+        records: null
         validation: null
     apibox_snapshot_not_ready:
       value:
         code: apibox_snapshot_not_ready
         detail: The API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" is building; API Boxes start only from a ready one.
+        records: null
         validation: null
     apibox_snapshot_not_ready_parent:
       value:
         code: apibox_snapshot_not_ready
         detail: The parent API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" is building. Build on a ready one.
+        records: null
         validation: null
     apibox_snapshot_not_ready_pause:
       value:
         code: apibox_snapshot_not_ready
         detail: The build of the API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" is waiting or has ended. Only a running build can be paused.
+        records: null
         validation: null
     apibox_snapshot_not_waiting:
       value:
         code: apibox_snapshot_not_waiting
         detail: The build of the API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" is not waiting.
+        records: null
         validation: null
     apibox_snapshot_parent_in_use:
       value:
         code: apibox_snapshot_parent_in_use
         detail: A build that starts from the API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" is pending or building. Retry after it finishes, or cancel it.
+        records: null
         validation: null
     apibox_starting:
       value:
         code: apibox_starting
         detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" is starting. Retry once it is running.
+        records: null
         validation: null
     apibox_stopped:
       value:
         code: apibox_stopped
         detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" is not running. Start it before you retry this request.
+        records: null
         validation: null
     auth_forbidden_catalog_apibox:
       value:
         code: auth_forbidden
         detail: The API Box Snapshot with ID "abs_01J8Z5X4K70000000000000002" belongs to the Continuous catalog and cannot be changed.
+        records: null
         validation: null
     auth_forbidden_catalog_mcpbox:
       value:
         code: auth_forbidden
         detail: The MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" belongs to the Continuous catalog and cannot be changed.
+        records: null
         validation: null
     auth_forbidden_catalog_webbox:
       value:
         code: auth_forbidden
         detail: The Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" belongs to the Continuous catalog and cannot be changed.
+        records: null
         validation: null
     auth_forbidden_clone:
       value:
         code: auth_forbidden
         detail: the API key's organization does not own workspace ws_target
+        records: null
         validation: null
     auth_forbidden_credential:
       value:
         code: auth_forbidden
         detail: The credential with ID "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA" belongs to another workspace.
+        records: null
         validation: null
     auth_invalid:
       value:
         code: auth_invalid
         detail: The authentication credential is invalid.
+        records: null
         validation: null
     auth_invalid_missing:
       value:
         code: auth_invalid
         detail: Authentication credentials are required.
+        records: null
         validation: null
     auth_provider_unavailable:
       value:
         code: auth_provider_unavailable
         detail: The authentication provider is unavailable. Retry the request after a short delay.
+        records: null
         validation: null
     bad_request:
       value:
         code: bad_request
         detail: The cursor is invalid.
+        records: null
         validation: null
     bad_request_add_seconds:
       value:
         code: bad_request
         detail: add_seconds must be an integer from 1 to 172800.
+        records: null
         validation: null
     bad_request_body:
       value:
         code: bad_request
         detail: request body is invalid
+        records: null
         validation: null
     bad_request_clone_target:
       value:
         code: bad_request
         detail: target_workspace_id must differ from the source workspace
+        records: null
         validation: null
     box_quota_exceeded:
       value:
         code: box_quota_exceeded
         detail: The workspace has 5 running Boxes, and its limit is 5. Stop or delete one, then retry.
+        records: null
         validation: null
     build_rate_exceeded:
       value:
         code: build_rate_exceeded
         detail: The workspace has used 10 of its limit of 10 builds for the current UTC day. The limit resets at the next UTC midnight.
+        records: null
+        validation: null
+    clock_conflict_import:
+      value:
+        code: clock_conflict
+        detail: The Box's clock is advancing. Import the records once the advance ends.
+        records: null
         validation: null
     credential_not_found:
       value:
         code: credential_not_found
         detail: No credential was found with ID "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA".
+        records: null
         validation: null
     credential_not_found_build:
       value:
         code: credential_not_found
         detail: No credential of the workspace was found with ID "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA" in credential_ids.
+        records: null
         validation: null
     idempotency_conflict:
       value:
         code: idempotency_conflict
         detail: The Idempotency-Key was already used with a different request. Use a new Idempotency-Key.
+        records: null
         validation: null
     internal:
       value:
         code: internal
         detail: The server encountered an unexpected error.
+        records: null
         validation: null
     internal_unavailable:
       value:
         code: internal_unavailable
         detail: The service is temporarily unavailable. Retry the request after a short delay.
+        records: null
         validation: null
     mcpbox_apibox_gone:
       value:
         code: mcpbox_apibox_gone
         detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" that the MCP Box with ID "mbx_01J8Z5X4K70000000000000006" fronts was deleted. Create a new MCP Box in front of another API Box.
+        records: null
         validation: null
     mcpbox_not_found:
       value:
         code: mcpbox_not_found
         detail: No MCP Box was found with ID "mbx_01J8Z5X4K70000000000000006".
+        records: null
         validation: null
     mcpbox_not_stopped:
       value:
         code: mcpbox_not_stopped
         detail: The MCP Box with ID "mbx_01J8Z5X4K70000000000000006" is not stopped. Stop it before you start it.
+        records: null
         validation: null
     mcpbox_rebuild_required:
       value:
         code: mcpbox_rebuild_required
         detail: The runtime of the API Box with ID "abx_01J8Z5X4K70000000000000001" that the MCP Box with ID "mbx_01J8Z5X4K70000000000000006" fronts cannot save its state. Rebuild its API Box Snapshot and an MCP Box Snapshot against the new one, then save an MCP Box created from them.
+        records: null
         validation: null
     mcpbox_snapshot_in_use:
       value:
         code: mcpbox_snapshot_in_use
         detail: Boxes or Snapshots use the MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007". Delete them before you delete it.
+        records: null
         validation: null
     mcpbox_snapshot_not_found:
       value:
         code: mcpbox_snapshot_not_found
         detail: No MCP Box Snapshot was found with ID "mbs_01J8Z5X4K70000000000000007".
+        records: null
         validation: null
     mcpbox_snapshot_not_found_parent:
       value:
         code: mcpbox_snapshot_not_found
         detail: No MCP Box Snapshot of the workspace or the catalog has the parent_id "mbs_01J8Z5X4K70000000000000007".
+        records: null
         validation: null
     mcpbox_snapshot_not_ready:
       value:
         code: mcpbox_snapshot_not_ready
         detail: The MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" is building; MCP Boxes start only from a ready one.
+        records: null
         validation: null
     mcpbox_snapshot_not_ready_parent:
       value:
         code: mcpbox_snapshot_not_ready
         detail: The parent MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" is building. Build on a ready one.
+        records: null
         validation: null
     mcpbox_snapshot_not_ready_pause:
       value:
         code: mcpbox_snapshot_not_ready
         detail: The build of the MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" is waiting or has ended. Only a running build can be paused.
+        records: null
         validation: null
     mcpbox_snapshot_not_waiting:
       value:
         code: mcpbox_snapshot_not_waiting
         detail: The build of the MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" is not waiting.
+        records: null
         validation: null
     mcpbox_snapshot_parent_in_use:
       value:
         code: mcpbox_snapshot_parent_in_use
         detail: A build that starts from the MCP Box Snapshot with ID "mbs_01J8Z5X4K70000000000000007" is pending or building. Retry after it finishes, or cancel it.
+        records: null
         validation: null
     mcpbox_starting:
       value:
         code: mcpbox_starting
         detail: The MCP Box with ID "mbx_01J8Z5X4K70000000000000006" is starting. Retry once it is running.
+        records: null
         validation: null
     payload_too_large:
       value:
         code: payload_too_large
         detail: The request body exceeds the maximum allowed size.
+        records: null
         validation: null
     request_timeout:
       value:
         code: request_timeout
         detail: The request body was not received before the timeout. Retry the request.
+        records: null
         validation: null
     unsupported_media_type:
       value:
         code: unsupported_media_type
         detail: The request Content-Type is not supported.
+        records: null
         validation: null
     validation_apibox_mismatch:
       value:
         code: validation
         detail: The API Box with ID "abx_01J8Z5X4K70000000000000001" started from API Box Snapshot "abs_01J8Z5X4K70000000000000002", but the MCP Box Snapshot was built against "abs_01J8Z5X4K70000000000000003".
+        records: null
         validation: null
     validation_credential:
       value:
         code: validation
         detail: base_url must be an https URL with a literal host name or IP address and no user information
+        records: null
         validation: null
     validation_credential_value:
       value:
         code: validation
         detail: value or oauth is required when base_url or header changes
+        records: null
         validation: null
     validation_entity_apibox:
       value:
         code: validation
         detail: The API Box's model has no entity "orders".
+        records: null
         validation: null
     validation_entity_webbox:
       value:
         code: validation
         detail: The Web Box's model has no entity "orders".
+        records: null
         validation: null
     validation_idempotency_key:
       value:
         code: validation
         detail: Idempotency-Key must contain between 1 and 256 bytes
+        records: null
         validation: null
     validation_list_limit:
       value:
         code: validation
         detail: "validation failed: invalid integer at query.limit"
+        records: null
         validation: null
     validation_message:
       value:
         code: validation
         detail: message must not be blank
+        records: null
         validation: null
     validation_metadata:
       value:
         code: validation
         detail: metadata exceeds 16 KiB
+        records: null
         validation: null
     validation_name:
       value:
         code: validation
         detail: name must not be blank
+        records: null
+        validation: null
+    validation_records:
+      value:
+        code: validation
+        detail: The import was refused and wrote nothing; records.issues lists each problem.
+        records:
+          issues:
+            - pointer: /entities/messages/12/channel
+              message: the record field 'channel' names no record of 'channels'
+        validation: null
+    webbox_customer_hosted:
+      value:
+        code: webbox_customer_hosted
+        detail: The Web Box with ID "wbx_01J8Z5X4K70000000000000004" is served at an edge that cannot import records yet, such as one in its workspace's own cloud.
+        records: null
         validation: null
     webbox_not_found:
       value:
         code: webbox_not_found
         detail: No Web Box was found with ID "wbx_01J8Z5X4K70000000000000004".
+        records: null
         validation: null
     webbox_not_stopped:
       value:
         code: webbox_not_stopped
         detail: The Web Box with ID "wbx_01J8Z5X4K70000000000000004" is not stopped. Stop it before you start it.
+        records: null
         validation: null
     webbox_rebuild_required:
       value:
         code: webbox_rebuild_required
         detail: The runtime of the Web Box with ID "wbx_01J8Z5X4K70000000000000004" cannot save its state. Rebuild its Snapshot, then save a Box created from the new one.
+        records: null
+        validation: null
+    webbox_rebuild_required_import:
+      value:
+        code: webbox_rebuild_required
+        detail: The runtime of the Web Box with ID "wbx_01J8Z5X4K70000000000000004" cannot import records. Build on its Snapshot, then import into a Box created from the new one.
+        records: null
         validation: null
     webbox_rebuild_required_model:
       value:
         code: webbox_rebuild_required
         detail: The Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" was built before the data model. Build on it to get one.
+        records: null
         validation: null
     webbox_rebuild_required_records:
       value:
         code: webbox_rebuild_required
         detail: The Snapshot of the Web Box with ID "wbx_01J8Z5X4K70000000000000004" was built before the data model, so the Web Box has no records. Build on the Snapshot, then read a Box created from the new one.
+        records: null
         validation: null
     webbox_snapshot_in_use:
       value:
         code: webbox_snapshot_in_use
         detail: Boxes or Snapshots use the Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005". Delete them before you delete it.
+        records: null
         validation: null
     webbox_snapshot_not_found:
       value:
         code: webbox_snapshot_not_found
         detail: No Web Box Snapshot was found with ID "wbs_01J8Z5X4K70000000000000005".
+        records: null
         validation: null
     webbox_snapshot_not_found_parent:
       value:
         code: webbox_snapshot_not_found
         detail: No Web Box Snapshot of the workspace or the catalog has the parent_id "wbs_01J8Z5X4K70000000000000005".
+        records: null
         validation: null
     webbox_snapshot_not_ready:
       value:
         code: webbox_snapshot_not_ready
         detail: The Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" is building; Web Boxes start only from a ready one.
+        records: null
         validation: null
     webbox_snapshot_not_ready_parent:
       value:
         code: webbox_snapshot_not_ready
         detail: The parent Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" is building. Build on a ready one.
+        records: null
         validation: null
     webbox_snapshot_not_ready_pause:
       value:
         code: webbox_snapshot_not_ready
         detail: The build of the Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" is waiting or has ended. Only a running build can be paused.
+        records: null
         validation: null
     webbox_snapshot_not_waiting:
       value:
         code: webbox_snapshot_not_waiting
         detail: The build of the Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" is not waiting.
+        records: null
         validation: null
     webbox_snapshot_parent_in_use:
       value:
         code: webbox_snapshot_parent_in_use
         detail: A build that starts from the Web Box Snapshot with ID "wbs_01J8Z5X4K70000000000000005" is pending or building. Retry after it finishes, or cancel it.
+        records: null
         validation: null
     webbox_starting:
       value:
         code: webbox_starting
         detail: The Web Box with ID "wbx_01J8Z5X4K70000000000000004" is starting. Retry once it is running.
+        records: null
         validation: null
     webbox_stopped:
       value:
         code: webbox_stopped
         detail: The Web Box with ID "wbx_01J8Z5X4K70000000000000004" is not running. Start it before you retry this request.
+        records: null
         validation: null
     workspace_not_found:
       value:
         code: workspace_not_found
         detail: workspace ws_target not found
+        records: null
         validation: null
   responses:
     InternalServerError:
@@ -665,6 +782,9 @@ components:
           description: Safe human-readable error detail.
           minLength: 1
           type: string
+        records:
+          $ref: "#/components/schemas/RecordsRefusal"
+          description: The parts of a records import the Box refused, when an import is refused.
         validation:
           $ref: "#/components/schemas/SpecificationValidation"
           description: Safe specification diagnostics for a rejected build request, when available.
@@ -672,6 +792,7 @@ components:
         - validation
         - code
         - detail
+        - records
       type: object
     Actor:
       additionalProperties: false
@@ -747,6 +868,17 @@ components:
       required:
         - counts
       type: object
+    BoxRecordsImport:
+      additionalProperties: false
+      properties:
+        imported:
+          description: Each entity the import named and how many of its records it wrote.
+          items:
+            $ref: "#/components/schemas/BoxRecordCount"
+          type: array
+      required:
+        - imported
+      type: object
     BoxSnapshotModel:
       additionalProperties: false
       properties:
@@ -775,6 +907,9 @@ components:
           items:
             $ref: "#/components/schemas/BoxSnapshotModelField"
           type: array
+        injectable:
+          description: "Whether an import can write the entity's records: false where its build cannot write them back. Absent for a Snapshot whose build did not record it; build on the Snapshot to add it."
+          type: boolean
         key:
           description: The fields whose values identify a record, in order.
           items:
@@ -1785,6 +1920,39 @@ components:
         - status_changed_at
         - deleted_at
       type: object
+    ImportBoxRecordsRequest:
+      additionalProperties: false
+      properties:
+        entities:
+          additionalProperties:
+            items:
+              additionalProperties: {}
+              type: object
+            type: array
+          description: Each entity's records, by entity name, at most 1000 of each, in the form the entity's model gives and its records list.
+          type: object
+        mode:
+          description: merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes every record of each entity the import names. An import that would remove the record of the Box's default actor is refused, unless it includes that record.
+          enum:
+            - merge
+            - replace
+          type: string
+        time:
+          $ref: "#/components/schemas/ImportRecordsTime"
+          description: When the dataset was written. Omit it to store times as given.
+      required:
+        - entities
+      type: object
+    ImportRecordsTime:
+      additionalProperties: false
+      properties:
+        as_of:
+          description: The time the dataset's times are relative to. Every field whose format is date-time, date or unix-time moves by the Box's current time minus as_of.
+          format: date-time
+          type: string
+      required:
+        - as_of
+      type: object
     Limitation:
       additionalProperties: false
       properties:
@@ -2178,6 +2346,33 @@ components:
         - source_snapshot_id
         - created_at
       type: object
+    RecordIssue:
+      additionalProperties: false
+      properties:
+        message:
+          description: Why the part is refused.
+          type: string
+        pointer:
+          description: JSON pointer to the refused part of the request, such as /entities/messages/12/channel.
+          type: string
+      required:
+        - pointer
+        - message
+      type: object
+    RecordsRefusal:
+      additionalProperties: false
+      properties:
+        issues:
+          description: Each refused part of the request, at most 100.
+          items:
+            $ref: "#/components/schemas/RecordIssue"
+          maxItems: 100
+          type: array
+      required:
+        - issues
+      type:
+        - object
+        - "null"
     ResumeBuildRequest:
       additionalProperties: false
       properties:
@@ -4022,6 +4217,103 @@ paths:
           - "503"
           - "504"
         strategy: backoff
+    post:
+      description: "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import, 409 apibox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge."
+      operationId: import-apibox-records
+      parameters:
+        - description: Box ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportBoxRecordsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoxRecordsImport"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                bad_request_body:
+                  $ref: "#/components/examples/bad_request_body"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                apibox_not_found:
+                  $ref: "#/components/examples/apibox_not_found"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Not Found
+        "408":
+          $ref: "#/components/responses/RequestTimeout"
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                apibox_customer_hosted:
+                  $ref: "#/components/examples/apibox_customer_hosted"
+                apibox_rebuild_required_import:
+                  $ref: "#/components/examples/apibox_rebuild_required_import"
+                apibox_rebuild_required_records:
+                  $ref: "#/components/examples/apibox_rebuild_required_records"
+                apibox_starting:
+                  $ref: "#/components/examples/apibox_starting"
+                apibox_stopped:
+                  $ref: "#/components/examples/apibox_stopped"
+                clock_conflict_import:
+                  $ref: "#/components/examples/clock_conflict_import"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Conflict
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                validation_records:
+                  $ref: "#/components/examples/validation_records"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Unprocessable Entity
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                auth_provider_unavailable:
+                  $ref: "#/components/examples/auth_provider_unavailable"
+                internal_unavailable:
+                  $ref: "#/components/examples/internal_unavailable"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Service Unavailable
+      security:
+        - apiKeyAuth: []
+      summary: Import API Box records
+      tags:
+        - apiboxes
+      x-speakeasy-name-override: import_records
   /v1/apibox/{id}/records/counts:
     get:
       description: Returns how many records of each entity of its model a running API Box holds, in one reply. Its Snapshot's model gives the entities' fields and relations. It returns 409 apibox_stopped while the API Box is not running, and 409 apibox_rebuild_required when its Snapshot was built before the data model.
@@ -7603,6 +7895,103 @@ paths:
           - "503"
           - "504"
         strategy: backoff
+    post:
+      description: "Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import, 409 webbox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge."
+      operationId: import-webbox-records
+      parameters:
+        - description: Box ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^wbx_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportBoxRecordsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoxRecordsImport"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                bad_request_body:
+                  $ref: "#/components/examples/bad_request_body"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                webbox_not_found:
+                  $ref: "#/components/examples/webbox_not_found"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Not Found
+        "408":
+          $ref: "#/components/responses/RequestTimeout"
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                clock_conflict_import:
+                  $ref: "#/components/examples/clock_conflict_import"
+                webbox_customer_hosted:
+                  $ref: "#/components/examples/webbox_customer_hosted"
+                webbox_rebuild_required_import:
+                  $ref: "#/components/examples/webbox_rebuild_required_import"
+                webbox_rebuild_required_records:
+                  $ref: "#/components/examples/webbox_rebuild_required_records"
+                webbox_starting:
+                  $ref: "#/components/examples/webbox_starting"
+                webbox_stopped:
+                  $ref: "#/components/examples/webbox_stopped"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Conflict
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                validation_records:
+                  $ref: "#/components/examples/validation_records"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Unprocessable Entity
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                auth_provider_unavailable:
+                  $ref: "#/components/examples/auth_provider_unavailable"
+                internal_unavailable:
+                  $ref: "#/components/examples/internal_unavailable"
+              schema:
+                $ref: "#/components/schemas/APIError"
+          description: Service Unavailable
+      security:
+        - apiKeyAuth: []
+      summary: Import Web Box records
+      tags:
+        - webboxes
+      x-speakeasy-name-override: import_records
   /v1/webbox/{id}/records/counts:
     get:
       description: Returns how many records of each entity of its model a running Web Box holds, in one reply. Its Snapshot's model gives the entities' fields and relations. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its Snapshot was built before the data model.
