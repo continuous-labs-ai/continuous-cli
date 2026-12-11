@@ -1083,8 +1083,8 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_id and the parent's model with it. Its provider is derived from the model. combined currently builds, reviews, and runs QA exactly as claude-opus-5-5 does.
           enum:
-            - gpt-6-astra
-            - gpt-6.1-sol
+            - gpt-6.2-astra
+            - gpt-6.2-sol
             - claude-opus-5-5
             - claude-fable-5-2
             - combined
@@ -1194,8 +1194,8 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_id and the parent's model with it. Its provider is derived from the model. combined currently builds, reviews, and runs QA exactly as claude-opus-5-5 does.
           enum:
-            - gpt-6-astra
-            - gpt-6.1-sol
+            - gpt-6.2-astra
+            - gpt-6.2-sol
             - claude-opus-5-5
             - claude-fable-5-2
             - combined
@@ -1261,8 +1261,8 @@ components:
         model:
           description: The model the builder and reviewer run on, or combined, which currently runs as claude-opus-5-5.
           enum:
-            - gpt-6-astra
-            - gpt-6.1-sol
+            - gpt-6.2-astra
+            - gpt-6.2-sol
             - claude-opus-5-5
             - claude-fable-5-2
             - combined
@@ -1432,8 +1432,8 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_id and the parent's model with it. Its provider is derived from the model. combined currently builds, reviews, and runs QA exactly as claude-opus-5-5 does.
           enum:
-            - gpt-6-astra
-            - gpt-6.1-sol
+            - gpt-6.2-astra
+            - gpt-6.2-sol
             - claude-opus-5-5
             - claude-fable-5-2
             - combined
