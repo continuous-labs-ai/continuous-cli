@@ -11,8 +11,8 @@ import (
 type BuildProgressModel string
 
 const (
-	BuildProgressModelGpt6Astra     BuildProgressModel = "gpt-6-astra"
-	BuildProgressModelGpt61Sol      BuildProgressModel = "gpt-6.1-sol"
+	BuildProgressModelGpt62Astra    BuildProgressModel = "gpt-6.2-astra"
+	BuildProgressModelGpt62Sol      BuildProgressModel = "gpt-6.2-sol"
 	BuildProgressModelClaudeOpus55  BuildProgressModel = "claude-opus-5-5"
 	BuildProgressModelClaudeFable52 BuildProgressModel = "claude-fable-5-2"
 	BuildProgressModelCombined      BuildProgressModel = "combined"
@@ -26,7 +26,7 @@ func (e BuildProgressModel) ToPointer() *BuildProgressModel {
 func (e *BuildProgressModel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "gpt-6-astra", "gpt-6.1-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
 			return true
 		}
 	}

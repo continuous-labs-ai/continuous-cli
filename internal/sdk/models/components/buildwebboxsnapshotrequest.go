@@ -10,8 +10,8 @@ import (
 type BuildWebBoxSnapshotRequestModel string
 
 const (
-	BuildWebBoxSnapshotRequestModelGpt6Astra     BuildWebBoxSnapshotRequestModel = "gpt-6-astra"
-	BuildWebBoxSnapshotRequestModelGpt61Sol      BuildWebBoxSnapshotRequestModel = "gpt-6.1-sol"
+	BuildWebBoxSnapshotRequestModelGpt62Astra    BuildWebBoxSnapshotRequestModel = "gpt-6.2-astra"
+	BuildWebBoxSnapshotRequestModelGpt62Sol      BuildWebBoxSnapshotRequestModel = "gpt-6.2-sol"
 	BuildWebBoxSnapshotRequestModelClaudeOpus55  BuildWebBoxSnapshotRequestModel = "claude-opus-5-5"
 	BuildWebBoxSnapshotRequestModelClaudeFable52 BuildWebBoxSnapshotRequestModel = "claude-fable-5-2"
 	BuildWebBoxSnapshotRequestModelCombined      BuildWebBoxSnapshotRequestModel = "combined"
@@ -25,7 +25,7 @@ func (e BuildWebBoxSnapshotRequestModel) ToPointer() *BuildWebBoxSnapshotRequest
 func (e *BuildWebBoxSnapshotRequestModel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "gpt-6-astra", "gpt-6.1-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
 			return true
 		}
 	}
