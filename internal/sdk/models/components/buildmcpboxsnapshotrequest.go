@@ -45,7 +45,9 @@ type BuildMCPBoxSnapshotRequest struct {
 	Name *string `json:"name,omitzero"`
 	// A ready MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's index, its API Box Snapshot has the parent's spec, and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot, its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. timeout_seconds keeps its default.
 	ParentID *string `json:"parent_id,omitzero"`
-	// Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
+	// Deprecated and ignored: every build runs one review. Accepted, from 1 to 10, so older clients keep working.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	ReviewRounds *int64 `json:"review_rounds,omitzero"`
 	// Time limit for generation and validation in seconds, from 1 to 172800. Defaults to 43200 (twelve hours). Excludes queue wait, finalization, and any wait for the requester. Retries share the same deadline.
 	TimeoutSeconds *int64 `json:"timeout_seconds,omitzero"`

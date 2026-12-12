@@ -4,6 +4,8 @@ package components
 
 type CreateCloudBoxResponse struct {
 	Cloudbox CloudBox `json:"cloudbox"`
+	// How to reach the Cloud Box with its credential, as environment variables ready to export. Null when it has no credential, or when it could not be read; read the Cloud Box to get it.
+	Connection *CloudBoxConnection `json:"connection"`
 }
 
 func (c *CreateCloudBoxResponse) GetCloudbox() CloudBox {
@@ -11,4 +13,18 @@ func (c *CreateCloudBoxResponse) GetCloudbox() CloudBox {
 		return CloudBox{}
 	}
 	return c.Cloudbox
+}
+
+func (c *CreateCloudBoxResponse) GetConnection() *CloudBoxConnection {
+	if c == nil {
+		return nil
+	}
+	return c.Connection
+}
+
+func (c *CreateCloudBoxResponse) GetConnectionAws() *CloudBoxConnectionAWS {
+	if v := c.GetConnection(); v != nil {
+		return v.CloudBoxConnectionAWS
+	}
+	return nil
 }

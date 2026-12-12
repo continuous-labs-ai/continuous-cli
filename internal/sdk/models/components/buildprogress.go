@@ -48,11 +48,17 @@ type BuildProgress struct {
 	Limitations []Limitation `json:"limitations"`
 	// The model the builder and reviewer run on, or combined, which currently runs as claude-opus-5-5.
 	Model BuildProgressModel `json:"model"`
-	// Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the last review round of a build with credential_ids or from screenshots, repair while the author fixes the findings of a review or QA. Null when not recorded.
+	// Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the review of a build with credential_ids or from screenshots, repair while the author fixes the findings of a review or QA. Null when not recorded.
 	Phase *string `json:"phase"`
-	// Review round that phase review, qa, or repair belongs to, from 1. In a build with credential_ids or from screenshots, QA and the repair after it are in round review_rounds + 1. 0 before the first review.
+	// True once QA has started: while phase is qa, and in the repair after it.
+	Qa bool `json:"qa"`
+	// Deprecated: use phase and qa. Kept for older clients: 0 before the review, 1 for the review and its repair, 2 once QA has started.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	ReviewRound int64 `json:"review_round"`
-	// Review rounds the build runs at most. Fewer run when the reviewer agrees early.
+	// Deprecated: every build runs one review. Kept for older clients, and 1 for every new build.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	ReviewRounds int64 `json:"review_rounds"`
 	// Build stage. The values are informational and can change. Today's values: derive while the effective spec, build skeleton, and sandbox are prepared; build while the coding loop runs; assemble while an accepted artifact publishes.
 	Stage string `json:"stage"`
@@ -135,6 +141,13 @@ func (b *BuildProgress) GetPhase() *string {
 		return nil
 	}
 	return b.Phase
+}
+
+func (b *BuildProgress) GetQa() bool {
+	if b == nil {
+		return false
+	}
+	return b.Qa
 }
 
 func (b *BuildProgress) GetReviewRound() int64 {

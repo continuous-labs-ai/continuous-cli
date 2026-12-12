@@ -3,7 +3,7 @@
 package components
 
 type Actor struct {
-	// Whether a request without the header acts as this caller.
+	// Whether this caller is the build's default: the one a request without the header acts as, until an import of records names another with actor.
 	Default bool `json:"default"`
 	// The entity whose row the id keys.
 	Entity string `json:"entity"`

@@ -45,7 +45,9 @@ type BuildWebBoxSnapshotRequest struct {
 	Name *string `json:"name,omitzero"`
 	// A ready Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces, and its model. The build's credential is only one credential_ids names. The parent's login has no say in the build's: a build on any parent may send a login for any app, or none to build from screenshots. Its API Box Snapshot comes from the parent too, unless apibox_snapshot_id names another. timeout_seconds keeps its default.
 	ParentID *string `json:"parent_id,omitzero"`
-	// Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
+	// Deprecated and ignored: every build runs one review. Accepted, from 1 to 10, so older clients keep working.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	ReviewRounds *int64 `json:"review_rounds,omitzero"`
 	// Time limit for generation and validation in seconds, from 1 to 172800. Defaults to 43200 (twelve hours). Excludes queue wait, finalization, and any wait for the requester. Retries share the same deadline.
 	TimeoutSeconds *int64 `json:"timeout_seconds,omitzero"`

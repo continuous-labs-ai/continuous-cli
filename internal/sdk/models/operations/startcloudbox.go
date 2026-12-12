@@ -22,7 +22,7 @@ func (s *StartCloudboxRequest) GetID() string {
 type StartCloudboxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Accepted
-	CloudBox *components.CloudBox
+	GetCloudBoxResponse *components.GetCloudBoxResponse
 }
 
 func (s StartCloudboxResponse) MarshalJSON() ([]byte, error) {
@@ -43,9 +43,9 @@ func (s *StartCloudboxResponse) GetHTTPMeta() components.HTTPMetadata {
 	return s.HTTPMeta
 }
 
-func (s *StartCloudboxResponse) GetCloudBox() *components.CloudBox {
+func (s *StartCloudboxResponse) GetGetCloudBoxResponse() *components.GetCloudBoxResponse {
 	if s == nil {
 		return nil
 	}
-	return s.CloudBox
+	return s.GetCloudBoxResponse
 }
