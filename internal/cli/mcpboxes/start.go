@@ -23,7 +23,7 @@ func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "start [id]",
 		Short:   "Start MCP Box",
-		Long:    "Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.",
+		Long:    "Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. A stopped API Box starts too; one that is still stopping returns 409 apibox_not_stopped. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.",
 		Example: "  continuous mcpboxes start --id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,

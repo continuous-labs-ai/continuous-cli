@@ -8,7 +8,7 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// Mode - merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record.
+// Mode - merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record or names another in actor.
 type Mode string
 
 const (
@@ -36,9 +36,10 @@ func (e *Mode) UnmarshalJSON(data []byte) error {
 }
 
 type ImportBoxRecordsRequest struct {
+	Actor *ImportRecordsActor `json:"actor,omitzero"`
 	// Each entity's records, by entity name, at most 1000 of each, in the form the entity's model gives and its records list.
 	Entities map[string][]map[string]any `json:"entities"`
-	// merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record.
+	// merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record or names another in actor.
 	Mode *Mode              `json:"mode,omitzero"`
 	Time *ImportRecordsTime `json:"time,omitzero"`
 }
@@ -52,6 +53,13 @@ func (i *ImportBoxRecordsRequest) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (i *ImportBoxRecordsRequest) GetActor() *ImportRecordsActor {
+	if i == nil {
+		return nil
+	}
+	return i.Actor
 }
 
 func (i *ImportBoxRecordsRequest) GetEntities() map[string][]map[string]any {

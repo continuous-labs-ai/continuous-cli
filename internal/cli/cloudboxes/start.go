@@ -23,7 +23,7 @@ func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "start [id]",
 		Short:   "Start Cloud Box",
-		Long:    "Restores a stopped Cloud Box from its saved state and returns it starting. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.",
+		Long:    "Restores a stopped Cloud Box from its saved state and returns it starting, with its connection. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.",
 		Example: "  continuous cloudboxes start --id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,

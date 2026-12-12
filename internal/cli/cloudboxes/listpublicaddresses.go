@@ -23,7 +23,7 @@ func initListPublicAddressesCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-public-addresses [id]",
 		Short:   "List Cloud Box public addresses",
-		Long:    "Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists its source Snapshot's; they answer once it is started.",
+		Long:    "Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.",
 		Example: "  continuous cloudboxes list-public-addresses --id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListPublicAddressesCmd,

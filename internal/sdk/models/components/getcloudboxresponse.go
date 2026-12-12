@@ -55,7 +55,7 @@ func (e *GetCloudBoxResponseType) IsExact() bool {
 }
 
 type GetCloudBoxResponse struct {
-	// How to reach the Cloud Box with its credential, as environment variables ready to export, or null when it has no credential.
+	// How to reach the Cloud Box with its credential, as environment variables ready to export, or null when it has no credential. Start returns null also when it could not read it; read the Cloud Box to get it.
 	Connection *CloudBoxConnection `json:"connection"`
 	// Opens the Cloud Box's web console in a browser, signing it in through Continuous.
 	ConsoleURL string `json:"console_url"`

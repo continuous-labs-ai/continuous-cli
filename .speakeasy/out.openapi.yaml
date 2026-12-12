@@ -42,6 +42,12 @@ components:
         detail: The runtime of the API Box with ID "abx_01J8Z5X4K70000000000000001" cannot import records. Build on its Snapshot, then import into a Box created from the new one.
         records: null
         validation: null
+    apibox_rebuild_required_import_actor:
+      value:
+        code: apibox_rebuild_required
+        detail: The runtime of the API Box with ID "abx_01J8Z5X4K70000000000000001" cannot take an import's actor. Build on its Snapshot, then import into a Box created from the new one.
+        records: null
+        validation: null
     apibox_rebuild_required_model:
       value:
         code: apibox_rebuild_required
@@ -201,7 +207,7 @@ components:
     box_quota_exceeded_cloudbox:
       value:
         code: box_quota_exceeded
-        detail: The workspace runs 20 Cloud Boxes and Cloud Box members, awake or paused, which share a limit of 20. Stop or delete a Cloud Box, then retry.
+        detail: The workspace is at its limit of running Cloud Boxes. Stop or delete a Cloud Box, then retry.
         records: null
         validation: null
     build_rate_exceeded:
@@ -252,10 +258,22 @@ components:
         detail: The Cloud Box Snapshot with ID "bxs_01J8Z5X4K70000000000000009" is not ready; Cloud Boxes start only from a ready one.
         records: null
         validation: null
+    cloudbox_start_failed_create:
+      value:
+        code: cloudbox_start_failed
+        detail: The Cloud Box did not start, so it was deleted. Create it again.
+        records: null
+        validation: null
     cloudbox_starting:
       value:
         code: cloudbox_starting
         detail: The Cloud Box with ID "box_01J8Z5X4K70000000000000008" is starting. Retry once it is running.
+        records: null
+        validation: null
+    cloudbox_starting_create:
+      value:
+        code: cloudbox_starting
+        detail: The Cloud Box with ID "box_01J8Z5X4K70000000000000008" is still starting. Send the same create with the same Idempotency-Key to wait for it again.
         records: null
         validation: null
     cloudbox_stopped:
@@ -495,6 +513,12 @@ components:
         detail: The runtime of the Web Box with ID "wbx_01J8Z5X4K70000000000000004" cannot import records. Build on its Snapshot, then import into a Box created from the new one.
         records: null
         validation: null
+    webbox_rebuild_required_import_actor:
+      value:
+        code: webbox_rebuild_required
+        detail: The runtime of the Web Box with ID "wbx_01J8Z5X4K70000000000000004" cannot take an import's actor. Build on its Snapshot, then import into a Box created from the new one.
+        records: null
+        validation: null
     webbox_rebuild_required_model:
       value:
         code: webbox_rebuild_required
@@ -711,7 +735,7 @@ components:
       additionalProperties: false
       properties:
         actors:
-          description: The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, the account every page is served as, which no header selects. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+          description: "The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read."
           items:
             $ref: "#/components/schemas/Actor"
           type: array
@@ -778,7 +802,7 @@ components:
             - $ref: "#/components/schemas/BuildResearch"
             - type: "null"
         source:
-          description: catalog for a Snapshot Continuous publishes, build for one built or cloned into the workspace, box for one saved from an API Box.
+          description: catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an API Box. A clone keeps the source of the Snapshot it copies.
           enum:
             - catalog
             - build
@@ -864,7 +888,7 @@ components:
       additionalProperties: false
       properties:
         default:
-          description: Whether a request without the header acts as this caller.
+          description: "Whether this caller is the build's default: the one a request without the header acts as, until an import of records names another with actor."
           type: boolean
         entity:
           description: The entity whose row the id keys.
@@ -1062,7 +1086,7 @@ components:
       additionalProperties: false
       properties:
         credential_ids:
-          description: At most one workspace credential, of a real system QA and the builder can call to compare the build with it. A build with a credential runs QA after its review rounds. It must belong to the workspace and have a base_url. QA may create test objects in the live system and delete them or, where the API cannot, leave them in a final state; otherwise the builder sends only reads. Use a sandbox or test account.
+          description: At most one workspace credential, of a real system QA and the builder can call to compare the build with it. A build with a credential runs QA after its review. It must belong to the workspace and have a base_url. QA may create test objects in the live system and delete them or, where the API cannot, leave them in a final state; otherwise the builder sends only reads. Use a sandbox or test account.
           items:
             maxLength: 30
             pattern: ^crd_[0-9A-HJKMNP-TV-Z]{26}$
@@ -1100,7 +1124,8 @@ components:
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         review_rounds:
-          description: Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
+          deprecated: true
+          description: "Deprecated and ignored: every build runs one review. Accepted, from 1 to 10, so older clients keep working."
           format: int64
           maximum: 10
           minimum: 1
@@ -1211,7 +1236,8 @@ components:
           pattern: ^mbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         review_rounds:
-          description: Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
+          deprecated: true
+          description: "Deprecated and ignored: every build runs one review. Accepted, from 1 to 10, so older clients keep working."
           format: int64
           maximum: 10
           minimum: 1
@@ -1269,18 +1295,23 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         phase:
-          description: "Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the last review round of a build with credential_ids or from screenshots, repair while the author fixes the findings of a review or QA. Null when not recorded."
+          description: "Agent phase. The values are informational and can change. Today's values: research while the research agent indexes the documents and saves the vendor pages they lack; build for generation, review for the separate reviewer, qa while QA tests the running service from outside, after the review of a build with credential_ids or from screenshots, repair while the author fixes the findings of a review or QA. Null when not recorded."
           type:
             - string
             - "null"
+        qa:
+          description: "True once QA has started: while phase is qa, and in the repair after it."
+          type: boolean
         review_round:
-          description: Review round that phase review, qa, or repair belongs to, from 1. In a build with credential_ids or from screenshots, QA and the repair after it are in round review_rounds + 1. 0 before the first review.
+          deprecated: true
+          description: "Deprecated: use phase and qa. Kept for older clients: 0 before the review, 1 for the review and its repair, 2 once QA has started."
           format: int64
           maximum: 11
           minimum: 0
           type: integer
         review_rounds:
-          description: Review rounds the build runs at most. Fewer run when the reviewer agrees early.
+          deprecated: true
+          description: "Deprecated: every build runs one review. Kept for older clients, and 1 for every new build."
           format: int64
           maximum: 10
           minimum: 1
@@ -1323,6 +1354,7 @@ components:
       required:
         - model
         - phase
+        - qa
         - review_round
         - review_rounds
         - stage
@@ -1449,7 +1481,8 @@ components:
           pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         review_rounds:
-          description: Review rounds, from 1 to 10. Omission means 1, with or without parent_id. Each round is a review and a repair of its findings, by the same builder and reviewer. The rounds stop early when the reviewer reports no findings.
+          deprecated: true
+          description: "Deprecated and ignored: every build runs one review. Accepted, from 1 to 10, so older clients keep working."
           format: int64
           maximum: 10
           minimum: 1
@@ -1748,8 +1781,14 @@ components:
         cloudbox:
           $ref: "#/components/schemas/CloudBox"
           description: The Cloud Box.
+        connection:
+          description: How to reach the Cloud Box with its credential, as environment variables ready to export. Null when it has no credential, or when it could not be read; read the Cloud Box to get it.
+          oneOf:
+            - $ref: "#/components/schemas/CloudBoxConnection"
+            - type: "null"
       required:
         - cloudbox
+        - connection
       type: object
     CreateCredentialRequest:
       additionalProperties: false
@@ -2073,7 +2112,7 @@ components:
     GetCloudBoxResponse:
       properties:
         connection:
-          description: How to reach the Cloud Box with its credential, as environment variables ready to export, or null when it has no credential.
+          description: How to reach the Cloud Box with its credential, as environment variables ready to export, or null when it has no credential. Start returns null also when it could not read it; read the Cloud Box to get it.
           oneOf:
             - $ref: "#/components/schemas/CloudBoxConnection"
             - type: "null"
@@ -2301,6 +2340,9 @@ components:
     ImportBoxRecordsRequest:
       additionalProperties: false
       properties:
+        actor:
+          $ref: "#/components/schemas/ImportRecordsActor"
+          description: "The record the Box acts as from this import on: its default actor, which a request without X-Continuous-Actor acts as. Omit it to keep the default actor."
         entities:
           additionalProperties:
             items:
@@ -2310,7 +2352,7 @@ components:
           description: Each entity's records, by entity name, at most 1000 of each, in the form the entity's model gives and its records list.
           type: object
         mode:
-          description: merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record.
+          description: merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record or names another in actor.
           enum:
             - merge
             - replace
@@ -2320,6 +2362,18 @@ components:
           description: When the dataset was written. Omit it to store times as given.
       required:
         - entities
+      type: object
+    ImportRecordsActor:
+      additionalProperties: false
+      properties:
+        entity:
+          description: The entity of the record, by its name in the model.
+          type: string
+        key:
+          description: "The key of the record: the value of the entity's key field, or an object of its key fields. The import writes the record, or the Box already holds it, and it is one an actor can be."
+      required:
+        - entity
+        - key
       type: object
     ImportRecordsTime:
       additionalProperties: false
@@ -2641,7 +2695,7 @@ components:
       additionalProperties: false
       properties:
         actors:
-          description: The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, the account every page is served as, which no header selects. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+          description: "The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read."
           items:
             $ref: "#/components/schemas/Actor"
           type: array
@@ -2707,7 +2761,7 @@ components:
             - $ref: "#/components/schemas/BuildResearch"
             - type: "null"
         source:
-          description: catalog for a Snapshot Continuous publishes, build for one built or cloned into the workspace, box for one saved from an MCP Box.
+          description: catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an MCP Box. A clone keeps the source of the Snapshot it copies.
           enum:
             - catalog
             - build
@@ -3120,7 +3174,7 @@ components:
       additionalProperties: false
       properties:
         actors:
-          description: The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, the account every page is served as, which no header selects. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+          description: "The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read."
           items:
             $ref: "#/components/schemas/Actor"
           type: array
@@ -3192,7 +3246,7 @@ components:
             - $ref: "#/components/schemas/BuildResearch"
             - type: "null"
         source:
-          description: catalog for a Snapshot Continuous publishes, build for one built or cloned into the workspace, box for one saved from a Web Box.
+          description: catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from a Web Box. A clone keeps the source of the Snapshot it copies.
           enum:
             - catalog
             - build
@@ -4663,7 +4717,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import, 409 apibox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge."
+      description: "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 apibox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge."
       operationId: import-apibox-records
       parameters:
         - description: Box ID.
@@ -4716,6 +4770,8 @@ paths:
                   $ref: "#/components/examples/apibox_customer_hosted"
                 apibox_rebuild_required_import:
                   $ref: "#/components/examples/apibox_rebuild_required_import"
+                apibox_rebuild_required_import_actor:
+                  $ref: "#/components/examples/apibox_rebuild_required_import_actor"
                 apibox_rebuild_required_records:
                   $ref: "#/components/examples/apibox_rebuild_required_records"
                 apibox_starting:
@@ -5282,7 +5338,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: Creates a Cloud Box from a ready Snapshot and returns it starting; read it until it is running. From a saved Snapshot it restores what the Snapshot captured. A Cloud Box that cannot start shows why in error; start it again.
+      description: Creates a Cloud Box from a ready Snapshot and returns it once it is running, with its connection. From a saved Snapshot it restores what the Snapshot captured. A Cloud Box still starting after about a minute answers 409 cloudbox_starting and goes on starting; send the same create with the same Idempotency-Key to wait for it again. A Cloud Box that fails to start is deleted, and the create answers 409 cloudbox_start_failed, as does the same create sent again with the same Idempotency-Key; create it again with a new key.
       operationId: create-cloudbox
       parameters:
         - description: Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource.
@@ -5334,6 +5390,10 @@ paths:
                   $ref: "#/components/examples/cloudbox_customer_hosted"
                 cloudbox_snapshot_not_ready:
                   $ref: "#/components/examples/cloudbox_snapshot_not_ready"
+                cloudbox_start_failed_create:
+                  $ref: "#/components/examples/cloudbox_start_failed_create"
+                cloudbox_starting_create:
+                  $ref: "#/components/examples/cloudbox_starting_create"
                 idempotency_conflict:
                   $ref: "#/components/examples/idempotency_conflict"
               schema:
@@ -5899,7 +5959,7 @@ paths:
       x-speakeasy-name-override: update
   /v1/cloudbox/{id}/public-addresses:
     get:
-      description: Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists its source Snapshot's; they answer once it is started.
+      description: Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.
       operationId: list-cloudbox-public-addresses
       parameters:
         - description: Cloud Box ID.
@@ -6061,7 +6121,7 @@ paths:
       x-speakeasy-name-override: save_snapshot
   /v1/cloudbox/{id}/start:
     post:
-      description: Restores a stopped Cloud Box from its saved state and returns it starting. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.
+      description: Restores a stopped Cloud Box from its saved state and returns it starting, with its connection. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.
       operationId: start-cloudbox
       parameters:
         - description: Cloud Box ID.
@@ -6076,7 +6136,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CloudBox"
+                $ref: "#/components/schemas/GetCloudBoxResponse"
           description: Accepted
         "401":
           $ref: "#/components/responses/Unauthorized"
@@ -7840,7 +7900,7 @@ paths:
       x-speakeasy-name-override: save_snapshot
   /v1/mcpbox/{id}/start:
     post:
-      description: Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.
+      description: Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. A stopped API Box starts too; one that is still stopping returns 409 apibox_not_stopped. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.
       operationId: start-mcpbox
       parameters:
         - description: MCP Box ID.
@@ -7872,6 +7932,8 @@ paths:
           content:
             application/problem+json:
               examples:
+                apibox_not_stopped:
+                  $ref: "#/components/examples/apibox_not_stopped"
                 mcpbox_apibox_gone:
                   $ref: "#/components/examples/mcpbox_apibox_gone"
                 mcpbox_not_stopped:
@@ -7909,7 +7971,7 @@ paths:
       x-speakeasy-name-override: start
   /v1/mcpbox/{id}/stop:
     post:
-      description: Stops a running MCP Box and releases its runtime; its API Box keeps running, and its token stays for the next start. It returns at once with status stopping; get the MCP Box until it is stopped. A stopped MCP Box is returned unchanged; a starting one returns 409 mcpbox_starting.
+      description: Stops a running MCP Box and releases its runtime, and its token stays for the next start. Its API Box stops too, unless another Web Box or MCP Box in front of it is starting or running. It returns at once with status stopping; get the MCP Box until it is stopped. A stopped MCP Box is returned unchanged; a starting one returns 409 mcpbox_starting.
       operationId: stop-mcpbox
       parameters:
         - description: MCP Box ID.
@@ -9359,7 +9421,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import, 409 webbox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge."
+      description: "Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 webbox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge."
       operationId: import-webbox-records
       parameters:
         - description: Box ID.
@@ -9414,6 +9476,8 @@ paths:
                   $ref: "#/components/examples/webbox_customer_hosted"
                 webbox_rebuild_required_import:
                   $ref: "#/components/examples/webbox_rebuild_required_import"
+                webbox_rebuild_required_import_actor:
+                  $ref: "#/components/examples/webbox_rebuild_required_import_actor"
                 webbox_rebuild_required_records:
                   $ref: "#/components/examples/webbox_rebuild_required_records"
                 webbox_starting:
@@ -9632,7 +9696,7 @@ paths:
       x-speakeasy-name-override: save_snapshot
   /v1/webbox/{id}/start:
     post:
-      description: "Starts a stopped Web Box from the state its stop saved, and returns at once with status starting. A running, starting or stopping Web Box returns 409 webbox_not_stopped. A Web Box that fronts an API Box only opens its URL again: start the API Box on its own."
+      description: Starts a stopped Web Box from the state its stop saved, and returns at once with status starting. A running, starting or stopping Web Box returns 409 webbox_not_stopped. A Web Box that fronts an API Box also starts that API Box when it is stopped, and reads running once its page can load; a stopping API Box returns 409 apibox_not_stopped.
       operationId: start-webbox
       parameters:
         - description: Web Box ID.
@@ -9664,6 +9728,8 @@ paths:
           content:
             application/problem+json:
               examples:
+                apibox_not_stopped:
+                  $ref: "#/components/examples/apibox_not_stopped"
                 webbox_not_stopped:
                   $ref: "#/components/examples/webbox_not_stopped"
               schema:
@@ -9810,7 +9876,7 @@ paths:
         strategy: backoff
   /v1/webbox/{id}/stop:
     post:
-      description: "Stops a running Web Box: it saves its state, and releases its runtime. It returns at once with status stopping; get the Web Box until it is stopped. A stopped Web Box is returned unchanged; a starting one returns 409 webbox_starting. A Web Box that fronts an API Box only closes its URL: the API Box keeps running, with the state."
+      description: "Stops a running Web Box: it saves its state, and releases its runtime. It returns at once with status stopping; get the Web Box until it is stopped. A stopped Web Box is returned unchanged; a starting one returns 409 webbox_starting. A Web Box that fronts an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running."
       operationId: stop-webbox
       parameters:
         - description: Web Box ID.
