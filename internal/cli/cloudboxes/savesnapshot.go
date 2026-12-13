@@ -26,7 +26,7 @@ func initSaveSnapshotCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "save-snapshot [id]",
 		Short:   "Save Cloud Box as Snapshot",
-		Long:    "Saves a running Cloud Box as a Snapshot and returns it with status creating; read the Snapshot until it is ready or failed. The Snapshot outlives the Cloud Box.",
+		Long:    "Saves a Cloud Box as a Snapshot. A running or idle Cloud Box's Snapshot returns with status creating; read it until it is ready or failed. A stopped Cloud Box's Snapshot keeps the state the stop saved and returns ready; a stopping one's returns creating and is ready once the stop ends. A stopped Cloud Box with no saved state answers 409 cloudbox_state_lost. The Snapshot outlives the Cloud Box.",
 		Example: "  continuous cloudboxes save-snapshot --id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runSaveSnapshotCmd,

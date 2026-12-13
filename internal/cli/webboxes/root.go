@@ -42,6 +42,10 @@ func InitWebboxesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initImportFilesCmd(WebboxesCmd); err != nil {
+		return err
+	}
+
 	if err := initListRecordsCmd(WebboxesCmd); err != nil {
 		return err
 	}
