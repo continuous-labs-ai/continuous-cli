@@ -9,6 +9,8 @@ import (
 type BoxSnapshotModelField struct {
 	// The values the contract allows the field, or each of its items for a repeated field. Absent when the contract lists none.
 	AllowedValues []string `json:"allowed_values,omitzero"`
+	// True where the Box computes the field's value, such as a URL, a slug or a count: its build found that a record given another value does not keep it, so an import's record leaves it out, or gives the value the Box computes where the field is required. Absent otherwise, and for a Snapshot whose build did not record it; build on the Snapshot to add it.
+	Computed *bool `json:"computed,omitzero"`
 	// The first 500 characters of the field's description in the service's contract, or the build's for an entity the contract does not list. Absent when neither states one.
 	Description *string `json:"description,omitzero"`
 	// The format a REST contract names for the field's values, such as date-time. Absent when the contract names none.
@@ -39,6 +41,13 @@ func (b *BoxSnapshotModelField) GetAllowedValues() []string {
 		return nil
 	}
 	return b.AllowedValues
+}
+
+func (b *BoxSnapshotModelField) GetComputed() *bool {
+	if b == nil {
+		return nil
+	}
+	return b.Computed
 }
 
 func (b *BoxSnapshotModelField) GetDescription() *string {

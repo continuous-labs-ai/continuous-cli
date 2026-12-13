@@ -26,7 +26,7 @@ func initSaveSnapshotCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "save-snapshot [id]",
 		Short:   "Save API Box as Snapshot",
-		Long:    "Saves a running API Box's service and current state as an API Box Snapshot, ready when the response returns. The API Box keeps running, and a paused one is woken. API Boxes created from the Snapshot start with the saved state instead of a new workspace, so they refuse include_sample_data. The Snapshot outlives the API Box. A starting API Box returns 409 apibox_starting; a stopping or stopped one returns 409 apibox_stopped; one whose runtime cannot save its state returns 409 apibox_rebuild_required.",
+		Long:    "Saves a running API Box's service, and its state when the save starts, as an API Box Snapshot. The API Box keeps running and serving while its state freezes, and a paused one is woken. The response returns the Snapshot ready when the save finishes within about 20 seconds, else building; get the Snapshot until it is ready or failed. A failed save has the error code save_failed, or state_too_large for a state over the 1 GiB state limit. API Boxes created from the Snapshot start with the saved state instead of a new workspace, so they refuse include_sample_data. The Snapshot outlives the API Box. A starting API Box returns 409 apibox_starting; a stopping or stopped one returns 409 apibox_stopped; one whose runtime cannot save its state returns 409 apibox_rebuild_required; one whose state another save is freezing returns 409 apibox_save_in_progress.",
 		Example: "  continuous apiboxes save-snapshot --id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runSaveSnapshotCmd,

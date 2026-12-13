@@ -42,6 +42,10 @@ func InitApiboxesRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initImportFilesCmd(ApiboxesCmd); err != nil {
+		return err
+	}
+
 	if err := initListRecordsCmd(ApiboxesCmd); err != nil {
 		return err
 	}

@@ -25,6 +25,29 @@ func (e *AuthMethod) IsExact() bool {
 	return false
 }
 
+// GrantType - How the API gets each access token: client_credentials, or refresh_token, with the refresh token a person's consent gave.
+type GrantType string
+
+const (
+	GrantTypeClientCredentials GrantType = "client_credentials"
+	GrantTypeRefreshToken      GrantType = "refresh_token"
+)
+
+func (e GrantType) ToPointer() *GrantType {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *GrantType) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "client_credentials", "refresh_token":
+			return true
+		}
+	}
+	return false
+}
+
 type CredentialOAuth struct {
 	// The JWS algorithm of a private_key_jwt client's assertion, or empty.
 	Algorithm string `json:"algorithm"`
@@ -32,9 +55,11 @@ type CredentialOAuth struct {
 	AuthMethod AuthMethod `json:"auth_method"`
 	// The OAuth 2.0 client ID.
 	ClientID string `json:"client_id"`
+	// How the API gets each access token: client_credentials, or refresh_token, with the refresh token a person's consent gave.
+	GrantType GrantType `json:"grant_type"`
 	// The kid of a private_key_jwt client's key, such as a NetSuite certificate ID, or empty.
 	KeyID string `json:"key_id"`
-	// The space-separated scopes the token is requested with, or empty for the client's default.
+	// The space-separated scopes the token is requested with, or empty for the client's default. Empty with refresh_token, whose token carries the scopes the person granted.
 	Scope string `json:"scope"`
 	// The https URL of the OAuth 2.0 token endpoint.
 	TokenURL string `json:"token_url"`
@@ -59,6 +84,13 @@ func (c *CredentialOAuth) GetClientID() string {
 		return ""
 	}
 	return c.ClientID
+}
+
+func (c *CredentialOAuth) GetGrantType() GrantType {
+	if c == nil {
+		return GrantType("")
+	}
+	return c.GrantType
 }
 
 func (c *CredentialOAuth) GetKeyID() string {

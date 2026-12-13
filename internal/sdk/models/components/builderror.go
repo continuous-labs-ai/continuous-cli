@@ -2,7 +2,7 @@
 
 package components
 
-// BuildErrorCode - Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days.
+// BuildErrorCode - Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days. save_failed is a save of a Box that could not finish, and state_too_large a save whose state is over the 1 GiB state limit.
 type BuildErrorCode string
 
 const (
@@ -11,6 +11,8 @@ const (
 	BuildErrorCodeSpecificationValidationFailed BuildErrorCode = "specification_validation_failed"
 	BuildErrorCodeLiveCredentialRejected        BuildErrorCode = "live_credential_rejected"
 	BuildErrorCodeLiveRateLimited               BuildErrorCode = "live_rate_limited"
+	BuildErrorCodeSaveFailed                    BuildErrorCode = "save_failed"
+	BuildErrorCodeStateTooLarge                 BuildErrorCode = "state_too_large"
 )
 
 func (e BuildErrorCode) ToPointer() *BuildErrorCode {
@@ -21,7 +23,7 @@ func (e BuildErrorCode) ToPointer() *BuildErrorCode {
 func (e *BuildErrorCode) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "build_failed", "build_canceled", "specification_validation_failed", "live_credential_rejected", "live_rate_limited":
+		case "build_failed", "build_canceled", "specification_validation_failed", "live_credential_rejected", "live_rate_limited", "save_failed", "state_too_large":
 			return true
 		}
 	}
@@ -57,7 +59,7 @@ func (e *Reason) IsExact() bool {
 type BuildError struct {
 	// Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found, for debugging. At most 4096 UTF-8 bytes.
 	AgentMessage *string `json:"agent_message"`
-	// Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days.
+	// Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days. save_failed is a save of a Box that could not finish, and state_too_large a save whose state is over the 1 GiB state limit.
 	Code BuildErrorCode `json:"code"`
 	// Safe human-readable error detail.
 	Detail string `json:"detail"`

@@ -13,6 +13,8 @@ type CredentialOAuthRequest struct {
 	KeyID *string `json:"key_id,omitzero"`
 	// The client's PEM private key (PKCS #8, PKCS #1 or SEC 1), which signs a JWT assertion for each token. Send exactly one of client_secret and private_key. The API never returns it.
 	PrivateKey *string `json:"private_key,omitzero"`
+	// The refresh token the person's consent gave. The API uses the refresh_token grant and never returns it. Only with client_secret, and without scope.
+	RefreshToken *string `json:"refresh_token,omitzero"`
 	// Space-separated scopes to request. A private_key_jwt client sends them in its assertion's scope claim, as NetSuite reads them.
 	Scope *string `json:"scope,omitzero"`
 	// The https URL of the OAuth 2.0 token endpoint, with a literal host name or IP address and no user information. Its host must resolve to a public address.
@@ -52,6 +54,13 @@ func (c *CredentialOAuthRequest) GetPrivateKey() *string {
 		return nil
 	}
 	return c.PrivateKey
+}
+
+func (c *CredentialOAuthRequest) GetRefreshToken() *string {
+	if c == nil {
+		return nil
+	}
+	return c.RefreshToken
 }
 
 func (c *CredentialOAuthRequest) GetScope() *string {
