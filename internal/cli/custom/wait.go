@@ -52,7 +52,7 @@ var buildKinds = []buildKind{
 		return build{res, string(v.GetStatus()), v.GetWaiting(), v.GetError()}, nil
 	}},
 	{"mcp-box-builds", "MCP Box build", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (build, error) {
-		res, err := s.MCPBoxBuilds.Get(ctx, operations.GetMCPBoxBuildRequest{ID: id}, opts...)
+		res, err := s.McpBoxBuilds.Get(ctx, operations.GetMcpBoxBuildRequest{ID: id}, opts...)
 		if err != nil || res.BoxBuild == nil {
 			return build{response: res}, err
 		}
