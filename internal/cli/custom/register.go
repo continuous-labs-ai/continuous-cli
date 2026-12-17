@@ -14,6 +14,7 @@ func Register(root *cobra.Command) {
 	if cmd := findCommand(root, "auth", "logout"); cmd != nil && cmd.RunE != nil {
 		initLogoutCmd(cmd)
 	}
+	adoptLegacyConfigKey(root)
 }
 
 func findCommand(root *cobra.Command, path ...string) *cobra.Command {
