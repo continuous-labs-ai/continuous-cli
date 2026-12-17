@@ -28,48 +28,48 @@ const (
 	defaultTimeout  = 72 * time.Hour
 )
 
-// snapshot is what wait reads from one poll of a Snapshot.
-type snapshot struct {
+// build is what wait reads from one poll of a build.
+type build struct {
 	response any
 	status   string
 	waiting  *components.BuildWaiting
 	failure  *components.BuildError
 }
 
-type snapshotKind struct {
+type buildKind struct {
 	group string
 	label string
-	get   func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (snapshot, error)
+	get   func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (build, error)
 }
 
-var snapshotKinds = []snapshotKind{
-	{"apibox-snapshots", "API Box Snapshot", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (snapshot, error) {
-		res, err := s.ApiboxSnapshots.Get(ctx, operations.GetApiboxSnapshotRequest{ID: id}, opts...)
-		if err != nil || res.APIBoxSnapshot == nil {
-			return snapshot{response: res}, err
+var buildKinds = []buildKind{
+	{"api-box-builds", "API Box build", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (build, error) {
+		res, err := s.APIBoxBuilds.Get(ctx, operations.GetAPIBoxBuildRequest{ID: id}, opts...)
+		if err != nil || res.BoxBuild == nil {
+			return build{response: res}, err
 		}
-		v := res.APIBoxSnapshot
-		return snapshot{res, string(v.GetStatus()), v.GetBuild().GetWaiting(), v.GetError()}, nil
+		v := res.BoxBuild
+		return build{res, string(v.GetStatus()), v.GetWaiting(), v.GetError()}, nil
 	}},
-	{"mcpbox-snapshots", "MCP Box Snapshot", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (snapshot, error) {
-		res, err := s.McpboxSnapshots.Get(ctx, operations.GetMcpboxSnapshotRequest{ID: id}, opts...)
-		if err != nil || res.MCPBoxSnapshot == nil {
-			return snapshot{response: res}, err
+	{"mcp-box-builds", "MCP Box build", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (build, error) {
+		res, err := s.MCPBoxBuilds.Get(ctx, operations.GetMCPBoxBuildRequest{ID: id}, opts...)
+		if err != nil || res.BoxBuild == nil {
+			return build{response: res}, err
 		}
-		v := res.MCPBoxSnapshot
-		return snapshot{res, string(v.GetStatus()), v.GetBuild().GetWaiting(), v.GetError()}, nil
+		v := res.BoxBuild
+		return build{res, string(v.GetStatus()), v.GetWaiting(), v.GetError()}, nil
 	}},
-	{"webbox-snapshots", "Web Box Snapshot", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (snapshot, error) {
-		res, err := s.WebboxSnapshots.Get(ctx, operations.GetWebboxSnapshotRequest{ID: id}, opts...)
-		if err != nil || res.WebBoxSnapshot == nil {
-			return snapshot{response: res}, err
+	{"web-box-builds", "Web Box build", func(ctx context.Context, s *sdk.Continuous, id string, opts []operations.Option) (build, error) {
+		res, err := s.WebBoxBuilds.Get(ctx, operations.GetWebBoxBuildRequest{ID: id}, opts...)
+		if err != nil || res.BoxBuild == nil {
+			return build{response: res}, err
 		}
-		v := res.WebBoxSnapshot
-		return snapshot{res, string(v.GetStatus()), v.GetBuild().GetWaiting(), v.GetError()}, nil
+		v := res.BoxBuild
+		return build{res, string(v.GetStatus()), v.GetWaiting(), v.GetError()}, nil
 	}},
 }
 
-func initWaitCmd(cmd *cobra.Command, kind snapshotKind) {
+func initWaitCmd(cmd *cobra.Command, kind buildKind) {
 	cmd.Use = "wait [id]"
 	cmd.Args = cobra.MaximumNArgs(1)
 	cmd.Example = fmt.Sprintf("  continuous %s wait --id <id>", kind.group)
@@ -84,7 +84,7 @@ func initWaitCmd(cmd *cobra.Command, kind snapshotKind) {
 	}
 }
 
-func runWait(cmd *cobra.Command, args []string, kind snapshotKind) error {
+func runWait(cmd *cobra.Command, args []string, kind buildKind) error {
 	id, _ := cmd.Flags().GetString("id")
 	switch {
 	case len(args) == 1 && id != "":
@@ -126,7 +126,7 @@ func runWait(cmd *cobra.Command, args []string, kind snapshotKind) error {
 			return output.Error(cmd, err)
 		}
 		switch {
-		case snap.status == "ready":
+		case snap.status == "succeeded":
 			return output.Result(cmd, snap.response)
 		case snap.status == "failed" || snap.status == "canceled":
 			if err := output.Result(cmd, snap.response); err != nil {
@@ -161,11 +161,11 @@ func runWait(cmd *cobra.Command, args []string, kind snapshotKind) error {
 }
 
 // reportWaiting tells the requester why the build waits and how to resume it.
-func reportWaiting(cmd *cobra.Command, kind snapshotKind, id string, w *components.BuildWaiting) {
+func reportWaiting(cmd *cobra.Command, kind buildKind, id string, w *components.BuildWaiting) {
 	resume := fmt.Sprintf("continuous %s resume --id %s", kind.group, id)
 	message := fmt.Sprintf("%s %s is waiting for you (%s)", kind.label, id, w.Type)
-	if w.UserMessage != nil && *w.UserMessage != "" {
-		message += ": " + *w.UserMessage
+	if w.Detail != "" {
+		message += ": " + w.Detail
 	}
 	if output.IsMachineMode(cmd) {
 		data, _ := json.MarshalIndent(map[string]any{

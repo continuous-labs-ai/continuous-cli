@@ -155,22 +155,22 @@ The `whoami` command shows masked credential settings and their sources. It does
 Verify API access with a read-only request:
 
 ```bash
-continuous apibox-snapshots list --output-format json
+continuous api-box-snapshots list --output-format json
 ```
 
 Run `continuous auth logout` to remove stored credentials. Environment variables can still supply credentials after logout.
 
 ### Automation
 
-Supply your API key through the `CONTINUOUS_API_KEY_AUTH` environment variable. Use your automation system's secret store.
+Supply your API key through the `CONTINUOUS_API_KEY` environment variable. A key set in `CONTINUOUS_API_KEY_AUTH`, or stored by an earlier release, still works when no other key is set. Use your automation system's secret store.
 
 The CLI adds the `Bearer` prefix. It also accepts a key that already includes that prefix.
 
 Keep API keys out of commands, logs, and source files. Disable prompts and select JSON output in scripts:
 
 ```bash
-continuous apibox-snapshots list --no-interactive --output-format json
-continuous apibox list-apiboxes --no-interactive --output-format json
+continuous api-box-snapshots list --no-interactive --output-format json
+continuous api-boxes list --no-interactive --output-format json
 ```
 
 Use `--server-url` to select another API endpoint. Run `continuous --help` to inspect commands.
