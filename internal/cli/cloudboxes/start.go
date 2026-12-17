@@ -23,16 +23,16 @@ func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "start [id]",
 		Short:   "Start Cloud Box",
-		Long:    "Restores a stopped Cloud Box from its saved state and returns it starting, with its connection. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.",
-		Example: "  continuous cloudboxes start --id <id>",
+		Long:    "Starts a stopped Cloud Box from the state its stop saved, and returns it running, with its connection. A running Cloud Box is returned as it is, and a starting one once it runs. A stopping Cloud Box returns 409 box_stopping. A Cloud Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "start-cloudbox",
+			"speakeasy_operation": "start-cloud-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, startCmdMeta)
-	if err := flagutil.ValidateMeta[operations.StartCloudboxRequest](startCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.StartCloudBoxRequest](startCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for start: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Cloud Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.StartCloudboxRequest](cmd, startCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.StartCloudBoxRequest](cmd, startCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Cloudboxes.Start(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxes.Start(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

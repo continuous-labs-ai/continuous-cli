@@ -32,7 +32,7 @@ const ConfigVersion = 1
 
 // SecurityConfig holds authentication credentials.
 type SecurityConfig struct {
-	ApiKeyAuth string `yaml:"api_key_auth,omitempty"`
+	ApiKey string `yaml:"api_key,omitempty"`
 }
 
 // Config holds the CLI configuration values.
@@ -151,8 +151,8 @@ func GetConfigValue(key string) string {
 		return ""
 	}
 	switch key {
-	case "api-key-auth":
-		return cfg.Security.ApiKeyAuth
+	case "api-key":
+		return cfg.Security.ApiKey
 	case "output-format":
 		return cfg.OutputFormat
 	case "timeout":

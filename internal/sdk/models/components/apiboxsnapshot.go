@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// APIBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an API Box. A clone keeps the source of the Snapshot it copies.
+// APIBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 type APIBoxSnapshotSource string
 
 const (
@@ -31,7 +31,7 @@ func (e *APIBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
-// APIBoxSnapshotSpecKind - The specification the Snapshot was built from, or null until the build has read it.
+// APIBoxSnapshotSpecKind - The specification the Snapshot was built from, or null when it records none.
 type APIBoxSnapshotSpecKind string
 
 const (
@@ -55,15 +55,11 @@ func (e *APIBoxSnapshotSpecKind) IsExact() bool {
 	return false
 }
 
-// APIBoxSnapshotStatus - pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+// APIBoxSnapshotStatus - Always ready: Boxes can start from every Snapshot these paths return.
 type APIBoxSnapshotStatus string
 
 const (
-	APIBoxSnapshotStatusPending  APIBoxSnapshotStatus = "pending"
-	APIBoxSnapshotStatusBuilding APIBoxSnapshotStatus = "building"
-	APIBoxSnapshotStatusReady    APIBoxSnapshotStatus = "ready"
-	APIBoxSnapshotStatusFailed   APIBoxSnapshotStatus = "failed"
-	APIBoxSnapshotStatusCanceled APIBoxSnapshotStatus = "canceled"
+	APIBoxSnapshotStatusReady APIBoxSnapshotStatus = "ready"
 )
 
 func (e APIBoxSnapshotStatus) ToPointer() *APIBoxSnapshotStatus {
@@ -74,7 +70,7 @@ func (e APIBoxSnapshotStatus) ToPointer() *APIBoxSnapshotStatus {
 func (e *APIBoxSnapshotStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "pending", "building", "ready", "failed", "canceled":
+		case "ready":
 			return true
 		}
 	}
@@ -82,45 +78,44 @@ func (e *APIBoxSnapshotStatus) IsExact() bool {
 }
 
 type APIBoxSnapshot struct {
-	// The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+	// The callers a request to a Box started from the Snapshot can act as. Empty when its build names none, or in a list until the Snapshot's actors are first read.
 	Actors []Actor `json:"actors"`
-	// The build's latest progress report, or null before the first report. A settled Snapshot keeps its last report. A waiting build resumes when the Snapshot's resume is requested.
-	Build *BuildProgress `json:"build"`
-	// What a ready Snapshot serves, or null.
+	// The build that made the Snapshot, or null for a Snapshot saved from a Box, cloned, published or in the catalog. Treat it as opaque.
+	BuildID *string `json:"build_id"`
+	// What the Snapshot serves, or null when it records none.
 	Composition *SnapshotComposition `json:"composition"`
 	// Snapshot creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// Workspace credentials the build used, such as a web app login or credentials it was allowed to call real systems with. Empty when none.
-	CredentialIds []string    `json:"credential_ids"`
-	Error         *BuildError `json:"error"`
-	// The operation filter the Snapshot's build applied, which a build on it inherits when it sends no filter. Empty when the Snapshot records none: a build on it then keeps every operation of its spec.
+	// Workspace credentials its build used. Empty when none.
+	CredentialIds []string `json:"credential_ids"`
+	// The operation filter its build applied, which a build on it inherits when it sends no filter. Empty when the Snapshot records none.
 	Filter []string `json:"filter"`
 	// Limitations the Snapshot records beyond those listed in limitations.
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// API Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions the build followed, or empty when none were given.
+	// The instructions its build followed, or empty when none were given.
 	Instructions string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The Snapshot an incremental build started from, or null for any other Snapshot or once that Snapshot is deleted.
-	ParentID *string `json:"parent_id"`
-	// The build's research stage, or null when research did not run.
-	Research *BuildResearch `json:"research"`
-	// catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an API Box. A clone keeps the source of the Snapshot it copies.
+	// The Snapshot its build started from, or null for any other Snapshot or once that Snapshot is deleted.
+	ParentSnapshotID *string `json:"parent_snapshot_id"`
+	// catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 	Source APIBoxSnapshotSource `json:"source"`
-	// The box the Snapshot was saved from, or null for a Snapshot not saved from a box.
+	// The Box the Snapshot was saved from, or null.
 	SourceBoxID *string `json:"source_box_id"`
-	// The Snapshot the box it was saved from started from, or null for a Snapshot not saved from a box, or once that Snapshot is deleted.
+	// The Snapshot the Box it was saved from started from, or null for a Snapshot not saved from a Box, or once that Snapshot is deleted.
 	SourceSnapshotID *string `json:"source_snapshot_id"`
-	// The specification the Snapshot was built from, or null until the build has read it.
+	// The specification the Snapshot was built from, or null when it records none.
 	SpecKind *APIBoxSnapshotSpecKind `json:"spec_kind"`
-	// pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+	// Always ready: Boxes can start from every Snapshot these paths return.
 	Status APIBoxSnapshotStatus `json:"status"`
+	// What its build found in the specification and how it handled it. Empty when none.
+	Warnings []SpecificationWarning `json:"warnings"`
 }
 
 func (a APIBoxSnapshot) MarshalJSON() ([]byte, error) {
@@ -141,11 +136,11 @@ func (a *APIBoxSnapshot) GetActors() []Actor {
 	return a.Actors
 }
 
-func (a *APIBoxSnapshot) GetBuild() *BuildProgress {
+func (a *APIBoxSnapshot) GetBuildID() *string {
 	if a == nil {
 		return nil
 	}
-	return a.Build
+	return a.BuildID
 }
 
 func (a *APIBoxSnapshot) GetComposition() *SnapshotComposition {
@@ -167,13 +162,6 @@ func (a *APIBoxSnapshot) GetCredentialIds() []string {
 		return []string{}
 	}
 	return a.CredentialIds
-}
-
-func (a *APIBoxSnapshot) GetError() *BuildError {
-	if a == nil {
-		return nil
-	}
-	return a.Error
 }
 
 func (a *APIBoxSnapshot) GetFilter() []string {
@@ -211,7 +199,7 @@ func (a *APIBoxSnapshot) GetLimitations() []Limitation {
 	return a.Limitations
 }
 
-func (a *APIBoxSnapshot) GetMetadata() any {
+func (a *APIBoxSnapshot) GetMetadata() map[string]string {
 	if a == nil {
 		return nil
 	}
@@ -225,18 +213,11 @@ func (a *APIBoxSnapshot) GetName() string {
 	return a.Name
 }
 
-func (a *APIBoxSnapshot) GetParentID() *string {
+func (a *APIBoxSnapshot) GetParentSnapshotID() *string {
 	if a == nil {
 		return nil
 	}
-	return a.ParentID
-}
-
-func (a *APIBoxSnapshot) GetResearch() *BuildResearch {
-	if a == nil {
-		return nil
-	}
-	return a.Research
+	return a.ParentSnapshotID
 }
 
 func (a *APIBoxSnapshot) GetSource() APIBoxSnapshotSource {
@@ -272,4 +253,11 @@ func (a *APIBoxSnapshot) GetStatus() APIBoxSnapshotStatus {
 		return APIBoxSnapshotStatus("")
 	}
 	return a.Status
+}
+
+func (a *APIBoxSnapshot) GetWarnings() []SpecificationWarning {
+	if a == nil {
+		return []SpecificationWarning{}
+	}
+	return a.Warnings
 }

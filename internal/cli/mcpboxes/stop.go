@@ -23,16 +23,16 @@ func initStopCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "stop [id]",
 		Short:   "Stop MCP Box",
-		Long:    "Stops a running MCP Box and releases its runtime, and its token stays for the next start. Its API Box stops too, unless another Web Box or MCP Box in front of it is starting or running. It returns at once with status stopping; get the MCP Box until it is stopped. A stopped MCP Box is returned unchanged; a starting one returns 409 mcpbox_starting.",
-		Example: "  continuous mcpboxes stop --id <id>",
+		Long:    "Stops a running MCP Box and returns it stopped, with its connection: its runtime is released, and its token stays for the next start. A stopped or stopping MCP Box is returned once it is stopped. Its API Box stops too, which saves its state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting MCP Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStopCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "stop-mcpbox",
+			"speakeasy_operation": "stop-mcp-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, stopCmdMeta)
-	if err := flagutil.ValidateMeta[operations.StopMcpboxRequest](stopCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.StopMcpBoxRequest](stopCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for stop: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "MCP Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runStopCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.StopMcpboxRequest](cmd, stopCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.StopMcpBoxRequest](cmd, stopCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runStopCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Mcpboxes.Stop(cmd.Context(), *req, sdkOpts...)
+	res, err := s.McpBoxes.Stop(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

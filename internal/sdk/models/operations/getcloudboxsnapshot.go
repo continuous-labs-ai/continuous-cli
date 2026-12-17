@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type GetCloudboxSnapshotRequest struct {
+type GetCloudBoxSnapshotRequest struct {
 	// Snapshot ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (g *GetCloudboxSnapshotRequest) GetID() string {
+func (g *GetCloudBoxSnapshotRequest) GetID() string {
 	if g == nil {
 		return ""
 	}
 	return g.ID
 }
 
-type GetCloudboxSnapshotResponse struct {
+type GetCloudBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	CloudBoxSnapshot *components.CloudBoxSnapshot
 }
 
-func (g GetCloudboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (g GetCloudBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(g, "", false)
 }
 
-func (g *GetCloudboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (g *GetCloudBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *GetCloudboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (g *GetCloudBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if g == nil {
 		return components.HTTPMetadata{}
 	}
 	return g.HTTPMeta
 }
 
-func (g *GetCloudboxSnapshotResponse) GetCloudBoxSnapshot() *components.CloudBoxSnapshot {
+func (g *GetCloudBoxSnapshotResponse) GetCloudBoxSnapshot() *components.CloudBoxSnapshot {
 	if g == nil {
 		return nil
 	}

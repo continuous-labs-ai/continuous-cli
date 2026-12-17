@@ -7,13 +7,14 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 )
 
+// APIError - Bad Request
 type APIError struct {
-	// Stable machine-readable error code.
+	// Stable machine-readable error code. It names the condition, not the Box family.
 	Code string `json:"code"`
 	// Safe human-readable error detail.
 	Detail     string                              `json:"detail"`
-	Records    *components.RecordsRefusal          `json:"records"`
-	Validation *components.SpecificationValidation `json:"validation"`
+	Records    *components.RecordsRefusal          `json:"records,omitzero"`
+	Validation *components.SpecificationValidation `json:"validation,omitzero"`
 	HTTPMeta   components.HTTPMetadata             `json:"-"`
 }
 

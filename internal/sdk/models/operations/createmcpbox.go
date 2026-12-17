@@ -7,53 +7,53 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateMcpboxRequest struct {
-	// Optional key for retrying this create safely. A retry with the same key and request returns the same MCP Box and token. The same key with a different request returns 409 idempotency_conflict.
+type CreateMcpBoxRequest struct {
+	// Optional key for retrying this create safely. A retry with the same key and request returns the same MCP Box. The same key with a different request returns 409 idempotency_conflict.
 	IdempotencyKey *string                        `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CreateMCPBoxRequest `request:"mediaType=application/json"`
 }
 
-func (c *CreateMcpboxRequest) GetIdempotencyKey() *string {
+func (c *CreateMcpBoxRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CreateMcpboxRequest) GetBody() components.CreateMCPBoxRequest {
+func (c *CreateMcpBoxRequest) GetBody() components.CreateMCPBoxRequest {
 	if c == nil {
 		return components.CreateMCPBoxRequest{}
 	}
 	return c.Body
 }
 
-type CreateMcpboxResponse struct {
+type CreateMcpBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
-	CreateMCPBoxResponse *components.CreateMCPBoxResponse
+	// Created
+	MCPBox *components.MCPBox
 }
 
-func (c CreateMcpboxResponse) MarshalJSON() ([]byte, error) {
+func (c CreateMcpBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CreateMcpboxResponse) UnmarshalJSON(data []byte) error {
+func (c *CreateMcpBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CreateMcpboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CreateMcpBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CreateMcpboxResponse) GetCreateMCPBoxResponse() *components.CreateMCPBoxResponse {
+func (c *CreateMcpBoxResponse) GetMCPBox() *components.MCPBox {
 	if c == nil {
 		return nil
 	}
-	return c.CreateMCPBoxResponse
+	return c.MCPBox
 }

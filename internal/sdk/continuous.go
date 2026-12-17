@@ -51,24 +51,30 @@ func Pointer[T any](v T) *T { return &v }
 // Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.
 type Continuous struct {
 	SDKVersion string
+	// Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document. Pause, resume and cancel builds.
+	APIBoxBuilds *APIBoxBuilds
+	// API Box Snapshots are what API Boxes start from: the catalog's, a build's, or a saved API Box.
+	APIBoxSnapshots *APIBoxSnapshots
 	// Start API Boxes from API Box Snapshots. Each API Box serves its Snapshot's API at its own endpoint, with its own state, in real time. Stop, start and delete them.
-	Apiboxes *Apiboxes
-	// Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's. API Boxes start from a ready Snapshot.
-	ApiboxSnapshots *ApiboxSnapshots
-	// Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
-	Cloudboxes *Cloudboxes
+	APIBoxes *APIBoxes
 	// Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.
-	CloudboxSnapshots *CloudboxSnapshots
+	CloudBoxSnapshots *CloudBoxSnapshots
+	// Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
+	CloudBoxes *CloudBoxes
 	// Store connections to real systems: a base URL, the header that carries the credential, and its value. The API never returns a value.
 	Credentials *Credentials
+	// Build MCP Box Snapshots of an MCP server's tools against a ready API Box Snapshot. Pause, resume and cancel builds.
+	McpBoxBuilds *McpBoxBuilds
+	// MCP Box Snapshots are what MCP Boxes start from: the catalog's, a build's, or a saved MCP Box.
+	McpBoxSnapshots *McpBoxSnapshots
 	// Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.
-	Mcpboxes *Mcpboxes
-	// Build MCP Box Snapshots of an MCP server's tools against a ready API Box Snapshot. MCP Boxes serve a ready Snapshot.
-	McpboxSnapshots *McpboxSnapshots
+	McpBoxes *McpBoxes
+	// Build Web Box Snapshots from a vendor's live web app. Pause, resume and cancel builds.
+	WebBoxBuilds *WebBoxBuilds
+	// Web Box Snapshots are what Web Boxes start from: the catalog's, a build's, or a saved Web Box.
+	WebBoxSnapshots *WebBoxSnapshots
 	// Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.
-	Webboxes *Webboxes
-	// Build Web Box Snapshots from a vendor's live web app, or use the catalog's. Web Boxes start from a ready Snapshot.
-	WebboxSnapshots *WebboxSnapshots
+	WebBoxes *WebBoxes
 
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -144,10 +150,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Continuous {
 	sdk := &Continuous{
-		SDKVersion: "0.10.1",
+		SDKVersion: "0.11.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.10.1 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
-			SDKVersion:        "0.10.1",
+			UserAgent:         "speakeasy-sdk/go 0.11.0 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
+			SDKVersion:        "0.11.0",
 			GenVersion:        "2.956.1",
 			OpenAPIDocVersion: "v1",
 			ServerList:        ServerList,
@@ -165,15 +171,18 @@ func New(opts ...SDKOption) *Continuous {
 
 	sdk.sdkConfiguration = sdk.hooks.SDKInit(sdk.sdkConfiguration)
 
-	sdk.Apiboxes = newApiboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.ApiboxSnapshots = newApiboxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.Cloudboxes = newCloudboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.CloudboxSnapshots = newCloudboxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.APIBoxBuilds = newAPIBoxBuilds(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.APIBoxSnapshots = newAPIBoxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.APIBoxes = newAPIBoxes(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.CloudBoxSnapshots = newCloudBoxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.CloudBoxes = newCloudBoxes(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Credentials = newCredentials(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.Mcpboxes = newMcpboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.McpboxSnapshots = newMcpboxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.Webboxes = newWebboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.WebboxSnapshots = newWebboxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.McpBoxBuilds = newMcpBoxBuilds(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.McpBoxSnapshots = newMcpBoxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.McpBoxes = newMcpBoxes(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.WebBoxBuilds = newWebBoxBuilds(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.WebBoxSnapshots = newWebBoxSnapshots(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.WebBoxes = newWebBoxes(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk
 }

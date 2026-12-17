@@ -3,10 +3,17 @@
 package components
 
 type ListAPIBoxSnapshotsResponse struct {
+	// Snapshots in this page.
+	Data []APIBoxSnapshot `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
-	// API Box Snapshots in this page.
-	Snapshots []APIBoxSnapshot `json:"snapshots"`
+}
+
+func (l *ListAPIBoxSnapshotsResponse) GetData() []APIBoxSnapshot {
+	if l == nil {
+		return []APIBoxSnapshot{}
+	}
+	return l.Data
 }
 
 func (l *ListAPIBoxSnapshotsResponse) GetNextCursor() *string {
@@ -14,11 +21,4 @@ func (l *ListAPIBoxSnapshotsResponse) GetNextCursor() *string {
 		return nil
 	}
 	return l.NextCursor
-}
-
-func (l *ListAPIBoxSnapshotsResponse) GetSnapshots() []APIBoxSnapshot {
-	if l == nil {
-		return []APIBoxSnapshot{}
-	}
-	return l.Snapshots
 }

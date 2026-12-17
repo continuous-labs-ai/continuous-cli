@@ -5,14 +5,17 @@ package cli
 import (
 	"context"
 	"fmt"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxbuilds"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/apiboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/cloudboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/cloudboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/credentials"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/custom"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxbuilds"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/mcpboxsnapshots"
+	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxbuilds"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxes"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/webboxsnapshots"
 	"github.com/continuous-labs-ai/continuous-cli/internal/clierrors"
@@ -90,32 +93,41 @@ func NewRootCommand() (*cobra.Command, error) {
 		},
 	}
 	rootCmd.Flags().Bool("help-global", false, "Print global flags shared by every command")
-	if err := apiboxes.InitApiboxesRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init apiboxes: %w", err)
+	if err := apiboxbuilds.InitApiBoxBuildsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init api-box-builds: %w", err)
 	}
-	if err := apiboxsnapshots.InitApiboxSnapshotsRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init apibox-snapshots: %w", err)
+	if err := apiboxsnapshots.InitApiBoxSnapshotsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init api-box-snapshots: %w", err)
 	}
-	if err := cloudboxes.InitCloudboxesRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init cloudboxes: %w", err)
+	if err := apiboxes.InitApiBoxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init api-boxes: %w", err)
 	}
-	if err := cloudboxsnapshots.InitCloudboxSnapshotsRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init cloudbox-snapshots: %w", err)
+	if err := cloudboxsnapshots.InitCloudBoxSnapshotsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init cloud-box-snapshots: %w", err)
+	}
+	if err := cloudboxes.InitCloudBoxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init cloud-boxes: %w", err)
 	}
 	if err := credentials.InitCredentialsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init credentials: %w", err)
 	}
-	if err := mcpboxes.InitMcpboxesRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init mcpboxes: %w", err)
+	if err := mcpboxbuilds.InitMcpBoxBuildsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init mcp-box-builds: %w", err)
 	}
-	if err := mcpboxsnapshots.InitMcpboxSnapshotsRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init mcpbox-snapshots: %w", err)
+	if err := mcpboxsnapshots.InitMcpBoxSnapshotsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init mcp-box-snapshots: %w", err)
 	}
-	if err := webboxes.InitWebboxesRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init webboxes: %w", err)
+	if err := mcpboxes.InitMcpBoxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init mcp-boxes: %w", err)
 	}
-	if err := webboxsnapshots.InitWebboxSnapshotsRoot(rootCmd); err != nil {
-		return nil, fmt.Errorf("init webbox-snapshots: %w", err)
+	if err := webboxbuilds.InitWebBoxBuildsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init web-box-builds: %w", err)
+	}
+	if err := webboxsnapshots.InitWebBoxSnapshotsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init web-box-snapshots: %w", err)
+	}
+	if err := webboxes.InitWebBoxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init web-boxes: %w", err)
 	}
 	if err := initConfigureCmd(rootCmd); err != nil {
 		return nil, fmt.Errorf("init configure: %w", err)
@@ -178,8 +190,8 @@ func NewRootCommand() (*cobra.Command, error) {
 	rootCmd.PersistentFlags().String("retry-config", "", `Full retry config as JSON. Schema: {"strategy":"backoff","backoff":{"initialInterval":500,"maxInterval":10000,"exponent":1.5,"maxElapsedTime":30000},"retryConnectionErrors":false}. Times are in milliseconds.`)
 
 	// Global security flags
-	rootCmd.PersistentFlags().String("api-key-auth", "", "Use a Continuous API key. Send it in the Authorization header as a Bearer token.")
-	_ = rootCmd.PersistentFlags().SetAnnotation("api-key-auth", "speakeasy:group", []string{"Authentication"})
+	rootCmd.PersistentFlags().String("api-key", "", "Use a Continuous API key. Send it in the Authorization header as a Bearer token.")
+	_ = rootCmd.PersistentFlags().SetAnnotation("api-key", "speakeasy:group", []string{"Authentication"})
 	rootCmd.PersistentFlags().Bool("no-keyring", false, "Never read or write the OS keychain; store secrets in the config file instead (env: CONTINUOUS_NO_KEYRING)")
 	_ = rootCmd.PersistentFlags().SetAnnotation("no-keyring", "speakeasy:group", []string{"Authentication"})
 
@@ -675,7 +687,7 @@ func compactRootHelpFooter(cmd *cobra.Command) string {
 		lines = append(lines, "Machine interface: "+machine)
 	}
 	lines = append(lines, "Globals (auth, network, output): "+rootName+" --help-global")
-	lines = append(lines, "Setup: export CONTINUOUS_API_KEY_AUTH=...   or   "+rootName+" configure")
+	lines = append(lines, "Setup: export CONTINUOUS_API_KEY=...   or   "+rootName+" configure")
 	return strings.Join(lines, string(rune(10)))
 }
 

@@ -16,8 +16,8 @@ import (
 
 var updateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^bxs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Snapshot ID. [required]"},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer JSON metadata, up to 16 KiB and 64 nesting levels, or null to clear it."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, HasMaxLength: true, MaxLength: 128, Description: "New Snapshot name."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer metadata, or null to clear it. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all."},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, HasMaxLength: true, MaxLength: 128, Description: "New name."},
 }
 
 // initUpdateCmd initializes the update command.
@@ -25,16 +25,16 @@ func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update Cloud Box Snapshot",
-		Long:    "Updates a saved Snapshot. Omitted fields keep their current values. A catalog Snapshot cannot be updated and returns 403 auth_forbidden.",
-		Example: "  continuous cloudbox-snapshots update --id <id>",
+		Long:    "Renames a saved Snapshot or replaces its metadata. Omitted fields keep their current values. A catalog Snapshot cannot be updated and returns 403 auth_forbidden.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runUpdateCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "update-cloudbox-snapshot",
+			"speakeasy_operation": "update-cloud-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, updateCmdMeta)
-	if err := flagutil.ValidateMeta[operations.UpdateCloudboxSnapshotRequest](updateCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.UpdateCloudBoxSnapshotRequest](updateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for update: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -63,12 +63,12 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-cloudbox-snapshot")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-cloud-box-snapshot")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.UpdateCloudboxSnapshotRequest](cmd, updateCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.UpdateCloudBoxSnapshotRequest](cmd, updateCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -93,7 +93,7 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.CloudboxSnapshots.Update(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxSnapshots.Update(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

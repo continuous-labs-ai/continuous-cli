@@ -15,7 +15,7 @@ import (
 )
 
 var listStepsCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "API Box ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Box ID. [required]"},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 }
@@ -25,26 +25,26 @@ func initListStepsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-steps [id]",
 		Short:   "List API Box steps",
-		Long:    "Lists the API Box's steps in order. Each request that changed state is one step; a request that only reads registers none. An API Box that is not running returns 409 apibox_stopped.",
-		Example: "  continuous apiboxes list-steps --id <id>",
+		Long:    "Lists the API Box's steps in order. Each request that changed state is one step; a request that only reads registers none. It returns 409 box_stopped or box_starting while the API Box is not running.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListStepsCmd,
 		Aliases: []string{"ls"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-apibox-steps",
+			"speakeasy_operation": "list-api-box-steps",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listStepsCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListApiboxStepsRequest](listStepsCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListAPIBoxStepsRequest](listStepsCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list-steps: %w", err)
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
 	cmd.Flags().Int("max-pages", 0, "Maximum number of pages to fetch when using --all (0 = no limit)")
-	if err := flagutil.DeclarePositionalFlag(cmd, "id", "API Box ID. (or pass it as the [id] argument)", true); err != nil {
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Box ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
 	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "id", Summary: "API Box ID.", Required: true, SatisfiedBy: []string{"id"}},
+		{Name: "id", Summary: "Box ID.", Required: true, SatisfiedBy: []string{"id"}},
 	}}); err != nil {
 		return fmt.Errorf("declare interactive arguments for list-steps: %w", err)
 	}
@@ -68,7 +68,7 @@ func runListStepsCmd(cmd *cobra.Command, args []string) error {
 	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
 		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
-	req, err := flagutil.BuildRequest[operations.ListApiboxStepsRequest](cmd, listStepsCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.ListAPIBoxStepsRequest](cmd, listStepsCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -89,11 +89,11 @@ func runListStepsCmd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if allPages && !client.IsDryRun(cmd) {
-		res, err := s.Apiboxes.ListSteps(cmd.Context(), *req, sdkOpts...)
+		res, err := s.APIBoxes.ListSteps(cmd.Context(), *req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
-		return output.PaginatedResult(cmd, res, "ListBoxStepsResponse", "", maxPages, output.PaginationProbe{
+		return output.PaginatedResult(cmd, res, "BoxStepsPage", "", maxPages, output.PaginationProbe{
 			Type:        "cursor",
 			CursorKind:  "string",
 			NextCursor:  "$.next_cursor",
@@ -108,7 +108,7 @@ func runListStepsCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Apiboxes.ListSteps(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxes.ListSteps(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

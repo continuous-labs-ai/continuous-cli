@@ -23,16 +23,16 @@ func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "start [id]",
 		Short:   "Start Web Box",
-		Long:    "Starts a stopped Web Box from the state its stop saved, and returns at once with status starting. A running, starting or stopping Web Box returns 409 webbox_not_stopped. A Web Box that fronts an API Box also starts that API Box when it is stopped, and reads running once its page can load; a stopping API Box returns 409 apibox_not_stopped.",
-		Example: "  continuous webboxes start --id <id>",
+		Long:    "Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box that fronts an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "start-webbox",
+			"speakeasy_operation": "start-web-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, startCmdMeta)
-	if err := flagutil.ValidateMeta[operations.StartWebboxRequest](startCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.StartWebBoxRequest](startCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for start: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.StartWebboxRequest](cmd, startCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.StartWebBoxRequest](cmd, startCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.Start(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.Start(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

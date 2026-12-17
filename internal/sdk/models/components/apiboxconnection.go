@@ -2,13 +2,37 @@
 
 package components
 
+// APIBoxConnectionType - How a client connects: over HTTP.
+type APIBoxConnectionType string
+
+const (
+	APIBoxConnectionTypeHTTP APIBoxConnectionType = "http"
+)
+
+func (e APIBoxConnectionType) ToPointer() *APIBoxConnectionType {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *APIBoxConnectionType) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "http":
+			return true
+		}
+	}
+	return false
+}
+
 type APIBoxConnection struct {
 	// Base URL of the API Box's API.
 	Endpoint string `json:"endpoint"`
-	// Base URL of the private API that the web app calls, for an API Box that runs a web app: one paired with a Web Box, or one started from an API Box Snapshot saved from a Web Box pair, or from a clone of it. It takes the same token and never reaches an operation of the API. Send the path the web app sends: its own paths as they are, and a call to another host under /_origin/{host}/. Empty for any other API Box.
+	// Base URL of the private API that the web app calls, for an API Box that runs a web app. It takes the same token. Empty for any other API Box.
 	PrivateEndpoint string `json:"private_endpoint"`
-	// The API Box's token. Send it in X-Continuous-Token on each request to either endpoint.
+	// The Box token. Send it in X-Continuous-Token on each request to either endpoint. It lasts until the API Box is deleted.
 	Token string `json:"token"`
+	// How a client connects: over HTTP.
+	Type APIBoxConnectionType `json:"type"`
 }
 
 func (a *APIBoxConnection) GetEndpoint() string {
@@ -30,4 +54,11 @@ func (a *APIBoxConnection) GetToken() string {
 		return ""
 	}
 	return a.Token
+}
+
+func (a *APIBoxConnection) GetType() APIBoxConnectionType {
+	if a == nil {
+		return APIBoxConnectionType("")
+	}
+	return a.Type
 }

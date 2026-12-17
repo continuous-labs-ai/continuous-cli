@@ -2,9 +2,40 @@
 
 package components
 
+// WebBoxConnectionType - How a client connects: with a browser.
+type WebBoxConnectionType string
+
+const (
+	WebBoxConnectionTypeBrowser WebBoxConnectionType = "browser"
+)
+
+func (e WebBoxConnectionType) ToPointer() *WebBoxConnectionType {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *WebBoxConnectionType) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "browser":
+			return true
+		}
+	}
+	return false
+}
+
 type WebBoxConnection struct {
-	// URL that opens the Web Box's app.
+	// How a client connects: with a browser.
+	Type WebBoxConnectionType `json:"type"`
+	// URL that opens the Web Box's app, at a host of its own.
 	URL string `json:"url"`
+}
+
+func (w *WebBoxConnection) GetType() WebBoxConnectionType {
+	if w == nil {
+		return WebBoxConnectionType("")
+	}
+	return w.Type
 }
 
 func (w *WebBoxConnection) GetURL() string {

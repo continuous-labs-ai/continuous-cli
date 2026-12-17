@@ -7,9 +7,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitMcpboxesRoot(parent *cobra.Command) error {
-	var McpboxesCmd = &cobra.Command{
-		Use:         "mcpboxes",
+func InitMcpBoxesRoot(parent *cobra.Command) error {
+	var McpBoxesCmd = &cobra.Command{
+		Use:         "mcp-boxes",
 		Short:       "Start MCP Boxes from MCP Box Snapshots",
 		Long:        "Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.",
 		Args:        cobra.NoArgs,
@@ -20,40 +20,41 @@ func InitMcpboxesRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
+		Aliases: []string{"mb"},
 	}
 
-	if err := initListCmd(McpboxesCmd); err != nil {
+	if err := initListCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(McpboxesCmd); err != nil {
+	if err := initCreateCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(McpboxesCmd); err != nil {
+	if err := initDeleteCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(McpboxesCmd); err != nil {
+	if err := initGetCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(McpboxesCmd); err != nil {
+	if err := initUpdateCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initSaveSnapshotCmd(McpboxesCmd); err != nil {
+	if err := initSaveCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStartCmd(McpboxesCmd); err != nil {
+	if err := initStartCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStopCmd(McpboxesCmd); err != nil {
+	if err := initStopCmd(McpBoxesCmd); err != nil {
 		return err
 	}
 
-	parent.AddCommand(McpboxesCmd)
+	parent.AddCommand(McpBoxesCmd)
 	return nil
 }

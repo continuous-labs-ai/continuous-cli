@@ -20,15 +20,15 @@ import (
 	"strings"
 )
 
-// Mcpboxes - Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.
-type Mcpboxes struct {
+// McpBoxes - Start MCP Boxes from MCP Box Snapshots. Each MCP Box serves its Snapshot's tools over MCP in front of an API Box. Stop, start and delete them.
+type McpBoxes struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
 }
 
-func newMcpboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *Mcpboxes {
-	return &Mcpboxes{
+func newMcpBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *McpBoxes {
+	return &McpBoxes{
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
@@ -36,8 +36,8 @@ func newMcpboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *
 }
 
 // List MCP Boxes
-// Returns the workspace's MCP Boxes, newest first. Results can be filtered by status and Snapshot. With deleted=true, it returns the MCP Boxes deleted in the last 14 days instead.
-func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesRequest, opts ...operations.Option) (*operations.ListMcpboxesResponse, error) {
+// Returns the workspace's MCP Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the MCP Boxes deleted in the last 14 days instead, each with the status deleted.
+func (s *McpBoxes) List(ctx context.Context, request *operations.ListMcpBoxesRequest, opts ...operations.Option) (*operations.ListMcpBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -57,7 +57,7 @@ func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesReq
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/mcpbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/mcp-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -67,7 +67,7 @@ func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesReq
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-mcpboxes",
+		OperationID:      "list-mcp-boxes",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -209,15 +209,15 @@ func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesReq
 		}
 	}
 
-	res := &operations.ListMcpboxesResponse{
+	res := &operations.ListMcpBoxesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListMcpboxesResponse, error) {
+	res.Next = func() (*operations.ListMcpBoxesResponse, error) {
 		if request == nil {
-			request = &operations.ListMcpboxesRequest{}
+			request = &operations.ListMcpBoxesRequest{}
 		}
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -293,8 +293,6 @@ func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesReq
 	case httpRes.StatusCode == 400:
 		fallthrough
 	case httpRes.StatusCode == 401:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -371,8 +369,8 @@ func (s *Mcpboxes) List(ctx context.Context, request *operations.ListMcpboxesReq
 }
 
 // Create MCP Box
-// Creates an MCP Box that serves an MCP Box Snapshot's tools over MCP in front of an API Box, and starts it. The API Box must be in the workspace and started from the API Box Snapshot the MCP Box Snapshot was built against. It returns at once with status starting and the MCP Box's token; get the MCP Box until it is running. Send MCP requests to its endpoint followed by /mcp, with the token in X-Continuous-Token. The MCP Box keeps no state: its tools read and change the API Box, and a tool call while the API Box is stopped returns the API Box's refusal as a tool error.
-func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRequest, opts ...operations.Option) (*operations.CreateMcpboxResponse, error) {
+// Creates an MCP Box that serves an MCP Box Snapshot's tools over MCP in front of an API Box, and returns it running, with its connection. The API Box must be in the workspace and started from the API Box Snapshot the MCP Box Snapshot was built against. Send MCP requests to the connection's endpoint followed by /mcp, with its token in X-Continuous-Token. The MCP Box keeps no state: its tools read and change the API Box, and a tool call while the API Box is stopped returns the API Box's refusal as a tool error. An MCP Box that fails to start returns 500 box_start_failed and is deleted. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+func (s *McpBoxes) Create(ctx context.Context, request operations.CreateMcpBoxRequest, opts ...operations.Option) (*operations.CreateMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -391,7 +389,7 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/mcpbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/mcp-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -401,7 +399,7 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "create-mcpbox",
+		OperationID:      "create-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -477,7 +475,7 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 		}
 	}
 
-	res := &operations.CreateMcpboxResponse{
+	res := &operations.CreateMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -485,7 +483,7 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 201:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -497,12 +495,12 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 					return nil, err
 				}
 
-				var out components.CreateMCPBoxResponse
+				var out components.MCPBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.CreateMCPBoxResponse = &out
+				res.MCPBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -524,8 +522,6 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		fallthrough
 	case httpRes.StatusCode == 429:
 		switch {
@@ -605,7 +601,7 @@ func (s *Mcpboxes) Create(ctx context.Context, request operations.CreateMcpboxRe
 
 // Delete MCP Box
 // Deletes an MCP Box, running or stopped. Its API Box stays. Its runtime is released after the response.
-func (s *Mcpboxes) Delete(ctx context.Context, request operations.DeleteMcpboxRequest, opts ...operations.Option) (*operations.DeleteMcpboxResponse, error) {
+func (s *McpBoxes) Delete(ctx context.Context, request operations.DeleteMcpBoxRequest, opts ...operations.Option) (*operations.DeleteMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -624,7 +620,7 @@ func (s *Mcpboxes) Delete(ctx context.Context, request operations.DeleteMcpboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -634,7 +630,7 @@ func (s *Mcpboxes) Delete(ctx context.Context, request operations.DeleteMcpboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "delete-mcpbox",
+		OperationID:      "delete-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -694,7 +690,7 @@ func (s *Mcpboxes) Delete(ctx context.Context, request operations.DeleteMcpboxRe
 		}
 	}
 
-	res := &operations.DeleteMcpboxResponse{
+	res := &operations.DeleteMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -787,8 +783,8 @@ func (s *Mcpboxes) Delete(ctx context.Context, request operations.DeleteMcpboxRe
 }
 
 // Get MCP Box
-// Returns an MCP Box, its status and its connection: its endpoint and token, whether it is running or stopped. Requests reach it only while it is running.
-func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest, opts ...operations.Option) (*operations.GetMcpboxResponse, error) {
+// Returns an MCP Box with its connection, whether it is running or stopped. Requests reach it only while it is running.
+func (s *McpBoxes) Get(ctx context.Context, request operations.GetMcpBoxRequest, opts ...operations.Option) (*operations.GetMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -808,7 +804,7 @@ func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest,
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -818,7 +814,7 @@ func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest,
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "get-mcpbox",
+		OperationID:      "get-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -955,7 +951,7 @@ func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest,
 		}
 	}
 
-	res := &operations.GetMcpboxResponse{
+	res := &operations.GetMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -975,12 +971,12 @@ func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest,
 					return nil, err
 				}
 
-				var out components.GetMCPBoxResponse
+				var out components.MCPBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.GetMCPBoxResponse = &out
+				res.MCPBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1068,8 +1064,8 @@ func (s *Mcpboxes) Get(ctx context.Context, request operations.GetMcpboxRequest,
 }
 
 // Update MCP Box
-// Renames an MCP Box or replaces its metadata. Omitted fields keep their current values.
-func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRequest, opts ...operations.Option) (*operations.UpdateMcpboxResponse, error) {
+// Renames an MCP Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+func (s *McpBoxes) Update(ctx context.Context, request operations.UpdateMcpBoxRequest, opts ...operations.Option) (*operations.UpdateMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1088,7 +1084,7 @@ func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1098,7 +1094,7 @@ func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "update-mcpbox",
+		OperationID:      "update-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1172,7 +1168,7 @@ func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRe
 		}
 	}
 
-	res := &operations.UpdateMcpboxResponse{
+	res := &operations.UpdateMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1217,8 +1213,6 @@ func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1294,9 +1288,9 @@ func (s *Mcpboxes) Update(ctx context.Context, request operations.UpdateMcpboxRe
 
 }
 
-// SaveSnapshot - Save MCP Box as Snapshot
-// Saves an MCP Box and the API Box it fronts as a new MCP Box Snapshot and a new API Box Snapshot, both ready or neither. The API Box must be running; a paused one is woken, and it keeps running and serving while its state freezes. The response returns the MCP Box Snapshot ready when the save finishes within about 20 seconds, else building; get the MCP Box Snapshot until it is ready or failed. A failed save has the error code save_failed, or state_too_large for a state over the 1 GiB state limit. The MCP Box Snapshot serves the MCP Box's tools and is built against the API Box Snapshot, which holds the API Box's service and its state when the save starts. Create an API Box from apibox_snapshot_id, then an MCP Box from the MCP Box Snapshot in front of it. Both Snapshots outlive the Boxes. An MCP Box whose API Box was deleted returns 409 mcpbox_apibox_gone; a starting API Box returns 409 apibox_starting; a stopping or stopped one returns 409 apibox_stopped; one whose runtime cannot save its state returns 409 mcpbox_rebuild_required; an API Box whose state another save is freezing returns 409 mcpbox_save_in_progress.
-func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpboxSnapshotRequest, opts ...operations.Option) (*operations.SaveMcpboxSnapshotResponse, error) {
+// Save MCP Box as Snapshot
+// Saves a running MCP Box, and its state when the save starts, as an MCP Box Snapshot, and returns the Snapshot once it is ready. The MCP Box keeps running and serving while its state freezes, and a paused one is woken. It saves the API Box it fronts too, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting MCP Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+func (s *McpBoxes) Save(ctx context.Context, request operations.SaveMcpBoxRequest, opts ...operations.Option) (*operations.SaveMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1315,7 +1309,7 @@ func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}/snapshot", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}/snapshot", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1325,7 +1319,7 @@ func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "save-mcpbox-snapshot",
+		OperationID:      "save-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1401,7 +1395,7 @@ func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpb
 		}
 	}
 
-	res := &operations.SaveMcpboxSnapshotResponse{
+	res := &operations.SaveMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1448,8 +1442,6 @@ func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpb
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1526,8 +1518,8 @@ func (s *Mcpboxes) SaveSnapshot(ctx context.Context, request operations.SaveMcpb
 }
 
 // Start MCP Box
-// Starts a stopped MCP Box in front of its API Box, and returns at once with status starting; get the MCP Box until it is running. A stopped API Box starts too; one that is still stopping returns 409 apibox_not_stopped. Its token stays the same; its get returns it. A running, starting or stopping MCP Box returns 409 mcpbox_not_stopped, and one whose API Box was deleted 409 mcpbox_apibox_gone.
-func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequest, opts ...operations.Option) (*operations.StartMcpboxResponse, error) {
+// Starts a stopped MCP Box in front of its API Box, and returns it running, with its connection. Its token stays the same. A stopped API Box starts too, and the response waits until both run. A running or starting MCP Box is returned once it runs and its API Box is not starting; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping MCP Box, or one whose API Box is stopping, returns 409 box_stopping, and one whose API Box was deleted 409 api_box_gone. An MCP Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
+func (s *McpBoxes) Start(ctx context.Context, request operations.StartMcpBoxRequest, opts ...operations.Option) (*operations.StartMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1546,7 +1538,7 @@ func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequ
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}/start", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}/start", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1556,7 +1548,7 @@ func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequ
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "start-mcpbox",
+		OperationID:      "start-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1623,7 +1615,7 @@ func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequ
 		}
 	}
 
-	res := &operations.StartMcpboxResponse{
+	res := &operations.StartMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1631,7 +1623,7 @@ func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequ
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -1740,8 +1732,8 @@ func (s *Mcpboxes) Start(ctx context.Context, request operations.StartMcpboxRequ
 }
 
 // Stop MCP Box
-// Stops a running MCP Box and releases its runtime, and its token stays for the next start. Its API Box stops too, unless another Web Box or MCP Box in front of it is starting or running. It returns at once with status stopping; get the MCP Box until it is stopped. A stopped MCP Box is returned unchanged; a starting one returns 409 mcpbox_starting.
-func (s *Mcpboxes) Stop(ctx context.Context, request operations.StopMcpboxRequest, opts ...operations.Option) (*operations.StopMcpboxResponse, error) {
+// Stops a running MCP Box and returns it stopped, with its connection: its runtime is released, and its token stays for the next start. A stopped or stopping MCP Box is returned once it is stopped. Its API Box stops too, which saves its state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting MCP Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it.
+func (s *McpBoxes) Stop(ctx context.Context, request operations.StopMcpBoxRequest, opts ...operations.Option) (*operations.StopMcpBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1760,7 +1752,7 @@ func (s *Mcpboxes) Stop(ctx context.Context, request operations.StopMcpboxReques
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcpbox/{id}/stop", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/mcp-boxes/{id}/stop", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1770,7 +1762,7 @@ func (s *Mcpboxes) Stop(ctx context.Context, request operations.StopMcpboxReques
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "stop-mcpbox",
+		OperationID:      "stop-mcp-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1837,7 +1829,7 @@ func (s *Mcpboxes) Stop(ctx context.Context, request operations.StopMcpboxReques
 		}
 	}
 
-	res := &operations.StopMcpboxResponse{
+	res := &operations.StopMcpBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1845,7 +1837,7 @@ func (s *Mcpboxes) Stop(ctx context.Context, request operations.StopMcpboxReques
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {

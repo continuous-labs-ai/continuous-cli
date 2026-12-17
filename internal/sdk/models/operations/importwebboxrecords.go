@@ -7,51 +7,60 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ImportWebboxRecordsRequest struct {
+type ImportWebBoxRecordsRequest struct {
 	// Box ID.
-	ID   string                             `pathParam:"style=simple,explode=false,name=id"`
-	Body components.ImportBoxRecordsRequest `request:"mediaType=application/json"`
+	ID string `pathParam:"style=simple,explode=false,name=id"`
+	// Optional key for retrying this import safely. A retry with the same key and request returns what the first import wrote without importing again, and waits for it while it runs. The same key with a different request returns 409 idempotency_conflict.
+	IdempotencyKey *string                            `header:"style=simple,explode=false,name=Idempotency-Key"`
+	Body           components.ImportBoxRecordsRequest `request:"mediaType=application/json"`
 }
 
-func (i *ImportWebboxRecordsRequest) GetID() string {
+func (i *ImportWebBoxRecordsRequest) GetID() string {
 	if i == nil {
 		return ""
 	}
 	return i.ID
 }
 
-func (i *ImportWebboxRecordsRequest) GetBody() components.ImportBoxRecordsRequest {
+func (i *ImportWebBoxRecordsRequest) GetIdempotencyKey() *string {
+	if i == nil {
+		return nil
+	}
+	return i.IdempotencyKey
+}
+
+func (i *ImportWebBoxRecordsRequest) GetBody() components.ImportBoxRecordsRequest {
 	if i == nil {
 		return components.ImportBoxRecordsRequest{}
 	}
 	return i.Body
 }
 
-type ImportWebboxRecordsResponse struct {
+type ImportWebBoxRecordsResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	BoxRecordsImport *components.BoxRecordsImport
 }
 
-func (i ImportWebboxRecordsResponse) MarshalJSON() ([]byte, error) {
+func (i ImportWebBoxRecordsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(i, "", false)
 }
 
-func (i *ImportWebboxRecordsResponse) UnmarshalJSON(data []byte) error {
+func (i *ImportWebBoxRecordsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &i, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (i *ImportWebboxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (i *ImportWebBoxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if i == nil {
 		return components.HTTPMetadata{}
 	}
 	return i.HTTPMeta
 }
 
-func (i *ImportWebboxRecordsResponse) GetBoxRecordsImport() *components.BoxRecordsImport {
+func (i *ImportWebBoxRecordsResponse) GetBoxRecordsImport() *components.BoxRecordsImport {
 	if i == nil {
 		return nil
 	}

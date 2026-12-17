@@ -16,6 +16,7 @@ import (
 
 var importRecordsCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Box ID. [required]"},
+	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this import safely. A retry with the same key and request returns what the first import wrote without importing again, and waits for it while it runs. The same key with a different request returns 409 idempotency_conflict."},
 	{FlagName: "actor", Shorthand: "a", FieldPath: "Body.Actor", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"actor,omitempty"`, Description: "JSON object"},
 	{FlagName: "entities", Shorthand: "e", FieldPath: "Body.Entities", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"entities"`, Description: "Each entity's records, by entity name, at most 1000 of each, in the form the entity's model gives and its records list. [required]"},
 	{FlagName: "mode", Shorthand: "m", FieldPath: "Body.Mode", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"merge", "replace"}, Description: "merge, the default, writes each record in place of the record of its key and keeps the others; replace first removes each record of an entity the import names whose key no record of the import holds, then writes the records as merge does. An import that would remove the record of the Box's default actor is refused, unless it includes that record or names another in actor. (options: merge, replace)"},
@@ -27,17 +28,17 @@ func initImportRecordsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "import-records [id]",
 		Short:   "Import API Box records",
-		Long:    "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 apibox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.",
-		Example: "  continuous apiboxes import-records --id <id> --entities '{\"key\":[{\"key\":\"<value>\",\"key1\":\"<value>\",\"key2\":\"<value>\"}],\"key1\":[{\"key\":\"<value>\"}]}'",
+		Long:    "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runImportRecordsCmd,
 		Aliases: []string{"ir"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "import-apibox-records",
+			"speakeasy_operation": "import-api-box-records",
 		},
 	}
 	flagutil.RegisterFlags(cmd, importRecordsCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ImportApiboxRecordsRequest](importRecordsCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ImportAPIBoxRecordsRequest](importRecordsCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for import-records: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -66,12 +67,12 @@ func runImportRecordsCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "import-apibox-records")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "import-api-box-records")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.ImportApiboxRecordsRequest](cmd, importRecordsCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.ImportAPIBoxRecordsRequest](cmd, importRecordsCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -96,7 +97,7 @@ func runImportRecordsCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Apiboxes.ImportRecords(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxes.ImportRecords(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

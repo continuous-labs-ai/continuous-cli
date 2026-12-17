@@ -7,22 +7,22 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// ListCloudboxesStatus - Optional status filter.
-type ListCloudboxesStatus string
+// ListCloudBoxesStatus - Only Cloud Boxes with this status.
+type ListCloudBoxesStatus string
 
 const (
-	ListCloudboxesStatusStarting ListCloudboxesStatus = "starting"
-	ListCloudboxesStatusRunning  ListCloudboxesStatus = "running"
-	ListCloudboxesStatusStopping ListCloudboxesStatus = "stopping"
-	ListCloudboxesStatusStopped  ListCloudboxesStatus = "stopped"
+	ListCloudBoxesStatusStarting ListCloudBoxesStatus = "starting"
+	ListCloudBoxesStatusRunning  ListCloudBoxesStatus = "running"
+	ListCloudBoxesStatusStopping ListCloudBoxesStatus = "stopping"
+	ListCloudBoxesStatusStopped  ListCloudBoxesStatus = "stopped"
 )
 
-func (e ListCloudboxesStatus) ToPointer() *ListCloudboxesStatus {
+func (e ListCloudBoxesStatus) ToPointer() *ListCloudBoxesStatus {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *ListCloudboxesStatus) IsExact() bool {
+func (e *ListCloudBoxesStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "starting", "running", "stopping", "stopped":
@@ -32,90 +32,101 @@ func (e *ListCloudboxesStatus) IsExact() bool {
 	return false
 }
 
-type ListCloudboxesRequest struct {
-	// Optional status filter.
-	Status *ListCloudboxesStatus `queryParam:"style=form,explode=false,name=status"`
-	// Optional filter for the Cloud Boxes started from this Snapshot.
+type ListCloudBoxesRequest struct {
+	// Only Cloud Boxes with this status.
+	Status *ListCloudBoxesStatus `queryParam:"style=form,explode=false,name=status"`
+	// Only Cloud Boxes started from this Snapshot.
 	SnapshotID *string `queryParam:"style=form,explode=false,name=snapshot_id"`
-	// Only Cloud Boxes whose metadata contains this JSON object, for example {"team":"payments"}. A key matches when its value is equal; a nested object matches when it contains the given keys.
-	Metadata *string `queryParam:"style=form,explode=false,name=metadata"`
-	// List only the Cloud Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted.
-	Deleted *bool `queryParam:"style=form,explode=false,name=deleted"`
+	// Only Cloud Boxes whose metadata has each given key with the given value, for example metadata[team]=payments.
+	Metadata map[string]string `queryParam:"style=deepObject,explode=true,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
+	// List only the Cloud Boxes deleted in the last 14 days, in place of those not deleted.
+	Deleted *bool `queryParam:"style=form,explode=false,name=deleted"`
 }
 
-func (l *ListCloudboxesRequest) GetStatus() *ListCloudboxesStatus {
-	if l == nil {
-		return nil
-	}
-	return l.Status
-}
-
-func (l *ListCloudboxesRequest) GetSnapshotID() *string {
-	if l == nil {
-		return nil
-	}
-	return l.SnapshotID
-}
-
-func (l *ListCloudboxesRequest) GetMetadata() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Metadata
-}
-
-func (l *ListCloudboxesRequest) GetDeleted() *bool {
-	if l == nil {
-		return nil
-	}
-	return l.Deleted
-}
-
-func (l *ListCloudboxesRequest) GetLimit() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.Limit
-}
-
-func (l *ListCloudboxesRequest) GetCursor() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Cursor
-}
-
-type ListCloudboxesResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	ListCloudBoxesResponse *components.ListCloudBoxesResponse
-
-	Next func() (*ListCloudboxesResponse, error)
-}
-
-func (l ListCloudboxesResponse) MarshalJSON() ([]byte, error) {
+func (l ListCloudBoxesRequest) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListCloudboxesResponse) UnmarshalJSON(data []byte) error {
+func (l *ListCloudBoxesRequest) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListCloudboxesResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListCloudBoxesRequest) GetStatus() *ListCloudBoxesStatus {
+	if l == nil {
+		return nil
+	}
+	return l.Status
+}
+
+func (l *ListCloudBoxesRequest) GetSnapshotID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SnapshotID
+}
+
+func (l *ListCloudBoxesRequest) GetMetadata() map[string]string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
+}
+
+func (l *ListCloudBoxesRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListCloudBoxesRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+func (l *ListCloudBoxesRequest) GetDeleted() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Deleted
+}
+
+type ListCloudBoxesResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	ListCloudBoxesResponse *components.ListCloudBoxesResponse
+
+	Next func() (*ListCloudBoxesResponse, error)
+}
+
+func (l ListCloudBoxesResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(l, "", false)
+}
+
+func (l *ListCloudBoxesResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (l *ListCloudBoxesResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListCloudboxesResponse) GetListCloudBoxesResponse() *components.ListCloudBoxesResponse {
+func (l *ListCloudBoxesResponse) GetListCloudBoxesResponse() *components.ListCloudBoxesResponse {
 	if l == nil {
 		return nil
 	}

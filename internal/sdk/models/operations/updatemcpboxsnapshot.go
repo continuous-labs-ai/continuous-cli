@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateMcpboxSnapshotRequest struct {
-	// MCP Box Snapshot ID.
-	ID   string                                 `pathParam:"style=simple,explode=false,name=id"`
-	Body components.UpdateMCPBoxSnapshotRequest `request:"mediaType=application/json"`
+type UpdateMcpBoxSnapshotRequest struct {
+	// Snapshot ID.
+	ID   string                              `pathParam:"style=simple,explode=false,name=id"`
+	Body components.UpdateBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateMcpboxSnapshotRequest) GetID() string {
+func (u *UpdateMcpBoxSnapshotRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateMcpboxSnapshotRequest) GetBody() components.UpdateMCPBoxSnapshotRequest {
+func (u *UpdateMcpBoxSnapshotRequest) GetBody() components.UpdateBoxSnapshotRequest {
 	if u == nil {
-		return components.UpdateMCPBoxSnapshotRequest{}
+		return components.UpdateBoxSnapshotRequest{}
 	}
 	return u.Body
 }
 
-type UpdateMcpboxSnapshotResponse struct {
+type UpdateMcpBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	MCPBoxSnapshot *components.MCPBoxSnapshot
 }
 
-func (u UpdateMcpboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateMcpBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateMcpboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateMcpBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateMcpboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateMcpBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateMcpboxSnapshotResponse) GetMCPBoxSnapshot() *components.MCPBoxSnapshot {
+func (u *UpdateMcpBoxSnapshotResponse) GetMCPBoxSnapshot() *components.MCPBoxSnapshot {
 	if u == nil {
 		return nil
 	}

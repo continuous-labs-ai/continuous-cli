@@ -6,11 +6,15 @@ import "github.com/spf13/cobra"
 // Register receives the fully assembled root after every generated command has
 // been attached. Speakeasy writes this file only when it is missing.
 func Register(root *cobra.Command) {
-	for _, kind := range snapshotKinds {
+	for _, kind := range buildKinds {
 		if cmd := findCommand(root, kind.group, "wait"); cmd != nil {
 			initWaitCmd(cmd, kind)
 		}
 	}
+	if cmd := findCommand(root, "auth", "logout"); cmd != nil && cmd.RunE != nil {
+		initLogoutCmd(cmd)
+	}
+	adoptLegacyConfigKey(root)
 }
 
 func findCommand(root *cobra.Command, path ...string) *cobra.Command {

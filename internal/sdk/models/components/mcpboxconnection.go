@@ -2,11 +2,35 @@
 
 package components
 
+// MCPBoxConnectionType - How a client connects: over MCP.
+type MCPBoxConnectionType string
+
+const (
+	MCPBoxConnectionTypeMcp MCPBoxConnectionType = "mcp"
+)
+
+func (e MCPBoxConnectionType) ToPointer() *MCPBoxConnectionType {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *MCPBoxConnectionType) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "mcp":
+			return true
+		}
+	}
+	return false
+}
+
 type MCPBoxConnection struct {
-	// Base URL of the MCP Box; its MCP endpoint is this URL followed by /mcp.
+	// Base URL of the MCP Box. Send MCP Streamable HTTP requests to it followed by /mcp.
 	Endpoint string `json:"endpoint"`
-	// The MCP Box's token. Send it in X-Continuous-Token on each request.
+	// The Box token. Send it in X-Continuous-Token on each request. It lasts until the MCP Box is deleted.
 	Token string `json:"token"`
+	// How a client connects: over MCP.
+	Type MCPBoxConnectionType `json:"type"`
 }
 
 func (m *MCPBoxConnection) GetEndpoint() string {
@@ -21,4 +45,11 @@ func (m *MCPBoxConnection) GetToken() string {
 		return ""
 	}
 	return m.Token
+}
+
+func (m *MCPBoxConnection) GetType() MCPBoxConnectionType {
+	if m == nil {
+		return MCPBoxConnectionType("")
+	}
+	return m.Type
 }

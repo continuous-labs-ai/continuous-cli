@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// APIBoxStatus - starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime. A start resumes the saved state.
+// APIBoxStatus - starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted API Boxes. A start resumes the saved state.
 type APIBoxStatus string
 
 const (
@@ -15,6 +15,7 @@ const (
 	APIBoxStatusRunning  APIBoxStatus = "running"
 	APIBoxStatusStopping APIBoxStatus = "stopping"
 	APIBoxStatusStopped  APIBoxStatus = "stopped"
+	APIBoxStatusDeleted  APIBoxStatus = "deleted"
 )
 
 func (e APIBoxStatus) ToPointer() *APIBoxStatus {
@@ -25,7 +26,7 @@ func (e APIBoxStatus) ToPointer() *APIBoxStatus {
 func (e *APIBoxStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "starting", "running", "stopping", "stopped":
+		case "starting", "running", "stopping", "stopped", "deleted":
 			return true
 		}
 	}
@@ -33,28 +34,28 @@ func (e *APIBoxStatus) IsExact() bool {
 }
 
 type APIBox struct {
+	// How to reach the API Box. Null on each API Box of a list; get the API Box to read it.
+	Connection *APIBoxConnection `json:"connection"`
 	// API Box creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// When the Box was deleted, in a list of deleted Boxes; null otherwise.
+	// When the API Box was deleted, or null.
 	DeletedAt *time.Time `json:"deleted_at"`
-	// Base URL of the API Box's API. Send the API Box's token in X-Continuous-Token.
-	Endpoint string    `json:"endpoint"`
-	Error    *BoxError `json:"error"`
+	Error     *BoxError  `json:"error"`
 	// API Box ID.
 	ID string `json:"id"`
 	// Whether the API Box started with the Snapshot's sample data.
 	IncludeSampleData bool `json:"include_sample_data"`
-	// Time of the Box's last data-plane activity.
+	// Time of the API Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// API Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The API Box Snapshot it started from; empty for a deleted API Box whose Snapshot is deleted too.
-	SnapshotID string `json:"snapshot_id"`
-	// starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime. A start resumes the saved state.
+	// The API Box Snapshot it started from, or null for a deleted API Box whose Snapshot is deleted too.
+	SnapshotID *string `json:"snapshot_id"`
+	// starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted API Boxes. A start resumes the saved state.
 	Status APIBoxStatus `json:"status"`
-	// When the Box entered its current status, such as how long it has been starting.
+	// When the API Box entered its current status.
 	StatusChangedAt time.Time `json:"status_changed_at"`
 }
 
@@ -69,6 +70,13 @@ func (a *APIBox) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (a *APIBox) GetConnection() *APIBoxConnection {
+	if a == nil {
+		return nil
+	}
+	return a.Connection
+}
+
 func (a *APIBox) GetCreatedAt() time.Time {
 	if a == nil {
 		return time.Time{}
@@ -81,13 +89,6 @@ func (a *APIBox) GetDeletedAt() *time.Time {
 		return nil
 	}
 	return a.DeletedAt
-}
-
-func (a *APIBox) GetEndpoint() string {
-	if a == nil {
-		return ""
-	}
-	return a.Endpoint
 }
 
 func (a *APIBox) GetError() *BoxError {
@@ -118,7 +119,7 @@ func (a *APIBox) GetLastActiveAt() time.Time {
 	return a.LastActiveAt
 }
 
-func (a *APIBox) GetMetadata() any {
+func (a *APIBox) GetMetadata() map[string]string {
 	if a == nil {
 		return nil
 	}
@@ -132,9 +133,9 @@ func (a *APIBox) GetName() string {
 	return a.Name
 }
 
-func (a *APIBox) GetSnapshotID() string {
+func (a *APIBox) GetSnapshotID() *string {
 	if a == nil {
-		return ""
+		return nil
 	}
 	return a.SnapshotID
 }

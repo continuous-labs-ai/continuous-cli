@@ -2,16 +2,31 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
+)
+
 type CreateCloudBoxRequest struct {
-	// Customer JSON metadata, up to 16 KiB and 64 nesting levels. Omission uses null.
-	Metadata any `json:"metadata,omitzero"`
-	// Cloud Box name. Omission generates a name.
+	// Customer metadata. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all.
+	Metadata map[string]string `json:"metadata,omitzero"`
+	// Name for the Cloud Box. Omission generates a name.
 	Name *string `json:"name,omitzero"`
-	// ID of a ready Snapshot. A Cloud Box from a saved Snapshot keeps the account of the Cloud Box it was saved from.
+	// A ready Cloud Box Snapshot of the workspace or the catalog.
 	SnapshotID string `json:"snapshot_id"`
 }
 
-func (c *CreateCloudBoxRequest) GetMetadata() any {
+func (c CreateCloudBoxRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(c, "", false)
+}
+
+func (c *CreateCloudBoxRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (c *CreateCloudBoxRequest) GetMetadata() map[string]string {
 	if c == nil {
 		return nil
 	}

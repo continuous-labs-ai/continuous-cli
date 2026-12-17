@@ -3,129 +3,130 @@
 package operations
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// ListMcpboxesStatus - Only MCP Boxes with this status.
-type ListMcpboxesStatus string
+// ListMcpBoxesStatus - Only MCP Boxes with this status.
+type ListMcpBoxesStatus string
 
 const (
-	ListMcpboxesStatusStarting ListMcpboxesStatus = "starting"
-	ListMcpboxesStatusRunning  ListMcpboxesStatus = "running"
-	ListMcpboxesStatusStopping ListMcpboxesStatus = "stopping"
-	ListMcpboxesStatusStopped  ListMcpboxesStatus = "stopped"
+	ListMcpBoxesStatusStarting ListMcpBoxesStatus = "starting"
+	ListMcpBoxesStatusRunning  ListMcpBoxesStatus = "running"
+	ListMcpBoxesStatusStopping ListMcpBoxesStatus = "stopping"
+	ListMcpBoxesStatusStopped  ListMcpBoxesStatus = "stopped"
 )
 
-func (e ListMcpboxesStatus) ToPointer() *ListMcpboxesStatus {
+func (e ListMcpBoxesStatus) ToPointer() *ListMcpBoxesStatus {
 	return &e
 }
-func (e *ListMcpboxesStatus) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ListMcpBoxesStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "starting", "running", "stopping", "stopped":
+			return true
+		}
 	}
-	switch v {
-	case "starting":
-		fallthrough
-	case "running":
-		fallthrough
-	case "stopping":
-		fallthrough
-	case "stopped":
-		*e = ListMcpboxesStatus(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for ListMcpboxesStatus: %v", v)
-	}
+	return false
 }
 
-type ListMcpboxesRequest struct {
+type ListMcpBoxesRequest struct {
 	// Only MCP Boxes with this status.
-	Status *ListMcpboxesStatus `queryParam:"style=form,explode=false,name=status"`
+	Status *ListMcpBoxesStatus `queryParam:"style=form,explode=false,name=status"`
 	// Only MCP Boxes that serve this Snapshot.
 	SnapshotID *string `queryParam:"style=form,explode=false,name=snapshot_id"`
-	// Only MCP Boxes whose metadata contains this JSON object, for example {"team":"payments"}. A key matches when its value is equal; a nested object matches when it contains the given keys.
-	Metadata *string `queryParam:"style=form,explode=false,name=metadata"`
+	// Only MCP Boxes whose metadata has each given key with the given value, for example metadata[team]=payments.
+	Metadata map[string]string `queryParam:"style=deepObject,explode=true,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
-	// List only the MCP Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted.
+	// List only the MCP Boxes deleted in the last 14 days, in place of those not deleted.
 	Deleted *bool `queryParam:"style=form,explode=false,name=deleted"`
 }
 
-func (l *ListMcpboxesRequest) GetStatus() *ListMcpboxesStatus {
-	if l == nil {
-		return nil
-	}
-	return l.Status
-}
-
-func (l *ListMcpboxesRequest) GetSnapshotID() *string {
-	if l == nil {
-		return nil
-	}
-	return l.SnapshotID
-}
-
-func (l *ListMcpboxesRequest) GetMetadata() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Metadata
-}
-
-func (l *ListMcpboxesRequest) GetLimit() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.Limit
-}
-
-func (l *ListMcpboxesRequest) GetCursor() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Cursor
-}
-
-func (l *ListMcpboxesRequest) GetDeleted() *bool {
-	if l == nil {
-		return nil
-	}
-	return l.Deleted
-}
-
-type ListMcpboxesResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	ListMCPBoxesResponse *components.ListMCPBoxesResponse
-
-	Next func() (*ListMcpboxesResponse, error)
-}
-
-func (l ListMcpboxesResponse) MarshalJSON() ([]byte, error) {
+func (l ListMcpBoxesRequest) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListMcpboxesResponse) UnmarshalJSON(data []byte) error {
+func (l *ListMcpBoxesRequest) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListMcpboxesResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListMcpBoxesRequest) GetStatus() *ListMcpBoxesStatus {
+	if l == nil {
+		return nil
+	}
+	return l.Status
+}
+
+func (l *ListMcpBoxesRequest) GetSnapshotID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SnapshotID
+}
+
+func (l *ListMcpBoxesRequest) GetMetadata() map[string]string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
+}
+
+func (l *ListMcpBoxesRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListMcpBoxesRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+func (l *ListMcpBoxesRequest) GetDeleted() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Deleted
+}
+
+type ListMcpBoxesResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	ListMCPBoxesResponse *components.ListMCPBoxesResponse
+
+	Next func() (*ListMcpBoxesResponse, error)
+}
+
+func (l ListMcpBoxesResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(l, "", false)
+}
+
+func (l *ListMcpBoxesResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (l *ListMcpBoxesResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListMcpboxesResponse) GetListMCPBoxesResponse() *components.ListMCPBoxesResponse {
+func (l *ListMcpBoxesResponse) GetListMCPBoxesResponse() *components.ListMCPBoxesResponse {
 	if l == nil {
 		return nil
 	}

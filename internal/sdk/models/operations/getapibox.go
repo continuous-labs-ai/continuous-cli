@@ -7,45 +7,45 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type GetApiboxRequest struct {
+type GetAPIBoxRequest struct {
 	// API Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (g *GetApiboxRequest) GetID() string {
+func (g *GetAPIBoxRequest) GetID() string {
 	if g == nil {
 		return ""
 	}
 	return g.ID
 }
 
-type GetApiboxResponse struct {
+type GetAPIBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
-	GetAPIBoxResponse *components.GetAPIBoxResponse
+	APIBox *components.APIBox
 }
 
-func (g GetApiboxResponse) MarshalJSON() ([]byte, error) {
+func (g GetAPIBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(g, "", false)
 }
 
-func (g *GetApiboxResponse) UnmarshalJSON(data []byte) error {
+func (g *GetAPIBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *GetApiboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (g *GetAPIBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if g == nil {
 		return components.HTTPMetadata{}
 	}
 	return g.HTTPMeta
 }
 
-func (g *GetApiboxResponse) GetGetAPIBoxResponse() *components.GetAPIBoxResponse {
+func (g *GetAPIBoxResponse) GetAPIBox() *components.APIBox {
 	if g == nil {
 		return nil
 	}
-	return g.GetAPIBoxResponse
+	return g.APIBox
 }

@@ -20,15 +20,15 @@ import (
 	"strings"
 )
 
-// Webboxes - Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.
-type Webboxes struct {
+// WebBoxes - Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.
+type WebBoxes struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
 }
 
-func newWebboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *Webboxes {
-	return &Webboxes{
+func newWebBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *WebBoxes {
+	return &WebBoxes{
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
@@ -36,8 +36,8 @@ func newWebboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *
 }
 
 // List Web Boxes
-// Returns the workspace's Web Boxes, newest first. Results can be filtered by status and Snapshot. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead.
-func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesRequest, opts ...operations.Option) (*operations.ListWebboxesResponse, error) {
+// Returns the workspace's Web Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead, each with the status deleted.
+func (s *WebBoxes) List(ctx context.Context, request *operations.ListWebBoxesRequest, opts ...operations.Option) (*operations.ListWebBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -57,7 +57,7 @@ func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesReq
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/webbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/web-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -67,7 +67,7 @@ func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesReq
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-webboxes",
+		OperationID:      "list-web-boxes",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -209,15 +209,15 @@ func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesReq
 		}
 	}
 
-	res := &operations.ListWebboxesResponse{
+	res := &operations.ListWebBoxesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListWebboxesResponse, error) {
+	res.Next = func() (*operations.ListWebBoxesResponse, error) {
 		if request == nil {
-			request = &operations.ListWebboxesRequest{}
+			request = &operations.ListWebBoxesRequest{}
 		}
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -293,8 +293,6 @@ func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesReq
 	case httpRes.StatusCode == 400:
 		fallthrough
 	case httpRes.StatusCode == 401:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -371,8 +369,8 @@ func (s *Webboxes) List(ctx context.Context, request *operations.ListWebboxesReq
 }
 
 // Create Web Box
-// Creates a Web Box from a ready Web Box Snapshot and starts it. It returns at once with status starting; get the Web Box until it is running. Open its url in a browser: the app is served at a host of its own, open to anyone with the URL. Each Web Box has its own state, and runs in real time. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in apibox_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota.
-func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRequest, opts ...operations.Option) (*operations.CreateWebboxResponse, error) {
+// Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+func (s *WebBoxes) Create(ctx context.Context, request operations.CreateWebBoxRequest, opts ...operations.Option) (*operations.CreateWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -391,7 +389,7 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/webbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/web-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -401,7 +399,7 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "create-webbox",
+		OperationID:      "create-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -477,7 +475,7 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 		}
 	}
 
-	res := &operations.CreateWebboxResponse{
+	res := &operations.CreateWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -485,7 +483,7 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 201:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -497,12 +495,12 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 					return nil, err
 				}
 
-				var out components.CreateWebBoxResponse
+				var out components.WebBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.CreateWebBoxResponse = &out
+				res.WebBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -524,8 +522,6 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		fallthrough
 	case httpRes.StatusCode == 429:
 		switch {
@@ -604,8 +600,8 @@ func (s *Webboxes) Create(ctx context.Context, request operations.CreateWebboxRe
 }
 
 // Delete Web Box
-// Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box that fronts an API Box is deleted with that API Box and its state. While an MCP Box fronts the API Box, the delete removes the Web Box and returns 409 apibox_in_use: delete the MCP Box, then send the delete again.
-func (s *Webboxes) Delete(ctx context.Context, request operations.DeleteWebboxRequest, opts ...operations.Option) (*operations.DeleteWebboxResponse, error) {
+// Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box that fronts an API Box its create made is deleted with that API Box and its state. While an MCP Box fronts the API Box, the delete removes the Web Box and returns 409 box_in_use: delete the MCP Box, then send the delete again.
+func (s *WebBoxes) Delete(ctx context.Context, request operations.DeleteWebBoxRequest, opts ...operations.Option) (*operations.DeleteWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -624,7 +620,7 @@ func (s *Webboxes) Delete(ctx context.Context, request operations.DeleteWebboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -634,7 +630,7 @@ func (s *Webboxes) Delete(ctx context.Context, request operations.DeleteWebboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "delete-webbox",
+		OperationID:      "delete-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -694,7 +690,7 @@ func (s *Webboxes) Delete(ctx context.Context, request operations.DeleteWebboxRe
 		}
 	}
 
-	res := &operations.DeleteWebboxResponse{
+	res := &operations.DeleteWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -789,8 +785,8 @@ func (s *Webboxes) Delete(ctx context.Context, request operations.DeleteWebboxRe
 }
 
 // Get Web Box
-// Returns a Web Box, its status and its connection: the URL that opens its app, whether it is running or stopped. The app answers only while the Web Box is running.
-func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest, opts ...operations.Option) (*operations.GetWebboxResponse, error) {
+// Returns a Web Box with its connection, whether it is running or stopped. Its app answers only while it is running.
+func (s *WebBoxes) Get(ctx context.Context, request operations.GetWebBoxRequest, opts ...operations.Option) (*operations.GetWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -810,7 +806,7 @@ func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest,
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -820,7 +816,7 @@ func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest,
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "get-webbox",
+		OperationID:      "get-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -957,7 +953,7 @@ func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest,
 		}
 	}
 
-	res := &operations.GetWebboxResponse{
+	res := &operations.GetWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -977,12 +973,12 @@ func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest,
 					return nil, err
 				}
 
-				var out components.GetWebBoxResponse
+				var out components.WebBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.GetWebBoxResponse = &out
+				res.WebBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1070,8 +1066,8 @@ func (s *Webboxes) Get(ctx context.Context, request operations.GetWebboxRequest,
 }
 
 // Update Web Box
-// Renames a Web Box or replaces its metadata. Omitted fields keep their current values.
-func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRequest, opts ...operations.Option) (*operations.UpdateWebboxResponse, error) {
+// Renames a Web Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+func (s *WebBoxes) Update(ctx context.Context, request operations.UpdateWebBoxRequest, opts ...operations.Option) (*operations.UpdateWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1090,7 +1086,7 @@ func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1100,7 +1096,7 @@ func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "update-webbox",
+		OperationID:      "update-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1174,7 +1170,7 @@ func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRe
 		}
 	}
 
-	res := &operations.UpdateWebboxResponse{
+	res := &operations.UpdateWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1219,8 +1215,6 @@ func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1297,8 +1291,8 @@ func (s *Webboxes) Update(ctx context.Context, request operations.UpdateWebboxRe
 }
 
 // ImportFiles - Import Web Box files
-// Stores files on a running Web Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the Web Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 webbox_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the Web Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the Web Box's limits, and 413 payload_too_large for a request over 16 MiB.
-func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWebboxFilesRequest, opts ...operations.Option) (*operations.ImportWebboxFilesResponse, error) {
+// Stores files on a running Web Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the Web Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 box_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the Web Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the Web Box's limits, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for a request over 16 MiB.
+func (s *WebBoxes) ImportFiles(ctx context.Context, request operations.ImportWebBoxFilesRequest, opts ...operations.Option) (*operations.ImportWebBoxFilesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1317,7 +1311,7 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/files", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/files", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1327,7 +1321,7 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "import-webbox-files",
+		OperationID:      "import-web-box-files",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1363,6 +1357,8 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 	if reqContentType != "" {
 		req.Header.Set("Content-Type", reqContentType)
 	}
+
+	utils.PopulateHeaders(ctx, req, request, nil)
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -1401,7 +1397,7 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 		}
 	}
 
-	res := &operations.ImportWebboxFilesResponse{
+	res := &operations.ImportWebBoxFilesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1448,8 +1444,6 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1526,8 +1520,8 @@ func (s *Webboxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 }
 
 // ListRecords - List Web Box records
-// Lists the records of one entity of a running Web Box's model, in key order. Each record has the entity's fields. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its Snapshot was built before the data model.
-func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebboxRecordsRequest, opts ...operations.Option) (*operations.ListWebboxRecordsResponse, error) {
+// Lists the records of one entity of a running Web Box's model, in key order. Each record has the entity's fields. It returns 409 box_stopped or box_starting while the Web Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+func (s *WebBoxes) ListRecords(ctx context.Context, request operations.ListWebBoxRecordsRequest, opts ...operations.Option) (*operations.ListWebBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -1547,7 +1541,7 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/records", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/records", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1557,7 +1551,7 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-webbox-records",
+		OperationID:      "list-web-box-records",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1699,13 +1693,13 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 		}
 	}
 
-	res := &operations.ListWebboxRecordsResponse{
+	res := &operations.ListWebBoxRecordsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListWebboxRecordsResponse, error) {
+	res.Next = func() (*operations.ListWebBoxRecordsResponse, error) {
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
 			return nil, err
@@ -1763,12 +1757,12 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 					return nil, err
 				}
 
-				var out components.ListBoxRecordsResponse
+				var out components.BoxRecordsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.ListBoxRecordsResponse = &out
+				res.BoxRecordsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1784,8 +1778,6 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 	case httpRes.StatusCode == 404:
 		fallthrough
 	case httpRes.StatusCode == 409:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1862,8 +1854,8 @@ func (s *Webboxes) ListRecords(ctx context.Context, request operations.ListWebbo
 }
 
 // ImportRecords - Import Web Box records
-// Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 webbox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge.
-func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportWebboxRecordsRequest, opts ...operations.Option) (*operations.ImportWebboxRecordsResponse, error) {
+// Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge.
+func (s *WebBoxes) ImportRecords(ctx context.Context, request operations.ImportWebBoxRecordsRequest, opts ...operations.Option) (*operations.ImportWebBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1882,7 +1874,7 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/records", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/records", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1892,7 +1884,7 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "import-webbox-records",
+		OperationID:      "import-web-box-records",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1928,6 +1920,8 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 	if reqContentType != "" {
 		req.Header.Set("Content-Type", reqContentType)
 	}
+
+	utils.PopulateHeaders(ctx, req, request, nil)
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -1966,7 +1960,7 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 		}
 	}
 
-	res := &operations.ImportWebboxRecordsResponse{
+	res := &operations.ImportWebBoxRecordsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2013,8 +2007,6 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2091,8 +2083,8 @@ func (s *Webboxes) ImportRecords(ctx context.Context, request operations.ImportW
 }
 
 // ListRecordCounts - List Web Box record counts
-// Returns how many records of each entity of its model a running Web Box holds, in one reply. Its Snapshot's model gives the entities' fields and relations. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its Snapshot was built before the data model.
-func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.ListWebboxRecordCountsRequest, opts ...operations.Option) (*operations.ListWebboxRecordCountsResponse, error) {
+// Lists how many records of each entity of its model a running Web Box holds, in its model's order. Its Snapshot's model gives the entities' fields and relations. It returns 409 box_stopped or box_starting while the Web Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+func (s *WebBoxes) ListRecordCounts(ctx context.Context, request operations.ListWebBoxRecordCountsRequest, opts ...operations.Option) (*operations.ListWebBoxRecordCountsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -2112,7 +2104,7 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/records/counts", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/records/counts", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2122,7 +2114,7 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-webbox-record-counts",
+		OperationID:      "list-web-box-record-counts",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2131,6 +2123,7 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 	if timeout == nil {
 		timeout = s.sdkConfiguration.Timeout
 	}
+	paginationCtx := ctx
 
 	var streamCancel context.CancelFunc
 
@@ -2151,6 +2144,10 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -2259,11 +2256,55 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 		}
 	}
 
-	res := &operations.ListWebboxRecordCountsResponse{
+	res := &operations.ListWebBoxRecordCountsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
+	}
+	res.Next = func() (*operations.ListWebBoxRecordCountsResponse, error) {
+		rawBody, err := utils.ConsumeRawBody(httpRes)
+		if err != nil {
+			return nil, err
+		}
+
+		b, err := ajson.Unmarshal(rawBody)
+		if err != nil {
+			return nil, err
+		}
+		nC, err := ajson.Eval(b, "$.next_cursor")
+		if err != nil {
+			return nil, err
+		}
+		var nCVal string
+
+		if nC.IsNumeric() {
+			numVal, err := nC.GetNumeric()
+			if err != nil {
+				return nil, err
+			}
+			// GetNumeric returns as float64 so convert to the appropriate type.
+			nCVal = strconv.FormatFloat(numVal, 'f', 0, 64)
+		} else {
+			val, err := nC.Value()
+			if err != nil {
+				return nil, err
+			}
+			if val == nil {
+				return nil, nil
+			}
+			nCVal = val.(string)
+			if strings.TrimSpace(nCVal) == "" {
+				return nil, nil
+			}
+		}
+		request.Cursor = &nCVal
+
+		return s.ListRecordCounts(
+			paginationCtx,
+			request,
+			opts...,
+		)
 	}
 
 	switch {
@@ -2279,12 +2320,12 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 					return nil, err
 				}
 
-				var out components.BoxRecordCounts
+				var out components.BoxRecordCountsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.BoxRecordCounts = &out
+				res.BoxRecordCountsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2293,6 +2334,8 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 400:
+		fallthrough
 	case httpRes.StatusCode == 401:
 		fallthrough
 	case httpRes.StatusCode == 404:
@@ -2373,9 +2416,9 @@ func (s *Webboxes) ListRecordCounts(ctx context.Context, request operations.List
 
 }
 
-// SaveSnapshot - Save Web Box as Snapshot
-// Saves a running Web Box's app, and its state when the save starts, as a Web Box Snapshot. The Web Box keeps running and serving while its state freezes, and a paused one is woken. The response returns the Snapshot ready when the save finishes within about 20 seconds, else building; get the Snapshot until it is ready or failed. A failed save has the error code save_failed, or state_too_large for a state over the 1 GiB state limit. Web Boxes created from the Snapshot start with the saved state instead of a new workspace, so they refuse include_sample_data. The Snapshot outlives the Web Box. A starting Web Box returns 409 webbox_starting; a stopping or stopped one returns 409 webbox_stopped; one whose runtime cannot save its state returns 409 webbox_rebuild_required; one whose state another save is freezing returns 409 webbox_save_in_progress. A Web Box that fronts an API Box saves a pair, both ready or neither: a new API Box Snapshot with the API Box's state when the save starts, and the Web Box Snapshot, whose apibox_snapshot_id names it. The API Box must be running: a starting one returns 409 apibox_starting, and a stopping or stopped one 409 apibox_stopped. A Web Box created from the Web Box Snapshot starts with the saved state.
-func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebboxSnapshotRequest, opts ...operations.Option) (*operations.SaveWebboxSnapshotResponse, error) {
+// Save Web Box as Snapshot
+// Saves a running Web Box, and its state when the save starts, as a Web Box Snapshot, and returns the Snapshot once it is ready. The Web Box keeps running and serving while its state freezes, and a paused one is woken. A Web Box that fronts an API Box saves both, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting Web Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+func (s *WebBoxes) Save(ctx context.Context, request operations.SaveWebBoxRequest, opts ...operations.Option) (*operations.SaveWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -2394,7 +2437,7 @@ func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/snapshot", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/snapshot", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2404,7 +2447,7 @@ func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "save-webbox-snapshot",
+		OperationID:      "save-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2480,7 +2523,7 @@ func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebb
 		}
 	}
 
-	res := &operations.SaveWebboxSnapshotResponse{
+	res := &operations.SaveWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2527,8 +2570,6 @@ func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebb
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2605,8 +2646,8 @@ func (s *Webboxes) SaveSnapshot(ctx context.Context, request operations.SaveWebb
 }
 
 // Start Web Box
-// Starts a stopped Web Box from the state its stop saved, and returns at once with status starting. A running, starting or stopping Web Box returns 409 webbox_not_stopped. A Web Box that fronts an API Box also starts that API Box when it is stopped, and reads running once its page can load; a stopping API Box returns 409 apibox_not_stopped.
-func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequest, opts ...operations.Option) (*operations.StartWebboxResponse, error) {
+// Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box that fronts an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
+func (s *WebBoxes) Start(ctx context.Context, request operations.StartWebBoxRequest, opts ...operations.Option) (*operations.StartWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -2625,7 +2666,7 @@ func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequ
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/start", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/start", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2635,7 +2676,7 @@ func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequ
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "start-webbox",
+		OperationID:      "start-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2702,7 +2743,7 @@ func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequ
 		}
 	}
 
-	res := &operations.StartWebboxResponse{
+	res := &operations.StartWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2710,7 +2751,7 @@ func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequ
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -2819,8 +2860,8 @@ func (s *Webboxes) Start(ctx context.Context, request operations.StartWebboxRequ
 }
 
 // ListSteps - List Web Box steps
-// Lists the Web Box's steps in order. Each request that changed state is one step; a request that only reads registers none. A Web Box that is not running returns 409 webbox_stopped.
-func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxStepsRequest, opts ...operations.Option) (*operations.ListWebboxStepsResponse, error) {
+// Lists the Web Box's steps in order. Each request that changed state is one step; a request that only reads registers none. It returns 409 box_stopped or box_starting while the Web Box is not running.
+func (s *WebBoxes) ListSteps(ctx context.Context, request operations.ListWebBoxStepsRequest, opts ...operations.Option) (*operations.ListWebBoxStepsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -2840,7 +2881,7 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/steps", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/steps", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2850,7 +2891,7 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-webbox-steps",
+		OperationID:      "list-web-box-steps",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2992,13 +3033,13 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 		}
 	}
 
-	res := &operations.ListWebboxStepsResponse{
+	res := &operations.ListWebBoxStepsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListWebboxStepsResponse, error) {
+	res.Next = func() (*operations.ListWebBoxStepsResponse, error) {
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
 			return nil, err
@@ -3056,12 +3097,12 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 					return nil, err
 				}
 
-				var out components.ListBoxStepsResponse
+				var out components.BoxStepsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.ListBoxStepsResponse = &out
+				res.BoxStepsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -3077,8 +3118,6 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 	case httpRes.StatusCode == 404:
 		fallthrough
 	case httpRes.StatusCode == 409:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -3155,8 +3194,8 @@ func (s *Webboxes) ListSteps(ctx context.Context, request operations.ListWebboxS
 }
 
 // Stop Web Box
-// Stops a running Web Box: it saves its state, and releases its runtime. It returns at once with status stopping; get the Web Box until it is stopped. A stopped Web Box is returned unchanged; a starting one returns 409 webbox_starting. A Web Box that fronts an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running.
-func (s *Webboxes) Stop(ctx context.Context, request operations.StopWebboxRequest, opts ...operations.Option) (*operations.StopWebboxResponse, error) {
+// Stops a running Web Box and returns it stopped, with its connection: its state is saved and its runtime released. A stopped or stopping Web Box is returned once it is stopped. A Web Box that fronts an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting Web Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it.
+func (s *WebBoxes) Stop(ctx context.Context, request operations.StopWebBoxRequest, opts ...operations.Option) (*operations.StopWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -3175,7 +3214,7 @@ func (s *Webboxes) Stop(ctx context.Context, request operations.StopWebboxReques
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/webbox/{id}/stop", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/web-boxes/{id}/stop", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -3185,7 +3224,7 @@ func (s *Webboxes) Stop(ctx context.Context, request operations.StopWebboxReques
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "stop-webbox",
+		OperationID:      "stop-web-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -3252,7 +3291,7 @@ func (s *Webboxes) Stop(ctx context.Context, request operations.StopWebboxReques
 		}
 	}
 
-	res := &operations.StopWebboxResponse{
+	res := &operations.StopWebBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -3260,7 +3299,7 @@ func (s *Webboxes) Stop(ctx context.Context, request operations.StopWebboxReques
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {

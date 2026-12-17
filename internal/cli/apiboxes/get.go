@@ -23,16 +23,16 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [id]",
 		Short:   "Get API Box",
-		Long:    "Returns an API Box, its status and its connection: its endpoint and token, whether it is running or stopped. Requests reach it only while it is running.",
-		Example: "  continuous apiboxes get --id <id>",
+		Long:    "Returns an API Box with its connection, whether it is running or stopped. Requests reach it only while it is running.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "get-apibox",
+			"speakeasy_operation": "get-api-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
-	if err := flagutil.ValidateMeta[operations.GetApiboxRequest](getCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.GetAPIBoxRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "API Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetApiboxRequest](cmd, getCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.GetAPIBoxRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Apiboxes.Get(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxes.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

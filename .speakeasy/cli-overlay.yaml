@@ -5,46 +5,33 @@ info:
   title: Continuous CLI
   version: 1.0.0
 actions:
-  # Accept models the API adds after this CLI was released.
-  - target: $.components.schemas.BuildAPIBoxSnapshotRequest.properties.model
-    update:
-      x-speakeasy-unknown-values: allow
-  - target: $.components.schemas.BuildMCPBoxSnapshotRequest.properties.model
-    update:
-      x-speakeasy-unknown-values: allow
-  - target: $.components.schemas.BuildWebBoxSnapshotRequest.properties.model
-    update:
-      x-speakeasy-unknown-values: allow
-  - target: $.components.schemas.BuildProgress.properties.model
-    update:
-      x-speakeasy-unknown-values: allow
   # Send only what the caller sets; the API applies its own defaults.
-  - target: $.components.schemas.BuildAPIBoxSnapshotRequest.properties.timeout_seconds.default
+  - target: $.components.schemas.APIBoxBuildRequest.properties.timeout_seconds.default
     remove: true
-  - target: $.components.schemas.BuildMCPBoxSnapshotRequest.properties.timeout_seconds.default
+  - target: $.components.schemas.MCPBoxBuildRequest.properties.timeout_seconds.default
     remove: true
-  - target: $.components.schemas.BuildWebBoxSnapshotRequest.properties.timeout_seconds.default
+  - target: $.components.schemas.WebBoxBuildRequest.properties.timeout_seconds.default
     remove: true
   - target: $.paths.*.get.parameters[?(@.name == 'limit')].schema.default
     remove: true
   # Replace any earlier manifest: overlay updates merge into existing maps.
   - target: $["x-speakeasy-cli-commands"]
     remove: true
-  # A wait command per Snapshot group, implemented in internal/cli/custom.
+  # A wait command per build group, implemented in internal/cli/custom.
   - target: $
     update:
       x-speakeasy-cli-commands:
         version: 1
         commands:
-          apibox-snapshots wait:
-            summary: Wait for an API Box Snapshot build to finish
-            description: Polls the API Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+          api-box-builds wait:
+            summary: Wait for an API Box build to finish
+            description: Polls the API Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
             custom: true
-          mcpbox-snapshots wait:
-            summary: Wait for an MCP Box Snapshot build to finish
-            description: Polls the MCP Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+          mcp-box-builds wait:
+            summary: Wait for an MCP Box build to finish
+            description: Polls the MCP Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
             custom: true
-          webbox-snapshots wait:
-            summary: Wait for a Web Box Snapshot build to finish
-            description: Polls the Web Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
+          web-box-builds wait:
+            summary: Wait for a Web Box build to finish
+            description: Polls the Web Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.
             custom: true

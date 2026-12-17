@@ -7,7 +7,7 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListWebboxRecordsRequest struct {
+type ListWebBoxRecordsRequest struct {
 	// Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 	// Name of an entity of the Box's model.
@@ -18,63 +18,63 @@ type ListWebboxRecordsRequest struct {
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
-func (l *ListWebboxRecordsRequest) GetID() string {
+func (l *ListWebBoxRecordsRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-func (l *ListWebboxRecordsRequest) GetEntity() string {
+func (l *ListWebBoxRecordsRequest) GetEntity() string {
 	if l == nil {
 		return ""
 	}
 	return l.Entity
 }
 
-func (l *ListWebboxRecordsRequest) GetCursor() *string {
+func (l *ListWebBoxRecordsRequest) GetCursor() *string {
 	if l == nil {
 		return nil
 	}
 	return l.Cursor
 }
 
-func (l *ListWebboxRecordsRequest) GetLimit() *int64 {
+func (l *ListWebBoxRecordsRequest) GetLimit() *int64 {
 	if l == nil {
 		return nil
 	}
 	return l.Limit
 }
 
-type ListWebboxRecordsResponse struct {
+type ListWebBoxRecordsResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
-	ListBoxRecordsResponse *components.ListBoxRecordsResponse
+	BoxRecordsPage *components.BoxRecordsPage
 
-	Next func() (*ListWebboxRecordsResponse, error)
+	Next func() (*ListWebBoxRecordsResponse, error)
 }
 
-func (l ListWebboxRecordsResponse) MarshalJSON() ([]byte, error) {
+func (l ListWebBoxRecordsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListWebboxRecordsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListWebBoxRecordsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListWebboxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListWebBoxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListWebboxRecordsResponse) GetListBoxRecordsResponse() *components.ListBoxRecordsResponse {
+func (l *ListWebBoxRecordsResponse) GetBoxRecordsPage() *components.BoxRecordsPage {
 	if l == nil {
 		return nil
 	}
-	return l.ListBoxRecordsResponse
+	return l.BoxRecordsPage
 }

@@ -6,23 +6,23 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 )
 
-type DeleteApiboxRequest struct {
+type DeleteAPIBoxRequest struct {
 	// API Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (d *DeleteApiboxRequest) GetID() string {
+func (d *DeleteAPIBoxRequest) GetID() string {
 	if d == nil {
 		return ""
 	}
 	return d.ID
 }
 
-type DeleteApiboxResponse struct {
+type DeleteAPIBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-func (d *DeleteApiboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (d *DeleteAPIBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if d == nil {
 		return components.HTTPMetadata{}
 	}

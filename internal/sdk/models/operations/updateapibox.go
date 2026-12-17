@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateApiboxRequest struct {
+type UpdateAPIBoxRequest struct {
 	// API Box ID.
 	ID   string                         `pathParam:"style=simple,explode=false,name=id"`
 	Body components.UpdateAPIBoxRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateApiboxRequest) GetID() string {
+func (u *UpdateAPIBoxRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateApiboxRequest) GetBody() components.UpdateAPIBoxRequest {
+func (u *UpdateAPIBoxRequest) GetBody() components.UpdateAPIBoxRequest {
 	if u == nil {
 		return components.UpdateAPIBoxRequest{}
 	}
 	return u.Body
 }
 
-type UpdateApiboxResponse struct {
+type UpdateAPIBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	APIBox *components.APIBox
 }
 
-func (u UpdateApiboxResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateAPIBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateApiboxResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateAPIBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateApiboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateAPIBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateApiboxResponse) GetAPIBox() *components.APIBox {
+func (u *UpdateAPIBoxResponse) GetAPIBox() *components.APIBox {
 	if u == nil {
 		return nil
 	}

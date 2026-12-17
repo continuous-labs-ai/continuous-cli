@@ -517,8 +517,6 @@ func (s *Credentials) Create(ctx context.Context, request operations.CreateCrede
 		fallthrough
 	case httpRes.StatusCode == 408:
 		fallthrough
-	case httpRes.StatusCode == 409:
-		fallthrough
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:

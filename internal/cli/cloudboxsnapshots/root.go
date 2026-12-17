@@ -7,9 +7,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitCloudboxSnapshotsRoot(parent *cobra.Command) error {
-	var CloudboxSnapshotsCmd = &cobra.Command{
-		Use:         "cloudbox-snapshots",
+func InitCloudBoxSnapshotsRoot(parent *cobra.Command) error {
+	var CloudBoxSnapshotsCmd = &cobra.Command{
+		Use:         "cloud-box-snapshots",
 		Short:       "Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's",
 		Long:        "Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.",
 		Args:        cobra.NoArgs,
@@ -20,25 +20,25 @@ func InitCloudboxSnapshotsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"cs"},
+		Aliases: []string{"cbs"},
 	}
 
-	if err := initListCmd(CloudboxSnapshotsCmd); err != nil {
+	if err := initListCmd(CloudBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(CloudboxSnapshotsCmd); err != nil {
+	if err := initDeleteCmd(CloudBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(CloudboxSnapshotsCmd); err != nil {
+	if err := initGetCmd(CloudBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(CloudboxSnapshotsCmd); err != nil {
+	if err := initUpdateCmd(CloudBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	parent.AddCommand(CloudboxSnapshotsCmd)
+	parent.AddCommand(CloudBoxSnapshotsCmd)
 	return nil
 }

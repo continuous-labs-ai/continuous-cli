@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateCloudboxRequest struct {
+type UpdateCloudBoxRequest struct {
 	// Cloud Box ID.
 	ID   string                           `pathParam:"style=simple,explode=false,name=id"`
 	Body components.UpdateCloudBoxRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateCloudboxRequest) GetID() string {
+func (u *UpdateCloudBoxRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateCloudboxRequest) GetBody() components.UpdateCloudBoxRequest {
+func (u *UpdateCloudBoxRequest) GetBody() components.UpdateCloudBoxRequest {
 	if u == nil {
 		return components.UpdateCloudBoxRequest{}
 	}
 	return u.Body
 }
 
-type UpdateCloudboxResponse struct {
+type UpdateCloudBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	CloudBox *components.CloudBox
 }
 
-func (u UpdateCloudboxResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateCloudBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateCloudboxResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateCloudBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateCloudboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateCloudBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateCloudboxResponse) GetCloudBox() *components.CloudBox {
+func (u *UpdateCloudBoxResponse) GetCloudBox() *components.CloudBox {
 	if u == nil {
 		return nil
 	}

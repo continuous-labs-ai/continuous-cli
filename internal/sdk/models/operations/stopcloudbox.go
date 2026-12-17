@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type StopCloudboxRequest struct {
+type StopCloudBoxRequest struct {
 	// Cloud Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (s *StopCloudboxRequest) GetID() string {
+func (s *StopCloudBoxRequest) GetID() string {
 	if s == nil {
 		return ""
 	}
 	return s.ID
 }
 
-type StopCloudboxResponse struct {
+type StopCloudBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
+	// OK
 	CloudBox *components.CloudBox
 }
 
-func (s StopCloudboxResponse) MarshalJSON() ([]byte, error) {
+func (s StopCloudBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(s, "", false)
 }
 
-func (s *StopCloudboxResponse) UnmarshalJSON(data []byte) error {
+func (s *StopCloudBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *StopCloudboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (s *StopCloudBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if s == nil {
 		return components.HTTPMetadata{}
 	}
 	return s.HTTPMeta
 }
 
-func (s *StopCloudboxResponse) GetCloudBox() *components.CloudBox {
+func (s *StopCloudBoxResponse) GetCloudBox() *components.CloudBox {
 	if s == nil {
 		return nil
 	}

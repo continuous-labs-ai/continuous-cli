@@ -7,9 +7,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitApiboxesRoot(parent *cobra.Command) error {
-	var ApiboxesCmd = &cobra.Command{
-		Use:         "apiboxes",
+func InitApiBoxesRoot(parent *cobra.Command) error {
+	var ApiBoxesCmd = &cobra.Command{
+		Use:         "api-boxes",
 		Short:       "Start API Boxes from API Box Snapshots",
 		Long:        "Start API Boxes from API Box Snapshots. Each API Box serves its Snapshot's API at its own endpoint, with its own state, in real time. Stop, start and delete them.",
 		Args:        cobra.NoArgs,
@@ -20,60 +20,61 @@ func InitApiboxesRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
+		Aliases: []string{"ab"},
 	}
 
-	if err := initListCmd(ApiboxesCmd); err != nil {
+	if err := initListCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(ApiboxesCmd); err != nil {
+	if err := initCreateCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(ApiboxesCmd); err != nil {
+	if err := initDeleteCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(ApiboxesCmd); err != nil {
+	if err := initGetCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(ApiboxesCmd); err != nil {
+	if err := initUpdateCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initImportFilesCmd(ApiboxesCmd); err != nil {
+	if err := initImportFilesCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListRecordsCmd(ApiboxesCmd); err != nil {
+	if err := initListRecordsCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initImportRecordsCmd(ApiboxesCmd); err != nil {
+	if err := initImportRecordsCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListRecordCountsCmd(ApiboxesCmd); err != nil {
+	if err := initListRecordCountsCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initSaveSnapshotCmd(ApiboxesCmd); err != nil {
+	if err := initSaveCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStartCmd(ApiboxesCmd); err != nil {
+	if err := initStartCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListStepsCmd(ApiboxesCmd); err != nil {
+	if err := initListStepsCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStopCmd(ApiboxesCmd); err != nil {
+	if err := initStopCmd(ApiBoxesCmd); err != nil {
 		return err
 	}
 
-	parent.AddCommand(ApiboxesCmd)
+	parent.AddCommand(ApiBoxesCmd)
 	return nil
 }

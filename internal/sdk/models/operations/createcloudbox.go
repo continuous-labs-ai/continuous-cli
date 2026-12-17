@@ -7,53 +7,53 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateCloudboxRequest struct {
-	// Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource.
+type CreateCloudBoxRequest struct {
+	// Optional key for retrying this create safely. A retry with the same key and request returns the same Cloud Box. The same key with a different request returns 409 idempotency_conflict.
 	IdempotencyKey *string                          `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CreateCloudBoxRequest `request:"mediaType=application/json"`
 }
 
-func (c *CreateCloudboxRequest) GetIdempotencyKey() *string {
+func (c *CreateCloudBoxRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CreateCloudboxRequest) GetBody() components.CreateCloudBoxRequest {
+func (c *CreateCloudBoxRequest) GetBody() components.CreateCloudBoxRequest {
 	if c == nil {
 		return components.CreateCloudBoxRequest{}
 	}
 	return c.Body
 }
 
-type CreateCloudboxResponse struct {
+type CreateCloudBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
-	CreateCloudBoxResponse *components.CreateCloudBoxResponse
+	// Created
+	CloudBox *components.CloudBox
 }
 
-func (c CreateCloudboxResponse) MarshalJSON() ([]byte, error) {
+func (c CreateCloudBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CreateCloudboxResponse) UnmarshalJSON(data []byte) error {
+func (c *CreateCloudBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CreateCloudboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CreateCloudBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CreateCloudboxResponse) GetCreateCloudBoxResponse() *components.CreateCloudBoxResponse {
+func (c *CreateCloudBoxResponse) GetCloudBox() *components.CloudBox {
 	if c == nil {
 		return nil
 	}
-	return c.CreateCloudBoxResponse
+	return c.CloudBox
 }

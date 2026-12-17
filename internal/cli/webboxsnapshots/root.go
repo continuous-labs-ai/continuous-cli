@@ -7,11 +7,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitWebboxSnapshotsRoot(parent *cobra.Command) error {
-	var WebboxSnapshotsCmd = &cobra.Command{
-		Use:         "webbox-snapshots",
-		Short:       "Build Web Box Snapshots from a vendor's live web app, or use the catalog's",
-		Long:        "Build Web Box Snapshots from a vendor's live web app, or use the catalog's. Web Boxes start from a ready Snapshot.",
+func InitWebBoxSnapshotsRoot(parent *cobra.Command) error {
+	var WebBoxSnapshotsCmd = &cobra.Command{
+		Use:         "web-box-snapshots",
+		Short:       "Web Box Snapshots are what Web Boxes start from: the catalog's, a build's, or a saved Web Box",
+		Long:        "Web Box Snapshots are what Web Boxes start from: the catalog's, a build's, or a saved Web Box.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -20,49 +20,29 @@ func InitWebboxSnapshotsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"ws"},
+		Aliases: []string{"wbs"},
 	}
 
-	if err := initListCmd(WebboxSnapshotsCmd); err != nil {
+	if err := initListCmd(WebBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(WebboxSnapshotsCmd); err != nil {
+	if err := initDeleteCmd(WebBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(WebboxSnapshotsCmd); err != nil {
+	if err := initGetCmd(WebBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(WebboxSnapshotsCmd); err != nil {
+	if err := initUpdateCmd(WebBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(WebboxSnapshotsCmd); err != nil {
+	if err := initCloneCmd(WebBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCancelCmd(WebboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initCloneCmd(WebboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initGetModelCmd(WebboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initPauseCmd(WebboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initResumeCmd(WebboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	parent.AddCommand(WebboxSnapshotsCmd)
+	parent.AddCommand(WebBoxSnapshotsCmd)
 	return nil
 }

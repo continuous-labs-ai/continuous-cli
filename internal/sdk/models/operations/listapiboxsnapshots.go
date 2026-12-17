@@ -3,153 +3,120 @@
 package operations
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// ListApiboxSnapshotsStatus - Optional build status filter.
-type ListApiboxSnapshotsStatus string
+// ListAPIBoxSnapshotsSource - Only Snapshots with this source.
+type ListAPIBoxSnapshotsSource string
 
 const (
-	ListApiboxSnapshotsStatusPending  ListApiboxSnapshotsStatus = "pending"
-	ListApiboxSnapshotsStatusBuilding ListApiboxSnapshotsStatus = "building"
-	ListApiboxSnapshotsStatusReady    ListApiboxSnapshotsStatus = "ready"
-	ListApiboxSnapshotsStatusFailed   ListApiboxSnapshotsStatus = "failed"
-	ListApiboxSnapshotsStatusCanceled ListApiboxSnapshotsStatus = "canceled"
+	ListAPIBoxSnapshotsSourceCatalog ListAPIBoxSnapshotsSource = "catalog"
+	ListAPIBoxSnapshotsSourceBuild   ListAPIBoxSnapshotsSource = "build"
+	ListAPIBoxSnapshotsSourceBox     ListAPIBoxSnapshotsSource = "box"
 )
 
-func (e ListApiboxSnapshotsStatus) ToPointer() *ListApiboxSnapshotsStatus {
+func (e ListAPIBoxSnapshotsSource) ToPointer() *ListAPIBoxSnapshotsSource {
 	return &e
 }
-func (e *ListApiboxSnapshotsStatus) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ListAPIBoxSnapshotsSource) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "catalog", "build", "box":
+			return true
+		}
 	}
-	switch v {
-	case "pending":
-		fallthrough
-	case "building":
-		fallthrough
-	case "ready":
-		fallthrough
-	case "failed":
-		fallthrough
-	case "canceled":
-		*e = ListApiboxSnapshotsStatus(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for ListApiboxSnapshotsStatus: %v", v)
-	}
+	return false
 }
 
-// ListApiboxSnapshotsSource - Optional source filter.
-type ListApiboxSnapshotsSource string
-
-const (
-	ListApiboxSnapshotsSourceCatalog ListApiboxSnapshotsSource = "catalog"
-	ListApiboxSnapshotsSourceBuild   ListApiboxSnapshotsSource = "build"
-	ListApiboxSnapshotsSourceBox     ListApiboxSnapshotsSource = "box"
-)
-
-func (e ListApiboxSnapshotsSource) ToPointer() *ListApiboxSnapshotsSource {
-	return &e
-}
-func (e *ListApiboxSnapshotsSource) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
-	}
-	switch v {
-	case "catalog":
-		fallthrough
-	case "build":
-		fallthrough
-	case "box":
-		*e = ListApiboxSnapshotsSource(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for ListApiboxSnapshotsSource: %v", v)
-	}
-}
-
-type ListApiboxSnapshotsRequest struct {
-	// Optional build status filter.
-	Status *ListApiboxSnapshotsStatus `queryParam:"style=form,explode=false,name=status"`
+type ListAPIBoxSnapshotsRequest struct {
+	// Only Snapshots with this source.
+	Source *ListAPIBoxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
+	// Only the Snapshots saved from this Box.
+	SourceBoxID *string `queryParam:"style=form,explode=false,name=source_box_id"`
+	// Only Snapshots whose metadata has each given key with the given value, for example metadata[team]=payments.
+	Metadata map[string]string `queryParam:"style=deepObject,explode=true,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
-	// Optional source filter.
-	Source *ListApiboxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
-	// Optional filter for the Snapshots saved from this Box.
-	SourceBoxID *string `queryParam:"style=form,explode=false,name=source_box_id"`
 }
 
-func (l *ListApiboxSnapshotsRequest) GetStatus() *ListApiboxSnapshotsStatus {
-	if l == nil {
-		return nil
-	}
-	return l.Status
-}
-
-func (l *ListApiboxSnapshotsRequest) GetLimit() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.Limit
-}
-
-func (l *ListApiboxSnapshotsRequest) GetCursor() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Cursor
-}
-
-func (l *ListApiboxSnapshotsRequest) GetSource() *ListApiboxSnapshotsSource {
-	if l == nil {
-		return nil
-	}
-	return l.Source
-}
-
-func (l *ListApiboxSnapshotsRequest) GetSourceBoxID() *string {
-	if l == nil {
-		return nil
-	}
-	return l.SourceBoxID
-}
-
-type ListApiboxSnapshotsResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	ListAPIBoxSnapshotsResponse *components.ListAPIBoxSnapshotsResponse
-
-	Next func() (*ListApiboxSnapshotsResponse, error)
-}
-
-func (l ListApiboxSnapshotsResponse) MarshalJSON() ([]byte, error) {
+func (l ListAPIBoxSnapshotsRequest) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListApiboxSnapshotsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListAPIBoxSnapshotsRequest) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListApiboxSnapshotsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListAPIBoxSnapshotsRequest) GetSource() *ListAPIBoxSnapshotsSource {
+	if l == nil {
+		return nil
+	}
+	return l.Source
+}
+
+func (l *ListAPIBoxSnapshotsRequest) GetSourceBoxID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SourceBoxID
+}
+
+func (l *ListAPIBoxSnapshotsRequest) GetMetadata() map[string]string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
+}
+
+func (l *ListAPIBoxSnapshotsRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListAPIBoxSnapshotsRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+type ListAPIBoxSnapshotsResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	ListAPIBoxSnapshotsResponse *components.ListAPIBoxSnapshotsResponse
+
+	Next func() (*ListAPIBoxSnapshotsResponse, error)
+}
+
+func (l ListAPIBoxSnapshotsResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(l, "", false)
+}
+
+func (l *ListAPIBoxSnapshotsResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (l *ListAPIBoxSnapshotsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListApiboxSnapshotsResponse) GetListAPIBoxSnapshotsResponse() *components.ListAPIBoxSnapshotsResponse {
+func (l *ListAPIBoxSnapshotsResponse) GetListAPIBoxSnapshotsResponse() *components.ListAPIBoxSnapshotsResponse {
 	if l == nil {
 		return nil
 	}

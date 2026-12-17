@@ -23,16 +23,16 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [id]",
 		Short:   "Get MCP Box",
-		Long:    "Returns an MCP Box, its status and its connection: its endpoint and token, whether it is running or stopped. Requests reach it only while it is running.",
-		Example: "  continuous mcpboxes get --id <id>",
+		Long:    "Returns an MCP Box with its connection, whether it is running or stopped. Requests reach it only while it is running.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "get-mcpbox",
+			"speakeasy_operation": "get-mcp-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
-	if err := flagutil.ValidateMeta[operations.GetMcpboxRequest](getCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.GetMcpBoxRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "MCP Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetMcpboxRequest](cmd, getCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.GetMcpBoxRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Mcpboxes.Get(cmd.Context(), *req, sdkOpts...)
+	res, err := s.McpBoxes.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
