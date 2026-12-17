@@ -7,6 +7,8 @@ sources:
         overlays:
             - location: .speakeasy/cli-overlay.yaml
         output: .speakeasy/out.openapi.yaml
+        registry:
+            location: registry.speakeasyapi.dev/continuous/continuous/continuous-api
 targets:
     continuous-cli:
         target: cli

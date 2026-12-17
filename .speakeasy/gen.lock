@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: db4575203beb147283fa0eb633867327
+  docChecksum: 7453f832a14b3db85ccc3d08cb3a0175
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.11.0
-  configChecksum: 9b00ab91958f8f25c96aef8188417926
+  releaseVersion: 0.11.1
+  configChecksum: e850752db5d4d7e9ebe1d1fb819baa5f
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: 9e83fb66-3776-427e-b784-e39bfcf5dddd
-  pristine_commit_hash: 000dc6c7a8aea9da4652f0f833b538af59aec868
-  pristine_tree_hash: 380192e4e84304e5271ceba8a59a81260a59c7f2
+  generation_id: b97f6c1b-46a7-4a99-8b56-5b879b3e2134
+  pristine_commit_hash: ad9cbcfb22281c9a84a0d49d50bb4c9b40011342
+  pristine_tree_hash: 2c445b53733c2145f86229172a601e1693056bd9
 features:
   cli:
     cliCommands: 0.3.1
@@ -348,8 +348,8 @@ trackedFiles:
     pristine_git_object: 8b0373d39b29369495f15d6a012b29defb59acef
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:3b3fea0cd0e07efffa67bea737103361b79f83ed
-    pristine_git_object: a818e36f461d90805423cde90943c29b56d66bcc
+    last_write_checksum: sha1:6e750c4b2e4921d410f20b6e891ee06527c351c9
+    pristine_git_object: 224643f3764b2b66bc33bf896c52d5b665153acc
   internal/cli/webboxbuilds/cancel.go:
     id: 9940d5c3f574
     last_write_checksum: sha1:4fe76f08c86ddd68d1626a144bfe8520325249cf
@@ -596,12 +596,12 @@ trackedFiles:
     pristine_git_object: 58ef9800bc04867942a7c4fdf9764dfff5e67da0
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:989702d2696eeba95a1b9ab95c0380204f3372cf
-    pristine_git_object: c634148746a7470f272416db85cdac03cfcf4a15
+    last_write_checksum: sha1:be36552ff65b073ce756ce20cde9b905b402950f
+    pristine_git_object: 756a4ae583832d33e43e7d6297396181bf9bf769
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
-    last_write_checksum: sha1:543e14fad140ab284a8d1305a1967bc9fb6f87e9
-    pristine_git_object: a1ba159f957241e9eec319a420736998975e8fc4
+    last_write_checksum: sha1:1c6829af97f259b270fd5ae4f4d01612f02fdf7f
+    pristine_git_object: 8f9383d1f2bf0a00039f1e1b5095ef5520921d64
   internal/sdk/docs/models/operations/option.md:
     id: a35737eb2e35
     last_write_checksum: sha1:f45321582662c187a12e797364a9b5c9f187311d
@@ -732,8 +732,8 @@ trackedFiles:
     pristine_git_object: a53480b4f97eeee3b28680a31f699e75d302429d
   internal/sdk/models/components/credential.go:
     id: 0dce6952baf6
-    last_write_checksum: sha1:f6795a9e166d8e056a101f06b21055051a46e97e
-    pristine_git_object: a9d26ac8f5c421b4000d4f7452c8da201615c856
+    last_write_checksum: sha1:f537ad0a1f953d2eec0fc05547cb0b6e5fe7b5d5
+    pristine_git_object: aee65858b25793cf017144dfef5ca7b6c9076277
   internal/sdk/models/components/credentiallogin.go:
     id: c33a52451615
     last_write_checksum: sha1:4a2522175531afd772d109cb7e30c425afcf3470
@@ -808,8 +808,8 @@ trackedFiles:
     pristine_git_object: 2b7fd14b858a5262e3e295f35dde18bf107106fa
   internal/sdk/models/components/listcredentialsresponse.go:
     id: 98c2ccdd495a
-    last_write_checksum: sha1:d79fbc088032f06bcc846cba66b278ecfff03f63
-    pristine_git_object: 700f9c852a83cfca1a5eef842d9ab6fe4d1b2a58
+    last_write_checksum: sha1:9c5f4e22dc16a8dd84d86a47fef8afc7a2c3411e
+    pristine_git_object: c260105bef14fe3f87312f5cb21988699e43c5b8
   internal/sdk/models/components/listmcpboxesresponse.go:
     id: 80409fd7e040
     last_write_checksum: sha1:0d827854109d59f1eb581bb02a9c70cd9f3783d6
@@ -1376,8 +1376,8 @@ trackedFiles:
     pristine_git_object: 9001336e5706fdac21973fdfdbc104def5f601a4
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:59d175b2b33a677ac553338bf4e45771df9f2fa0
-    pristine_git_object: 252cf487a17a7cbae06dde7835689012dc72d9e3
+    last_write_checksum: sha1:ec088248eedf7dcb4018d36b6ab96591ab742b54
+    pristine_git_object: 760a811c3c4b04342bb06131497bb05eaf9da041
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -1403,7 +1403,7 @@ examples:
           limit: 50
       responses:
         "200":
-          application/json: {"credentials": [{"base_url": "https://api.stripe.com", "created_at": "2026-01-15T12:00:00Z", "header": "Authorization", "id": "crd_01J8Z5X4K7M2N9P0Q1R2S3T4VA", "login": {"signed_in_at": "2024-04-26T11:06:30.206Z", "url": "https://sarcastic-curl.com/"}, "name": "stripe-test", "oauth": {"algorithm": "<value>", "auth_method": "client_secret", "client_id": "<id>", "grant_type": "refresh_token", "key_id": "<id>", "scope": "<value>", "token_url": "https://each-characterization.net"}}], "next_cursor": "<value>"}
+          application/json: {"data": [{"base_url": "https://each-characterization.net", "created_at": "2026-08-06T06:27:01.592Z", "header": "<value>", "id": "<id>", "login": {"signed_in_at": null, "url": "https://cheap-fax.biz"}, "name": "<value>", "oauth": null}], "next_cursor": "<value>"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4805,166 +4805,4 @@ examples:
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
 examplesVersion: 1.0.2
-releaseNotes: |
-  ## Cli SDK Changes:
-  * `Continuous.Credentials.Create()`:  `error` **Changed** (Breaking ⚠️)
-  * `Continuous.ApiBoxBuilds.List()`: **Added**
-  * `Continuous.ApiBoxBuilds.Create()`: **Added**
-  * `Continuous.ApiBoxBuilds.Get()`: **Added**
-  * `Continuous.ApiBoxBuilds.Cancel()`: **Added**
-  * `Continuous.ApiBoxBuilds.Pause()`: **Added**
-  * `Continuous.ApiBoxBuilds.Resume()`: **Added**
-  * `Continuous.ApiBoxSnapshots.List()`: **Added**
-  * `Continuous.ApiBoxSnapshots.Delete()`: **Added**
-  * `Continuous.ApiBoxSnapshots.Get()`: **Added**
-  * `Continuous.ApiBoxSnapshots.Update()`: **Added**
-  * `Continuous.ApiBoxSnapshots.Clone()`: **Added**
-  * `Continuous.ApiBoxes.List()`: **Added**
-  * `Continuous.ApiBoxes.Create()`: **Added**
-  * `Continuous.ApiBoxes.Delete()`: **Added**
-  * `Continuous.ApiBoxes.Get()`: **Added**
-  * `Continuous.ApiBoxes.Update()`: **Added**
-  * `Continuous.ApiBoxes.ImportFiles()`: **Added**
-  * `Continuous.ApiBoxes.ListRecords()`: **Added**
-  * `Continuous.ApiBoxes.ImportRecords()`: **Added**
-  * `Continuous.ApiBoxes.ListRecordCounts()`: **Added**
-  * `Continuous.ApiBoxes.Save()`: **Added**
-  * `Continuous.ApiBoxes.Start()`: **Added**
-  * `Continuous.ApiBoxes.ListSteps()`: **Added**
-  * `Continuous.ApiBoxes.Stop()`: **Added**
-  * `Continuous.CloudBoxSnapshots.List()`: **Added**
-  * `Continuous.CloudBoxSnapshots.Delete()`: **Added**
-  * `Continuous.CloudBoxSnapshots.Get()`: **Added**
-  * `Continuous.CloudBoxSnapshots.Update()`: **Added**
-  * `Continuous.CloudBoxes.List()`: **Added**
-  * `Continuous.CloudBoxes.Create()`: **Added**
-  * `Continuous.CloudBoxes.Delete()`: **Added**
-  * `Continuous.CloudBoxes.Get()`: **Added**
-  * `Continuous.CloudBoxes.Update()`: **Added**
-  * `Continuous.CloudBoxes.ListPublicAddresses()`: **Added**
-  * `Continuous.CloudBoxes.Save()`: **Added**
-  * `Continuous.CloudBoxes.Start()`: **Added**
-  * `Continuous.CloudBoxes.Stop()`: **Added**
-  * `Continuous.McpBoxBuilds.List()`: **Added**
-  * `Continuous.McpBoxBuilds.Create()`: **Added**
-  * `Continuous.McpBoxBuilds.Get()`: **Added**
-  * `Continuous.McpBoxBuilds.Cancel()`: **Added**
-  * `Continuous.McpBoxBuilds.Pause()`: **Added**
-  * `Continuous.McpBoxBuilds.Resume()`: **Added**
-  * `Continuous.McpBoxSnapshots.List()`: **Added**
-  * `Continuous.McpBoxSnapshots.Delete()`: **Added**
-  * `Continuous.McpBoxSnapshots.Get()`: **Added**
-  * `Continuous.McpBoxSnapshots.Update()`: **Added**
-  * `Continuous.McpBoxSnapshots.Clone()`: **Added**
-  * `Continuous.McpBoxes.List()`: **Added**
-  * `Continuous.McpBoxes.Create()`: **Added**
-  * `Continuous.McpBoxes.Delete()`: **Added**
-  * `Continuous.McpBoxes.Get()`: **Added**
-  * `Continuous.McpBoxes.Update()`: **Added**
-  * `Continuous.McpBoxes.Save()`: **Added**
-  * `Continuous.McpBoxes.Start()`: **Added**
-  * `Continuous.McpBoxes.Stop()`: **Added**
-  * `Continuous.WebBoxBuilds.List()`: **Added**
-  * `Continuous.WebBoxBuilds.Create()`: **Added**
-  * `Continuous.WebBoxBuilds.Get()`: **Added**
-  * `Continuous.WebBoxBuilds.Cancel()`: **Added**
-  * `Continuous.WebBoxBuilds.Pause()`: **Added**
-  * `Continuous.WebBoxBuilds.Resume()`: **Added**
-  * `Continuous.WebBoxSnapshots.List()`: **Added**
-  * `Continuous.WebBoxSnapshots.Delete()`: **Added**
-  * `Continuous.WebBoxSnapshots.Get()`: **Added**
-  * `Continuous.WebBoxSnapshots.Update()`: **Added**
-  * `Continuous.WebBoxSnapshots.Clone()`: **Added**
-  * `Continuous.WebBoxes.List()`: **Added**
-  * `Continuous.WebBoxes.Create()`: **Added**
-  * `Continuous.WebBoxes.Delete()`: **Added**
-  * `Continuous.WebBoxes.Get()`: **Added**
-  * `Continuous.WebBoxes.Update()`: **Added**
-  * `Continuous.WebBoxes.ImportFiles()`: **Added**
-  * `Continuous.WebBoxes.ListRecords()`: **Added**
-  * `Continuous.WebBoxes.ImportRecords()`: **Added**
-  * `Continuous.WebBoxes.ListRecordCounts()`: **Added**
-  * `Continuous.WebBoxes.Save()`: **Added**
-  * `Continuous.WebBoxes.Start()`: **Added**
-  * `Continuous.WebBoxes.ListSteps()`: **Added**
-  * `Continuous.WebBoxes.Stop()`: **Added**
-  * `Continuous.Apiboxes.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.ImportFiles()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.ListRecords()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.ImportRecords()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.ListRecordCounts()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.SaveSnapshot()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Start()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.ListSteps()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Apiboxes.Stop()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Cancel()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Clone()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.GetModel()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Pause()`: **Removed** (Breaking ⚠️)
-  * `Continuous.ApiboxSnapshots.Resume()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.ListPublicAddresses()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.SaveSnapshot()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Start()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Cloudboxes.Stop()`: **Removed** (Breaking ⚠️)
-  * `Continuous.CloudboxSnapshots.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.CloudboxSnapshots.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.CloudboxSnapshots.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.CloudboxSnapshots.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.SaveSnapshot()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Start()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Mcpboxes.Stop()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Cancel()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Clone()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Pause()`: **Removed** (Breaking ⚠️)
-  * `Continuous.McpboxSnapshots.Resume()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.ImportFiles()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.ListRecords()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.ImportRecords()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.ListRecordCounts()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.SaveSnapshot()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Start()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.ListSteps()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Webboxes.Stop()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.List()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Create()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Delete()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Get()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Update()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Cancel()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Clone()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.GetModel()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Pause()`: **Removed** (Breaking ⚠️)
-  * `Continuous.WebboxSnapshots.Resume()`: **Removed** (Breaking ⚠️)
-  * `Continuous.Credentials.List()`:  `error` **Changed**
-  * `Continuous.Credentials.Delete()`:  `error` **Changed**
-  * `Continuous.Credentials.Get()`:  `error` **Changed**
-  * `Continuous.Credentials.Update()`:  `error` **Changed**
+releaseNotes: "## Cli SDK Changes:\n* `Continuous.Credentials.List()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.status[422]` **Removed** (Breaking ⚠️)\n* `Continuous.Credentials.Create()`: \n  *  `response.Header` **Changed** (Breaking ⚠️)\n  *  `error.status[422]` **Removed** (Breaking ⚠️)\n* `Continuous.Credentials.Get()`:  `response.Header` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.Update()`: \n  *  `response.Header` **Changed** (Breaking ⚠️)\n  *  `error.status[422]` **Removed** (Breaking ⚠️)\n"

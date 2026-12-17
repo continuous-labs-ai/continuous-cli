@@ -4,16 +4,16 @@ package components
 
 type ListCredentialsResponse struct {
 	// Credential metadata in this page, newest first.
-	Credentials []Credential `json:"credentials"`
+	Data []Credential `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListCredentialsResponse) GetCredentials() []Credential {
+func (l *ListCredentialsResponse) GetData() []Credential {
 	if l == nil {
 		return []Credential{}
 	}
-	return l.Credentials
+	return l.Data
 }
 
 func (l *ListCredentialsResponse) GetNextCursor() *string {

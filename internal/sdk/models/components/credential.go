@@ -12,8 +12,8 @@ type Credential struct {
 	BaseURL *string `json:"base_url"`
 	// Credential creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// The HTTP header that carries the value, or empty for a login credential.
-	Header string `json:"header"`
+	// The HTTP header that carries the value, or null for a login credential.
+	Header *string `json:"header"`
 	// Credential ID.
 	ID    string           `json:"id"`
 	Login *CredentialLogin `json:"login"`
@@ -47,9 +47,9 @@ func (c *Credential) GetCreatedAt() time.Time {
 	return c.CreatedAt
 }
 
-func (c *Credential) GetHeader() string {
+func (c *Credential) GetHeader() *string {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.Header
 }
