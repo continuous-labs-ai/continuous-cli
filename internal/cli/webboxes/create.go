@@ -16,9 +16,9 @@ import (
 var createCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the same Web Box. The same key with a different request returns 409 idempotency_conflict."},
 	{FlagName: "include-sample-data", FieldPath: "Body.IncludeSampleData", Kind: flagutil.FlagKindBool, Optional: true, Description: "Start with the Snapshot's sample data: a realistic account loaded on top of its seed before the first request. Defaults to false, a brand-new workspace. Requires a Snapshot that carries sample data; see its composition."},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Customer JSON metadata, up to 16 KiB and 64 nesting levels."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Customer metadata. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all."},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 128, Description: "Name for the Web Box. Omission generates a name."},
-	{FlagName: "snapshot-id", Shorthand: "s", FieldPath: "Body.SnapshotID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "A ready Web Box Snapshot of the workspace or the catalog. [required]"},
+	{FlagName: "snapshot-id", Shorthand: "s", FieldPath: "Body.SnapshotID", Kind: flagutil.FlagKindString, Required: true, Description: "A ready Web Box Snapshot of the workspace or the catalog. [required]"},
 }
 
 // initCreateCmd initializes the create command.
@@ -26,16 +26,16 @@ func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
 		Short:   "Create Web Box",
-		Long:    "Creates a Web Box from a ready Web Box Snapshot and starts it. It returns at once with status starting; get the Web Box until it is running. Open its url in a browser: the app is served at a host of its own, open to anyone with the URL. Each Web Box has its own state, and runs in real time. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in apibox_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota.",
-		Example: "  continuous webboxes create --snapshot-id wbs_01J8Z5X4K70000000000000005",
+		Long:    "Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.",
+		Example: "",
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "create-webbox",
+			"speakeasy_operation": "create-web-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, createCmdMeta)
-	if err := flagutil.ValidateMeta[operations.CreateWebboxRequest](createCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.CreateWebBoxRequest](createCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for create: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -56,9 +56,9 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "create-webbox")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "create-web-box")
 	}
-	req, err := flagutil.BuildRequest[operations.CreateWebboxRequest](cmd, createCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.CreateWebBoxRequest](cmd, createCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -83,7 +83,7 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.Create(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.Create(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

@@ -26,18 +26,18 @@ Settings are stored in ~/.config/continuous/config.yaml.
 Secret credentials are stored in the OS keychain when available.
 
 You can also set values via environment variables with the CONTINUOUS_ prefix
-(e.g., CONTINUOUS_API_KEY_AUTH) or pass them as flags to individual commands.
+(e.g., CONTINUOUS_API_KEY) or pass them as flags to individual commands.
 
 Priority: CLI flags > environment variables > OS keychain > config file`,
 		Args: cobra.NoArgs,
 		RunE: runConfigureCmd,
 	}
 	cmd.Annotations = map[string]string{"speakeasy_settings_command": "true"}
-	cmd.Example = "  continuous configure\n  continuous configure --api-key-auth \"$CONTINUOUS_API_KEY_AUTH\""
-	cmd.Annotations["speakeasy_help_settings"] = "api-key-auth"
+	cmd.Example = "  continuous configure\n  continuous configure --api-key \"$CONTINUOUS_API_KEY\""
+	cmd.Annotations["speakeasy_help_settings"] = "api-key"
 	cmd.Annotations["speakeasy_help_see_also"] = "whoami,auth logout"
 	cmd.Flags().String("default-output-format", "", "Store the default output format without opening the form. Options: "+strings.Join(output.Formats, ", ")+". Pass an empty value to clear it.")
-	cmd.Flags().StringSlice("clear", nil, "Remove stored values without opening the form (repeatable or comma-separated). Options: api-key-auth, default-output-format")
+	cmd.Flags().StringSlice("clear", nil, "Remove stored values without opening the form (repeatable or comma-separated). Options: api-key, default-output-format")
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -60,7 +60,7 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 	keychainStored := false
 
 	var cleared []string
-	formMode := interactive.Resolve(cmd).SetupFormMode(flagutil.AnyFlagChanged(cmd, "api-key-auth", "default-output-format", "clear"))
+	formMode := interactive.Resolve(cmd).SetupFormMode(flagutil.AnyFlagChanged(cmd, "api-key", "default-output-format", "clear"))
 	if cmd.Flags().Changed("default-output-format") || cmd.Flags().Changed("clear") {
 		formMode = interactive.FormOff
 	}
@@ -77,9 +77,9 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 			}
 			changed = true
 		}
-		if f := cmd.Flags().Lookup("api-key-auth"); f != nil && f.Changed {
-			v, _ := cmd.Flags().GetString("api-key-auth")
-			if config.StoreSecret("api-key-auth", v, &cfg.Security.ApiKeyAuth) == nil {
+		if f := cmd.Flags().Lookup("api-key"); f != nil && f.Changed {
+			v, _ := cmd.Flags().GetString("api-key")
+			if config.StoreSecret("api-key", v, &cfg.Security.ApiKey) == nil {
 				keychainStored = true
 			}
 			changed = true
@@ -89,19 +89,19 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 			keys := make([]string, 0, len(names))
 			for _, name := range names {
 				switch key := strings.TrimPrefix(strings.TrimSpace(name), "--"); key {
-				case "api-key-auth", "default-output-format":
+				case "api-key", "default-output-format":
 					keys = append(keys, key)
 				default:
-					return flagutil.WithCLIValidation(fmt.Errorf("invalid --clear %q; options: api-key-auth, default-output-format", name))
+					return flagutil.WithCLIValidation(fmt.Errorf("invalid --clear %q; options: api-key, default-output-format", name))
 				}
 			}
 			for _, key := range keys {
 				switch key {
-				case "api-key-auth":
-					if err := config.DeleteStoredSecret("api-key-auth"); err != nil {
-						return fmt.Errorf("failed to remove --api-key-auth from the OS keychain: %w", err)
+				case "api-key":
+					if err := config.DeleteStoredSecret("api-key"); err != nil {
+						return fmt.Errorf("failed to remove --api-key from the OS keychain: %w", err)
 					}
-					cfg.Security.ApiKeyAuth = ""
+					cfg.Security.ApiKey = ""
 				case "default-output-format":
 					cfg.OutputFormat = ""
 				}
@@ -114,16 +114,16 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 			return flagutil.WithCLIValidation(fmt.Errorf("no flags provided; use flags to store values in %s, or pass --interactive to open the form", config.GetConfigPath()))
 		}
 	} else {
-		var authApiKeyAuth string
+		var authApiKey string
 		accessible := formMode == interactive.FormAccessible
 
 		var pages []*forms.Page
 		securityFields := []*forms.Field{
-			forms.NewInput(&authApiKeyAuth).
+			forms.NewInput(&authApiKey).
 				Title("Use a Continuous API key. Send it in the Authorization header as a Bearer token.").
-				Description("--api-key-auth").
+				Description("--api-key").
 				Password().
-				Placeholder(maskSecret(config.GetStoredSecret("api-key-auth", cfg.Security.ApiKeyAuth))),
+				Placeholder(maskSecret(config.GetStoredSecret("api-key", cfg.Security.ApiKey))),
 		}
 		pages = append(pages, forms.NewPage("Authentication", securityFields...))
 
@@ -152,8 +152,8 @@ func runConfigureCmd(cmd *cobra.Command, args []string) error {
 		if err := form.Run(); err != nil {
 			return fmt.Errorf("configure: %w", err)
 		}
-		if authApiKeyAuth != "" {
-			if config.StoreSecret("api-key-auth", authApiKeyAuth, &cfg.Security.ApiKeyAuth) == nil {
+		if authApiKey != "" {
+			if config.StoreSecret("api-key", authApiKey, &cfg.Security.ApiKey) == nil {
 				keychainStored = true
 			}
 		}

@@ -16,6 +16,8 @@ import (
 
 var listRecordCountsCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Box ID. [required]"},
+	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 }
 
 // initListRecordCountsCmd initializes the list-record-counts command.
@@ -23,19 +25,21 @@ func initListRecordCountsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-record-counts [id]",
 		Short:   "List Web Box record counts",
-		Long:    "Returns how many records of each entity of its model a running Web Box holds, in one reply. Its Snapshot's model gives the entities' fields and relations. It returns 409 webbox_stopped while the Web Box is not running, and 409 webbox_rebuild_required when its Snapshot was built before the data model.",
-		Example: "  continuous webboxes list-record-counts --id <id>",
+		Long:    "Lists how many records of each entity of its model a running Web Box holds, in its model's order. Its Snapshot's model gives the entities' fields and relations. It returns 409 box_stopped or box_starting while the Web Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListRecordCountsCmd,
 		Aliases: []string{"lrc"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-webbox-record-counts",
+			"speakeasy_operation": "list-web-box-record-counts",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listRecordCountsCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListWebboxRecordCountsRequest](listRecordCountsCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListWebBoxRecordCountsRequest](listRecordCountsCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list-record-counts: %w", err)
 	}
+	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
+	cmd.Flags().Int("max-pages", 0, "Maximum number of pages to fetch when using --all (0 = no limit)")
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Box ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
@@ -56,7 +60,15 @@ func runListRecordCountsCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.ListWebboxRecordCountsRequest](cmd, listRecordCountsCmdMeta, "", "")
+	allPages, _ := flagutil.GetBoolFlag(cmd, "all")
+	maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if maxPages < 0 {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages must be zero or greater"))
+	}
+	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
+	}
+	req, err := flagutil.BuildRequest[operations.ListWebBoxRecordCountsRequest](cmd, listRecordCountsCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -76,19 +88,45 @@ func runListRecordCountsCmd(cmd *cobra.Command, args []string) error {
 	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
 		return err
 	}
+	if allPages && !client.IsDryRun(cmd) {
+		res, err := s.WebBoxes.ListRecordCounts(cmd.Context(), *req, sdkOpts...)
+		if err != nil {
+			return output.Error(cmd, err)
+		}
+		return output.PaginatedResult(cmd, res, "BoxRecordCountsPage", "", maxPages, output.PaginationProbe{
+			Type:        "cursor",
+			CursorKind:  "string",
+			NextCursor:  "$.next_cursor",
+			NextURL:     "",
+			Results:     "",
+			HasLimit:    false,
+			Transformed: false,
+		})
+	}
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.ListRecordCounts(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.ListRecordCounts(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}
+	morePages := output.HasMorePages(res, output.PaginationProbe{
+		Type:       "cursor",
+		CursorKind: "string",
+		NextCursor: "$.next_cursor",
+		NextURL:    "",
+		Results:    "",
+		HasLimit:   false,
+	})
 
 	if err := output.Result(cmd, res); err != nil {
 		return err
+	}
+	if morePages && !client.IsDryRun(cmd) && !output.IsMachineMode(cmd) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or --cursor for manual pagination.")
 	}
 	return nil
 }

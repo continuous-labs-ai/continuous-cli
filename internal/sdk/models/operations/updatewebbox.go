@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateWebboxRequest struct {
+type UpdateWebBoxRequest struct {
 	// Web Box ID.
 	ID   string                         `pathParam:"style=simple,explode=false,name=id"`
 	Body components.UpdateWebBoxRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateWebboxRequest) GetID() string {
+func (u *UpdateWebBoxRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateWebboxRequest) GetBody() components.UpdateWebBoxRequest {
+func (u *UpdateWebBoxRequest) GetBody() components.UpdateWebBoxRequest {
 	if u == nil {
 		return components.UpdateWebBoxRequest{}
 	}
 	return u.Body
 }
 
-type UpdateWebboxResponse struct {
+type UpdateWebBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	WebBox *components.WebBox
 }
 
-func (u UpdateWebboxResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateWebBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateWebboxResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateWebBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateWebboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateWebBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateWebboxResponse) GetWebBox() *components.WebBox {
+func (u *UpdateWebBoxResponse) GetWebBox() *components.WebBox {
 	if u == nil {
 		return nil
 	}

@@ -7,60 +7,60 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CloneApiboxSnapshotRequest struct {
-	// Source Snapshot ID.
+type CloneAPIBoxSnapshotRequest struct {
+	// ID of the Snapshot to clone.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
-	// Optional key for retrying this create safely. A retry with the same key and request returns the original clone; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new clone. Keys are scoped to the target workspace.
+	// Optional key for retrying this clone safely. A retry with the same key and request returns the first clone. The same key with a different request returns 409 idempotency_conflict. Keys are scoped to the target workspace.
 	IdempotencyKey *string                            `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CloneBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (c *CloneApiboxSnapshotRequest) GetID() string {
+func (c *CloneAPIBoxSnapshotRequest) GetID() string {
 	if c == nil {
 		return ""
 	}
 	return c.ID
 }
 
-func (c *CloneApiboxSnapshotRequest) GetIdempotencyKey() *string {
+func (c *CloneAPIBoxSnapshotRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CloneApiboxSnapshotRequest) GetBody() components.CloneBoxSnapshotRequest {
+func (c *CloneAPIBoxSnapshotRequest) GetBody() components.CloneBoxSnapshotRequest {
 	if c == nil {
 		return components.CloneBoxSnapshotRequest{}
 	}
 	return c.Body
 }
 
-type CloneApiboxSnapshotResponse struct {
+type CloneAPIBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Created
 	APIBoxSnapshot *components.APIBoxSnapshot
 }
 
-func (c CloneApiboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (c CloneAPIBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CloneApiboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (c *CloneAPIBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CloneApiboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CloneAPIBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CloneApiboxSnapshotResponse) GetAPIBoxSnapshot() *components.APIBoxSnapshot {
+func (c *CloneAPIBoxSnapshotResponse) GetAPIBoxSnapshot() *components.APIBoxSnapshot {
 	if c == nil {
 		return nil
 	}

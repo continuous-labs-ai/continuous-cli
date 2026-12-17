@@ -7,43 +7,63 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListCloudboxPublicAddressesRequest struct {
+type ListCloudBoxPublicAddressesRequest struct {
 	// Cloud Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
+	// Page size. Values below 1 use 50. Values above 200 use 200.
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
+	// Opaque next_cursor value from a previous page.
+	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 }
 
-func (l *ListCloudboxPublicAddressesRequest) GetID() string {
+func (l *ListCloudBoxPublicAddressesRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-type ListCloudboxPublicAddressesResponse struct {
+func (l *ListCloudBoxPublicAddressesRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListCloudBoxPublicAddressesRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+type ListCloudBoxPublicAddressesResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	ListCloudBoxPublicAddressesResponse *components.ListCloudBoxPublicAddressesResponse
+
+	Next func() (*ListCloudBoxPublicAddressesResponse, error)
 }
 
-func (l ListCloudboxPublicAddressesResponse) MarshalJSON() ([]byte, error) {
+func (l ListCloudBoxPublicAddressesResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListCloudboxPublicAddressesResponse) UnmarshalJSON(data []byte) error {
+func (l *ListCloudBoxPublicAddressesResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListCloudboxPublicAddressesResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListCloudBoxPublicAddressesResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListCloudboxPublicAddressesResponse) GetListCloudBoxPublicAddressesResponse() *components.ListCloudBoxPublicAddressesResponse {
+func (l *ListCloudBoxPublicAddressesResponse) GetListCloudBoxPublicAddressesResponse() *components.ListCloudBoxPublicAddressesResponse {
 	if l == nil {
 		return nil
 	}

@@ -16,10 +16,10 @@ import (
 var listCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "status", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"starting", "running", "stopping", "stopped"}, Description: "Only Web Boxes with this status. (options: starting, running, stopping, stopped)"},
 	{FlagName: "snapshot-id", FieldPath: "SnapshotID", Kind: flagutil.FlagKindString, Optional: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Only Web Boxes started from this Snapshot."},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Metadata", Kind: flagutil.FlagKindString, Optional: true, Description: "Only Web Boxes whose metadata contains this JSON object, for example {\"team\":\"payments\"}. A key matches when its value is equal; a nested object matches when it contains the given keys."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `queryParam:"style=deepObject,explode=true,name=metadata"`, Description: "Only Web Boxes whose metadata has each given key with the given value, for example metadata[team]=payments."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
-	{FlagName: "deleted", FieldPath: "Deleted", Kind: flagutil.FlagKindBool, Optional: true, Description: "List only the Web Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted."},
+	{FlagName: "deleted", FieldPath: "Deleted", Kind: flagutil.FlagKindBool, Optional: true, Description: "List only the Web Boxes deleted in the last 14 days, in place of those not deleted."},
 }
 
 // initListCmd initializes the list command.
@@ -27,16 +27,16 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List Web Boxes",
-		Long:    "Returns the workspace's Web Boxes, newest first. Results can be filtered by status and Snapshot. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead.",
-		Example: "  continuous webboxes list",
+		Long:    "Returns the workspace's Web Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead, each with the status deleted.",
+		Example: "  continuous web-boxes list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-webboxes",
+			"speakeasy_operation": "list-web-boxes",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListWebboxesRequest](listCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListWebBoxesRequest](listCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list: %w", err)
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
@@ -58,7 +58,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
 		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
-	req, err := flagutil.BuildRequest[operations.ListWebboxesRequest](cmd, listCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.ListWebBoxesRequest](cmd, listCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -79,7 +79,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if allPages && !client.IsDryRun(cmd) {
-		res, err := s.Webboxes.List(cmd.Context(), req, sdkOpts...)
+		res, err := s.WebBoxes.List(cmd.Context(), req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
@@ -98,7 +98,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.List(cmd.Context(), req, sdkOpts...)
+	res, err := s.WebBoxes.List(cmd.Context(), req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateCloudboxSnapshotRequest struct {
+type UpdateCloudBoxSnapshotRequest struct {
 	// Snapshot ID.
-	ID   string                                   `pathParam:"style=simple,explode=false,name=id"`
-	Body components.UpdateCloudBoxSnapshotRequest `request:"mediaType=application/json"`
+	ID   string                              `pathParam:"style=simple,explode=false,name=id"`
+	Body components.UpdateBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateCloudboxSnapshotRequest) GetID() string {
+func (u *UpdateCloudBoxSnapshotRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateCloudboxSnapshotRequest) GetBody() components.UpdateCloudBoxSnapshotRequest {
+func (u *UpdateCloudBoxSnapshotRequest) GetBody() components.UpdateBoxSnapshotRequest {
 	if u == nil {
-		return components.UpdateCloudBoxSnapshotRequest{}
+		return components.UpdateBoxSnapshotRequest{}
 	}
 	return u.Body
 }
 
-type UpdateCloudboxSnapshotResponse struct {
+type UpdateCloudBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	CloudBoxSnapshot *components.CloudBoxSnapshot
 }
 
-func (u UpdateCloudboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateCloudBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateCloudboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateCloudBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateCloudboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateCloudBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateCloudboxSnapshotResponse) GetCloudBoxSnapshot() *components.CloudBoxSnapshot {
+func (u *UpdateCloudBoxSnapshotResponse) GetCloudBoxSnapshot() *components.CloudBoxSnapshot {
 	if u == nil {
 		return nil
 	}

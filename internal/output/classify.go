@@ -82,7 +82,7 @@ const dryRunValidationHint = "Use --dry-run to preview the request and check par
 
 var builtinTypeHints = map[ErrorType][]string{
 	ErrorTypeAuthentication: {
-		"Set CONTINUOUS_API_KEY_AUTH (or use --api-key-auth)",
+		"Set CONTINUOUS_API_KEY (or use --api-key)",
 		fmt.Sprintf("Run '%s whoami' to check current authentication status", cliName),
 	},
 	ErrorTypeAuthorization: {

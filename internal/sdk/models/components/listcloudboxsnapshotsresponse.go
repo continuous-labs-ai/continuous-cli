@@ -3,10 +3,17 @@
 package components
 
 type ListCloudBoxSnapshotsResponse struct {
+	// Snapshots in this page.
+	Data []CloudBoxSnapshot `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
-	// Snapshots in this page, newest first.
-	Snapshots []CloudBoxSnapshot `json:"snapshots"`
+}
+
+func (l *ListCloudBoxSnapshotsResponse) GetData() []CloudBoxSnapshot {
+	if l == nil {
+		return []CloudBoxSnapshot{}
+	}
+	return l.Data
 }
 
 func (l *ListCloudBoxSnapshotsResponse) GetNextCursor() *string {
@@ -14,11 +21,4 @@ func (l *ListCloudBoxSnapshotsResponse) GetNextCursor() *string {
 		return nil
 	}
 	return l.NextCursor
-}
-
-func (l *ListCloudBoxSnapshotsResponse) GetSnapshots() []CloudBoxSnapshot {
-	if l == nil {
-		return []CloudBoxSnapshot{}
-	}
-	return l.Snapshots
 }

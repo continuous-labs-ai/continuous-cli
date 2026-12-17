@@ -23,16 +23,16 @@ func initStopCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "stop [id]",
 		Short:   "Stop Cloud Box",
-		Long:    "Saves the Cloud Box's state, after which it no longer counts toward the workspace's limit of running Cloud Boxes. The response returns once the stop is accepted, with status stopping; read the Cloud Box until it is stopped. A Cloud Box whose state cannot be saved returns to its earlier status. Stopping a stopping or stopped Cloud Box returns it unchanged. A starting Cloud Box answers 409 cloudbox_starting; delete it to cut its start short.",
-		Example: "  continuous cloudboxes stop --id <id>",
+		Long:    "Stops a running Cloud Box and returns it stopped, with its connection: its state is saved and its runtime released, after which it no longer counts toward the workspace's limit of running Cloud Boxes. A stopped Cloud Box is returned as it is, and a stopping one once it is stopped. A starting Cloud Box returns 409 box_starting. One that is still stopping after about 60 seconds returns 409 box_stopping; send the request again to wait for it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStopCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "stop-cloudbox",
+			"speakeasy_operation": "stop-cloud-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, stopCmdMeta)
-	if err := flagutil.ValidateMeta[operations.StopCloudboxRequest](stopCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.StopCloudBoxRequest](stopCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for stop: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Cloud Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runStopCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.StopCloudboxRequest](cmd, stopCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.StopCloudBoxRequest](cmd, stopCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runStopCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Cloudboxes.Stop(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxes.Stop(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

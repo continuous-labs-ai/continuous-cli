@@ -15,9 +15,9 @@ import (
 )
 
 var updateCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box Snapshot ID. [required]"},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer JSON metadata, up to 16 KiB and 64 nesting levels, or null to clear it."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, HasMaxLength: true, MaxLength: 128, Description: "New Snapshot name."},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Snapshot ID. [required]"},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer metadata, or null to clear it. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all."},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, HasMaxLength: true, MaxLength: 128, Description: "New name."},
 }
 
 // initUpdateCmd initializes the update command.
@@ -25,16 +25,16 @@ func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update Web Box Snapshot",
-		Long:    "Renames a Web Box Snapshot or replaces its metadata. Omitted fields keep their current values. The built app does not change. Catalog Snapshots cannot be updated.",
-		Example: "  continuous webbox-snapshots update --id <id>",
+		Long:    "Renames a Web Box Snapshot or replaces its metadata. Omitted fields keep their current values. What the Snapshot serves does not change. Catalog Snapshots cannot be updated.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runUpdateCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "update-webbox-snapshot",
+			"speakeasy_operation": "update-web-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, updateCmdMeta)
-	if err := flagutil.ValidateMeta[operations.UpdateWebboxSnapshotRequest](updateCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.UpdateWebBoxSnapshotRequest](updateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for update: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -45,11 +45,11 @@ func initUpdateCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
 	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "id", Summary: "Web Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+		{Name: "id", Summary: "Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
 	}}); err != nil {
 		return fmt.Errorf("declare interactive arguments for update: %w", err)
 	}
@@ -63,12 +63,12 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-webbox-snapshot")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-web-box-snapshot")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.UpdateWebboxSnapshotRequest](cmd, updateCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.UpdateWebBoxSnapshotRequest](cmd, updateCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -93,7 +93,7 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.WebboxSnapshots.Update(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxSnapshots.Update(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

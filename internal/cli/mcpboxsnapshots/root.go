@@ -7,11 +7,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitMcpboxSnapshotsRoot(parent *cobra.Command) error {
-	var McpboxSnapshotsCmd = &cobra.Command{
-		Use:         "mcpbox-snapshots",
-		Short:       "Build MCP Box Snapshots of an MCP server's tools against a ready API Box Snapshot",
-		Long:        "Build MCP Box Snapshots of an MCP server's tools against a ready API Box Snapshot. MCP Boxes serve a ready Snapshot.",
+func InitMcpBoxSnapshotsRoot(parent *cobra.Command) error {
+	var McpBoxSnapshotsCmd = &cobra.Command{
+		Use:         "mcp-box-snapshots",
+		Short:       "MCP Box Snapshots are what MCP Boxes start from: the catalog's, a build's, or a saved MCP Box",
+		Long:        "MCP Box Snapshots are what MCP Boxes start from: the catalog's, a build's, or a saved MCP Box.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -20,45 +20,29 @@ func InitMcpboxSnapshotsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"ms"},
+		Aliases: []string{"mbs"},
 	}
 
-	if err := initListCmd(McpboxSnapshotsCmd); err != nil {
+	if err := initListCmd(McpBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(McpboxSnapshotsCmd); err != nil {
+	if err := initDeleteCmd(McpBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(McpboxSnapshotsCmd); err != nil {
+	if err := initGetCmd(McpBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(McpboxSnapshotsCmd); err != nil {
+	if err := initUpdateCmd(McpBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(McpboxSnapshotsCmd); err != nil {
+	if err := initCloneCmd(McpBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCancelCmd(McpboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initCloneCmd(McpboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initPauseCmd(McpboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initResumeCmd(McpboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	parent.AddCommand(McpboxSnapshotsCmd)
+	parent.AddCommand(McpBoxSnapshotsCmd)
 	return nil
 }

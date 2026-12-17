@@ -7,9 +7,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitCloudboxesRoot(parent *cobra.Command) error {
-	var CloudboxesCmd = &cobra.Command{
-		Use:         "cloudboxes",
+func InitCloudBoxesRoot(parent *cobra.Command) error {
+	var CloudBoxesCmd = &cobra.Command{
+		Use:         "cloud-boxes",
 		Short:       "Create Cloud Boxes from Cloud Box Snapshots",
 		Long:        "Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.",
 		Args:        cobra.NoArgs,
@@ -20,44 +20,45 @@ func InitCloudboxesRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
+		Aliases: []string{"cb"},
 	}
 
-	if err := initListCmd(CloudboxesCmd); err != nil {
+	if err := initListCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(CloudboxesCmd); err != nil {
+	if err := initCreateCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(CloudboxesCmd); err != nil {
+	if err := initDeleteCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(CloudboxesCmd); err != nil {
+	if err := initGetCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(CloudboxesCmd); err != nil {
+	if err := initUpdateCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListPublicAddressesCmd(CloudboxesCmd); err != nil {
+	if err := initListPublicAddressesCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initSaveSnapshotCmd(CloudboxesCmd); err != nil {
+	if err := initSaveCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStartCmd(CloudboxesCmd); err != nil {
+	if err := initStartCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStopCmd(CloudboxesCmd); err != nil {
+	if err := initStopCmd(CloudBoxesCmd); err != nil {
 		return err
 	}
 
-	parent.AddCommand(CloudboxesCmd)
+	parent.AddCommand(CloudBoxesCmd)
 	return nil
 }

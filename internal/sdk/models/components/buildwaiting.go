@@ -7,15 +7,15 @@ import (
 	"time"
 )
 
-// BuildWaitingType - live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
+// BuildWaitingType - paused after a pause; live_credentials until the credentials credential_ids names are refreshed; live_rate_limit until the live system's rate limit resets; unavailable until a service the build could not reach is back; time_limit until a resume adds time with add_seconds.
 type BuildWaitingType string
 
 const (
+	BuildWaitingTypePaused          BuildWaitingType = "paused"
 	BuildWaitingTypeLiveCredentials BuildWaitingType = "live_credentials"
 	BuildWaitingTypeLiveRateLimit   BuildWaitingType = "live_rate_limit"
 	BuildWaitingTypeUnavailable     BuildWaitingType = "unavailable"
 	BuildWaitingTypeTimeLimit       BuildWaitingType = "time_limit"
-	BuildWaitingTypePaused          BuildWaitingType = "paused"
 )
 
 func (e BuildWaitingType) ToPointer() *BuildWaitingType {
@@ -26,7 +26,7 @@ func (e BuildWaitingType) ToPointer() *BuildWaitingType {
 func (e *BuildWaitingType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "live_credentials", "live_rate_limit", "unavailable", "time_limit", "paused":
+		case "paused", "live_credentials", "live_rate_limit", "unavailable", "time_limit":
 			return true
 		}
 	}
@@ -34,18 +34,14 @@ func (e *BuildWaitingType) IsExact() bool {
 }
 
 type BuildWaiting struct {
-	// The credentials to refresh with PATCH /v1/credentials/{id} before resuming the build. Empty for live_rate_limit, unavailable, time_limit and paused.
+	// The credentials to refresh before resuming, or empty.
 	CredentialIds []string `json:"credential_ids"`
-	// When the wait ends, 7 days after it began: a build not resumed by then fails with error code live_credential_rejected for live_credentials, live_rate_limited for live_rate_limit, build_failed with reason service_unavailable for unavailable, build_failed with reason time_limit for time_limit, or build_failed with reason build_failed for paused. The wait does not count toward the build's time limit.
+	// When the build fails unless it is resumed or canceled first.
 	Deadline time.Time `json:"deadline"`
-	// Why the build waits: for live_credentials, the status and detail of the live reply that rejected the build's credentials; for live_rate_limit, of the reply that rate limited its calls; for unavailable, what the build could not reach. It is written for debugging; user_message is the message for the requester.
-	Reason string `json:"reason"`
-	// When the build started waiting.
-	Since time.Time `json:"since"`
-	// live_credentials while the build waits for the credentials it names to be refreshed; live_rate_limit while it waits for the live system's rate limit to reset; unavailable while it waits for a service it could not reach, such as its live system or its model or sandbox provider; time_limit while it waits for a resume that adds time with add_seconds; paused while it waits for a resume after its resource's pause operation.
+	// Safe human-readable detail on the wait and what to do.
+	Detail string `json:"detail"`
+	// paused after a pause; live_credentials until the credentials credential_ids names are refreshed; live_rate_limit until the live system's rate limit resets; unavailable until a service the build could not reach is back; time_limit until a resume adds time with add_seconds.
 	Type BuildWaitingType `json:"type"`
-	// One or two plain sentences for the requester on why the build waits and what to do, from the build's agent or the platform. Null for a wait from before builds wrote them, or one the agent reported without them. At most 4096 UTF-8 bytes.
-	UserMessage *string `json:"user_message"`
 }
 
 func (b BuildWaiting) MarshalJSON() ([]byte, error) {
@@ -73,18 +69,11 @@ func (b *BuildWaiting) GetDeadline() time.Time {
 	return b.Deadline
 }
 
-func (b *BuildWaiting) GetReason() string {
+func (b *BuildWaiting) GetDetail() string {
 	if b == nil {
 		return ""
 	}
-	return b.Reason
-}
-
-func (b *BuildWaiting) GetSince() time.Time {
-	if b == nil {
-		return time.Time{}
-	}
-	return b.Since
+	return b.Detail
 }
 
 func (b *BuildWaiting) GetType() BuildWaitingType {
@@ -92,11 +81,4 @@ func (b *BuildWaiting) GetType() BuildWaitingType {
 		return BuildWaitingType("")
 	}
 	return b.Type
-}
-
-func (b *BuildWaiting) GetUserMessage() *string {
-	if b == nil {
-		return nil
-	}
-	return b.UserMessage
 }

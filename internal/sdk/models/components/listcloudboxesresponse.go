@@ -3,17 +3,17 @@
 package components
 
 type ListCloudBoxesResponse struct {
-	// Cloud Boxes in this page, newest first.
-	Cloudboxes []CloudBox `json:"cloudboxes"`
+	// Cloud Boxes in this page.
+	Data []CloudBox `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListCloudBoxesResponse) GetCloudboxes() []CloudBox {
+func (l *ListCloudBoxesResponse) GetData() []CloudBox {
 	if l == nil {
 		return []CloudBox{}
 	}
-	return l.Cloudboxes
+	return l.Data
 }
 
 func (l *ListCloudBoxesResponse) GetNextCursor() *string {

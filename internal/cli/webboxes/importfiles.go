@@ -16,6 +16,7 @@ import (
 
 var importFilesCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Box ID. [required]"},
+	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this import safely. A retry with the same key and request returns what the first import wrote without importing again, and waits for it while it runs. The same key with a different request returns 409 idempotency_conflict."},
 	{FlagName: "files", Shorthand: "f", FieldPath: "Body.Files", Kind: flagutil.FlagKindJSON, Required: true, Annotations: `json:"files"`, Description: "The files to store, each with the SHA-256 of its bytes. (JSON array) [required]"},
 }
 
@@ -24,17 +25,17 @@ func initImportFilesCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "import-files [id]",
 		Short:   "Import Web Box files",
-		Long:    "Stores files on a running Web Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the Web Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. It returns 409 webbox_stopped while the Web Box is not running, 409 webbox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 webbox_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the Web Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the Web Box's limits, and 413 payload_too_large for a request over 16 MiB.",
-		Example: "  continuous webboxes import-files --id <id> --files '[]'",
+		Long:    "Stores files on a running Web Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the Web Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 box_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the Web Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the Web Box's limits, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for a request over 16 MiB.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runImportFilesCmd,
 		Aliases: []string{"if"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "import-webbox-files",
+			"speakeasy_operation": "import-web-box-files",
 		},
 	}
 	flagutil.RegisterFlags(cmd, importFilesCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ImportWebboxFilesRequest](importFilesCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ImportWebBoxFilesRequest](importFilesCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for import-files: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -63,12 +64,12 @@ func runImportFilesCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "import-webbox-files")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "import-web-box-files")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.ImportWebboxFilesRequest](cmd, importFilesCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.ImportWebBoxFilesRequest](cmd, importFilesCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -93,7 +94,7 @@ func runImportFilesCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.ImportFiles(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.ImportFiles(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

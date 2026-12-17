@@ -2,108 +2,54 @@
 
 package components
 
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
-)
-
+// CloudBoxConnectionType - How a client connects: with an AWS SDK or CLI.
 type CloudBoxConnectionType string
 
 const (
-	CloudBoxConnectionTypeAws     CloudBoxConnectionType = "aws"
-	CloudBoxConnectionTypeUnknown CloudBoxConnectionType = "UNKNOWN"
+	CloudBoxConnectionTypeAws CloudBoxConnectionType = "aws"
 )
 
+func (e CloudBoxConnectionType) ToPointer() *CloudBoxConnectionType {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *CloudBoxConnectionType) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "aws":
+			return true
+		}
+	}
+	return false
+}
+
 type CloudBoxConnection struct {
-	CloudBoxConnectionAWS *CloudBoxConnectionAWS `queryParam:"inline" union:"member"`
-	UnknownRaw            json.RawMessage        `json:"-" union:"unknown"`
-
-	Type CloudBoxConnectionType
+	// Opens the Cloud Box's web console in a browser.
+	ConsoleURL string `json:"console_url"`
+	// Environment variables ready to export: the endpoint, region and the Cloud Box's credential.
+	Env map[string]string `json:"env"`
+	// How a client connects: with an AWS SDK or CLI.
+	Type CloudBoxConnectionType `json:"type"`
 }
 
-func CreateCloudBoxConnectionAws(aws CloudBoxConnectionAWS) CloudBoxConnection {
-	typ := CloudBoxConnectionTypeAws
-
-	typStr := CloudBoxConnectionAWSType(typ)
-	aws.Type = typStr
-
-	return CloudBoxConnection{
-		CloudBoxConnectionAWS: &aws,
-		Type:                  typ,
+func (c *CloudBoxConnection) GetConsoleURL() string {
+	if c == nil {
+		return ""
 	}
+	return c.ConsoleURL
 }
 
-func CreateCloudBoxConnectionUnknown(raw json.RawMessage) CloudBoxConnection {
-	return CloudBoxConnection{
-		UnknownRaw: raw,
-		Type:       CloudBoxConnectionTypeUnknown,
+func (c *CloudBoxConnection) GetEnv() map[string]string {
+	if c == nil {
+		return map[string]string{}
 	}
+	return c.Env
 }
 
-func (u CloudBoxConnection) GetUnknownRaw() json.RawMessage {
-	return u.UnknownRaw
-}
-
-func (u CloudBoxConnection) IsUnknown() bool {
-	return u.Type == CloudBoxConnectionTypeUnknown
-}
-
-func (u *CloudBoxConnection) UnmarshalJSON(data []byte) (err error) {
-	previous := *u
-	*u = CloudBoxConnection{}
-	defer func() {
-		if err != nil {
-			*u = previous
-		}
-	}()
-
-	type discriminator struct {
-		Type string `json:"type"`
+func (c *CloudBoxConnection) GetType() CloudBoxConnectionType {
+	if c == nil {
+		return CloudBoxConnectionType("")
 	}
-
-	dis := new(discriminator)
-	if err := json.Unmarshal(data, &dis); err != nil {
-		var syntaxErr *json.SyntaxError
-		if errors.As(err, &syntaxErr) {
-			return fmt.Errorf("could not unmarshal discriminator: %w", err)
-		}
-		u.UnknownRaw = json.RawMessage(data)
-		u.Type = CloudBoxConnectionTypeUnknown
-		return nil
-	}
-	if dis == nil {
-		u.UnknownRaw = json.RawMessage(data)
-		u.Type = CloudBoxConnectionTypeUnknown
-		return nil
-	}
-
-	switch dis.Type {
-	case "aws":
-		cloudBoxConnectionAWS := new(CloudBoxConnectionAWS)
-		if err := utils.UnmarshalJSON(data, &cloudBoxConnectionAWS, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (Type == aws) type CloudBoxConnectionAWS within CloudBoxConnection: %w", string(data), err)
-		}
-
-		u.CloudBoxConnectionAWS = cloudBoxConnectionAWS
-		u.Type = CloudBoxConnectionTypeAws
-		return nil
-	default:
-		u.UnknownRaw = json.RawMessage(data)
-		u.Type = CloudBoxConnectionTypeUnknown
-		return nil
-	}
-
-}
-
-func (u CloudBoxConnection) MarshalJSON() ([]byte, error) {
-	if u.CloudBoxConnectionAWS != nil {
-		return utils.MarshalJSON(u.CloudBoxConnectionAWS, "", true)
-	}
-
-	if u.UnknownRaw != nil {
-		return json.RawMessage(u.UnknownRaw), nil
-	}
-	return nil, errors.New("could not marshal union type CloudBoxConnection: all fields are null")
+	return c.Type
 }

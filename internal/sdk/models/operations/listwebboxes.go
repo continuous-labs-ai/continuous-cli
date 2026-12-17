@@ -3,129 +3,130 @@
 package operations
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// ListWebboxesStatus - Only Web Boxes with this status.
-type ListWebboxesStatus string
+// ListWebBoxesStatus - Only Web Boxes with this status.
+type ListWebBoxesStatus string
 
 const (
-	ListWebboxesStatusStarting ListWebboxesStatus = "starting"
-	ListWebboxesStatusRunning  ListWebboxesStatus = "running"
-	ListWebboxesStatusStopping ListWebboxesStatus = "stopping"
-	ListWebboxesStatusStopped  ListWebboxesStatus = "stopped"
+	ListWebBoxesStatusStarting ListWebBoxesStatus = "starting"
+	ListWebBoxesStatusRunning  ListWebBoxesStatus = "running"
+	ListWebBoxesStatusStopping ListWebBoxesStatus = "stopping"
+	ListWebBoxesStatusStopped  ListWebBoxesStatus = "stopped"
 )
 
-func (e ListWebboxesStatus) ToPointer() *ListWebboxesStatus {
+func (e ListWebBoxesStatus) ToPointer() *ListWebBoxesStatus {
 	return &e
 }
-func (e *ListWebboxesStatus) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ListWebBoxesStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "starting", "running", "stopping", "stopped":
+			return true
+		}
 	}
-	switch v {
-	case "starting":
-		fallthrough
-	case "running":
-		fallthrough
-	case "stopping":
-		fallthrough
-	case "stopped":
-		*e = ListWebboxesStatus(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for ListWebboxesStatus: %v", v)
-	}
+	return false
 }
 
-type ListWebboxesRequest struct {
+type ListWebBoxesRequest struct {
 	// Only Web Boxes with this status.
-	Status *ListWebboxesStatus `queryParam:"style=form,explode=false,name=status"`
+	Status *ListWebBoxesStatus `queryParam:"style=form,explode=false,name=status"`
 	// Only Web Boxes started from this Snapshot.
 	SnapshotID *string `queryParam:"style=form,explode=false,name=snapshot_id"`
-	// Only Web Boxes whose metadata contains this JSON object, for example {"team":"payments"}. A key matches when its value is equal; a nested object matches when it contains the given keys.
-	Metadata *string `queryParam:"style=form,explode=false,name=metadata"`
+	// Only Web Boxes whose metadata has each given key with the given value, for example metadata[team]=payments.
+	Metadata map[string]string `queryParam:"style=deepObject,explode=true,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
-	// List only the Web Boxes deleted in the last 14 days, each with when it was deleted, in place of those not deleted.
+	// List only the Web Boxes deleted in the last 14 days, in place of those not deleted.
 	Deleted *bool `queryParam:"style=form,explode=false,name=deleted"`
 }
 
-func (l *ListWebboxesRequest) GetStatus() *ListWebboxesStatus {
-	if l == nil {
-		return nil
-	}
-	return l.Status
-}
-
-func (l *ListWebboxesRequest) GetSnapshotID() *string {
-	if l == nil {
-		return nil
-	}
-	return l.SnapshotID
-}
-
-func (l *ListWebboxesRequest) GetMetadata() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Metadata
-}
-
-func (l *ListWebboxesRequest) GetLimit() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.Limit
-}
-
-func (l *ListWebboxesRequest) GetCursor() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Cursor
-}
-
-func (l *ListWebboxesRequest) GetDeleted() *bool {
-	if l == nil {
-		return nil
-	}
-	return l.Deleted
-}
-
-type ListWebboxesResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	ListWebBoxesResponse *components.ListWebBoxesResponse
-
-	Next func() (*ListWebboxesResponse, error)
-}
-
-func (l ListWebboxesResponse) MarshalJSON() ([]byte, error) {
+func (l ListWebBoxesRequest) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListWebboxesResponse) UnmarshalJSON(data []byte) error {
+func (l *ListWebBoxesRequest) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListWebboxesResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListWebBoxesRequest) GetStatus() *ListWebBoxesStatus {
+	if l == nil {
+		return nil
+	}
+	return l.Status
+}
+
+func (l *ListWebBoxesRequest) GetSnapshotID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SnapshotID
+}
+
+func (l *ListWebBoxesRequest) GetMetadata() map[string]string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
+}
+
+func (l *ListWebBoxesRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListWebBoxesRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+func (l *ListWebBoxesRequest) GetDeleted() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Deleted
+}
+
+type ListWebBoxesResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	ListWebBoxesResponse *components.ListWebBoxesResponse
+
+	Next func() (*ListWebBoxesResponse, error)
+}
+
+func (l ListWebBoxesResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(l, "", false)
+}
+
+func (l *ListWebBoxesResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (l *ListWebBoxesResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListWebboxesResponse) GetListWebBoxesResponse() *components.ListWebBoxesResponse {
+func (l *ListWebBoxesResponse) GetListWebBoxesResponse() *components.ListWebBoxesResponse {
 	if l == nil {
 		return nil
 	}

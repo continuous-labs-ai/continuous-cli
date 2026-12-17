@@ -7,45 +7,65 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListApiboxRecordCountsRequest struct {
+type ListAPIBoxRecordCountsRequest struct {
 	// Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
+	// Opaque next_cursor value from a previous page.
+	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
+	// Page size. Values below 1 use 50. Values above 200 use 200.
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
-func (l *ListApiboxRecordCountsRequest) GetID() string {
+func (l *ListAPIBoxRecordCountsRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-type ListApiboxRecordCountsResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	BoxRecordCounts *components.BoxRecordCounts
+func (l *ListAPIBoxRecordCountsRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
 }
 
-func (l ListApiboxRecordCountsResponse) MarshalJSON() ([]byte, error) {
+func (l *ListAPIBoxRecordCountsRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+type ListAPIBoxRecordCountsResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	BoxRecordCountsPage *components.BoxRecordCountsPage
+
+	Next func() (*ListAPIBoxRecordCountsResponse, error)
+}
+
+func (l ListAPIBoxRecordCountsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListApiboxRecordCountsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListAPIBoxRecordCountsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListApiboxRecordCountsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListAPIBoxRecordCountsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListApiboxRecordCountsResponse) GetBoxRecordCounts() *components.BoxRecordCounts {
+func (l *ListAPIBoxRecordCountsResponse) GetBoxRecordCountsPage() *components.BoxRecordCountsPage {
 	if l == nil {
 		return nil
 	}
-	return l.BoxRecordCounts
+	return l.BoxRecordCountsPage
 }

@@ -3,13 +3,22 @@
 package components
 
 type ListCloudBoxPublicAddressesResponse struct {
-	// The Cloud Box's internet-facing resources' addresses, sorted by route. Empty where the API serves no public addresses.
-	PublicAddresses []CloudBoxPublicAddress `json:"public_addresses"`
+	// Public addresses in this page.
+	Data []CloudBoxPublicAddress `json:"data"`
+	// Cursor for the next page, or null.
+	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListCloudBoxPublicAddressesResponse) GetPublicAddresses() []CloudBoxPublicAddress {
+func (l *ListCloudBoxPublicAddressesResponse) GetData() []CloudBoxPublicAddress {
 	if l == nil {
 		return []CloudBoxPublicAddress{}
 	}
-	return l.PublicAddresses
+	return l.Data
+}
+
+func (l *ListCloudBoxPublicAddressesResponse) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
 }

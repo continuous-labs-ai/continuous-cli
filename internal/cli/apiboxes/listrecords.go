@@ -26,17 +26,17 @@ func initListRecordsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-records [id]",
 		Short:   "List API Box records",
-		Long:    "Lists the records of one entity of a running API Box's model, in key order. Each record has the entity's fields. It returns 409 apibox_stopped while the API Box is not running, and 409 apibox_rebuild_required when its Snapshot was built before the data model.",
-		Example: "  continuous apiboxes list-records --id <id> --entity <value>",
+		Long:    "Lists the records of one entity of a running API Box's model, in key order. Each record has the entity's fields. It returns 409 box_stopped or box_starting while the API Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListRecordsCmd,
 		Aliases: []string{"lr"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-apibox-records",
+			"speakeasy_operation": "list-api-box-records",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listRecordsCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListApiboxRecordsRequest](listRecordsCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListAPIBoxRecordsRequest](listRecordsCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list-records: %w", err)
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
@@ -69,7 +69,7 @@ func runListRecordsCmd(cmd *cobra.Command, args []string) error {
 	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
 		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
-	req, err := flagutil.BuildRequest[operations.ListApiboxRecordsRequest](cmd, listRecordsCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.ListAPIBoxRecordsRequest](cmd, listRecordsCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -90,11 +90,11 @@ func runListRecordsCmd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if allPages && !client.IsDryRun(cmd) {
-		res, err := s.Apiboxes.ListRecords(cmd.Context(), *req, sdkOpts...)
+		res, err := s.APIBoxes.ListRecords(cmd.Context(), *req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
-		return output.PaginatedResult(cmd, res, "ListBoxRecordsResponse", "", maxPages, output.PaginationProbe{
+		return output.PaginatedResult(cmd, res, "BoxRecordsPage", "", maxPages, output.PaginationProbe{
 			Type:        "cursor",
 			CursorKind:  "string",
 			NextCursor:  "$.next_cursor",
@@ -109,7 +109,7 @@ func runListRecordsCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Apiboxes.ListRecords(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxes.ListRecords(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

@@ -47,8 +47,8 @@ func runWhoamiCmd(cmd *cobra.Command, args []string) error {
 		}
 		credentials := map[string]any{}
 		{
-			value, source := config.ResolveRequestSecurityCredential(cmd, "api-key-auth")
-			credentials["api-key-auth"] = map[string]any{"source": source, "value": maskSecret(value)}
+			value, source := config.ResolveRequestSecurityCredential(cmd, "api-key")
+			credentials["api-key"] = map[string]any{"source": source, "value": maskSecret(value)}
 		}
 		info["credentials"] = credentials
 
@@ -70,8 +70,8 @@ func runWhoamiCmd(cmd *cobra.Command, args []string) error {
 
 	// Use a Continuous API key. Send it in the Authorization header as a Bearer token.
 	{
-		value, source := config.ResolveRequestSecurityCredential(cmd, "api-key-auth")
-		fmt.Fprintf(out, "  --%-25s [%-7s] %s\n", "api-key-auth", source, maskSecret(value))
+		value, source := config.ResolveRequestSecurityCredential(cmd, "api-key")
+		fmt.Fprintf(out, "  --%-25s [%-7s] %s\n", "api-key", source, maskSecret(value))
 	}
 
 	fmt.Fprintln(out)

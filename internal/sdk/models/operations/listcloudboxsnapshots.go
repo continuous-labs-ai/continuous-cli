@@ -7,45 +7,20 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-// ListCloudboxSnapshotsStatus - Optional status filter.
-type ListCloudboxSnapshotsStatus string
+// ListCloudBoxSnapshotsSource - Only Snapshots with this source.
+type ListCloudBoxSnapshotsSource string
 
 const (
-	ListCloudboxSnapshotsStatusCreating    ListCloudboxSnapshotsStatus = "creating"
-	ListCloudboxSnapshotsStatusReady       ListCloudboxSnapshotsStatus = "ready"
-	ListCloudboxSnapshotsStatusFailed      ListCloudboxSnapshotsStatus = "failed"
-	ListCloudboxSnapshotsStatusUnavailable ListCloudboxSnapshotsStatus = "unavailable"
+	ListCloudBoxSnapshotsSourceCatalog ListCloudBoxSnapshotsSource = "catalog"
+	ListCloudBoxSnapshotsSourceBox     ListCloudBoxSnapshotsSource = "box"
 )
 
-func (e ListCloudboxSnapshotsStatus) ToPointer() *ListCloudboxSnapshotsStatus {
+func (e ListCloudBoxSnapshotsSource) ToPointer() *ListCloudBoxSnapshotsSource {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *ListCloudboxSnapshotsStatus) IsExact() bool {
-	if e != nil {
-		switch *e {
-		case "creating", "ready", "failed", "unavailable":
-			return true
-		}
-	}
-	return false
-}
-
-// ListCloudboxSnapshotsSource - Optional source filter.
-type ListCloudboxSnapshotsSource string
-
-const (
-	ListCloudboxSnapshotsSourceCatalog ListCloudboxSnapshotsSource = "catalog"
-	ListCloudboxSnapshotsSourceBox     ListCloudboxSnapshotsSource = "box"
-)
-
-func (e ListCloudboxSnapshotsSource) ToPointer() *ListCloudboxSnapshotsSource {
-	return &e
-}
-
-// IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *ListCloudboxSnapshotsSource) IsExact() bool {
+func (e *ListCloudBoxSnapshotsSource) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "catalog", "box":
@@ -55,90 +30,92 @@ func (e *ListCloudboxSnapshotsSource) IsExact() bool {
 	return false
 }
 
-type ListCloudboxSnapshotsRequest struct {
-	// Optional filter for the Snapshots saved from this Cloud Box.
+type ListCloudBoxSnapshotsRequest struct {
+	// Only Snapshots with this source.
+	Source *ListCloudBoxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
+	// Only the Snapshots saved from this Cloud Box.
 	SourceBoxID *string `queryParam:"style=form,explode=false,name=source_box_id"`
-	// Optional status filter.
-	Status *ListCloudboxSnapshotsStatus `queryParam:"style=form,explode=false,name=status"`
-	// Optional source filter.
-	Source *ListCloudboxSnapshotsSource `queryParam:"style=form,explode=false,name=source"`
-	// Only Snapshots whose metadata contains this JSON object, for example {"commit":"4f2a9c1"}. A key matches when its value is equal; a nested object matches when it contains the given keys.
-	Metadata *string `queryParam:"style=form,explode=false,name=metadata"`
+	// Only Snapshots whose metadata has each given key with the given value, for example metadata[team]=payments.
+	Metadata map[string]string `queryParam:"style=deepObject,explode=true,name=metadata"`
 	// Page size. Values below 1 use 50. Values above 200 use 200.
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
 }
 
-func (l *ListCloudboxSnapshotsRequest) GetSourceBoxID() *string {
-	if l == nil {
-		return nil
-	}
-	return l.SourceBoxID
-}
-
-func (l *ListCloudboxSnapshotsRequest) GetStatus() *ListCloudboxSnapshotsStatus {
-	if l == nil {
-		return nil
-	}
-	return l.Status
-}
-
-func (l *ListCloudboxSnapshotsRequest) GetSource() *ListCloudboxSnapshotsSource {
-	if l == nil {
-		return nil
-	}
-	return l.Source
-}
-
-func (l *ListCloudboxSnapshotsRequest) GetMetadata() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Metadata
-}
-
-func (l *ListCloudboxSnapshotsRequest) GetLimit() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.Limit
-}
-
-func (l *ListCloudboxSnapshotsRequest) GetCursor() *string {
-	if l == nil {
-		return nil
-	}
-	return l.Cursor
-}
-
-type ListCloudboxSnapshotsResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	ListCloudBoxSnapshotsResponse *components.ListCloudBoxSnapshotsResponse
-
-	Next func() (*ListCloudboxSnapshotsResponse, error)
-}
-
-func (l ListCloudboxSnapshotsResponse) MarshalJSON() ([]byte, error) {
+func (l ListCloudBoxSnapshotsRequest) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListCloudboxSnapshotsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListCloudBoxSnapshotsRequest) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListCloudboxSnapshotsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListCloudBoxSnapshotsRequest) GetSource() *ListCloudBoxSnapshotsSource {
+	if l == nil {
+		return nil
+	}
+	return l.Source
+}
+
+func (l *ListCloudBoxSnapshotsRequest) GetSourceBoxID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SourceBoxID
+}
+
+func (l *ListCloudBoxSnapshotsRequest) GetMetadata() map[string]string {
+	if l == nil {
+		return nil
+	}
+	return l.Metadata
+}
+
+func (l *ListCloudBoxSnapshotsRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+func (l *ListCloudBoxSnapshotsRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
+}
+
+type ListCloudBoxSnapshotsResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	ListCloudBoxSnapshotsResponse *components.ListCloudBoxSnapshotsResponse
+
+	Next func() (*ListCloudBoxSnapshotsResponse, error)
+}
+
+func (l ListCloudBoxSnapshotsResponse) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(l, "", false)
+}
+
+func (l *ListCloudBoxSnapshotsResponse) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (l *ListCloudBoxSnapshotsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListCloudboxSnapshotsResponse) GetListCloudBoxSnapshotsResponse() *components.ListCloudBoxSnapshotsResponse {
+func (l *ListCloudBoxSnapshotsResponse) GetListCloudBoxSnapshotsResponse() *components.ListCloudBoxSnapshotsResponse {
 	if l == nil {
 		return nil
 	}

@@ -4,16 +4,16 @@ package components
 
 type ListAPIBoxesResponse struct {
 	// API Boxes in this page.
-	Apiboxes []APIBox `json:"apiboxes"`
+	Data []APIBox `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListAPIBoxesResponse) GetApiboxes() []APIBox {
+func (l *ListAPIBoxesResponse) GetData() []APIBox {
 	if l == nil {
 		return []APIBox{}
 	}
-	return l.Apiboxes
+	return l.Data
 }
 
 func (l *ListAPIBoxesResponse) GetNextCursor() *string {

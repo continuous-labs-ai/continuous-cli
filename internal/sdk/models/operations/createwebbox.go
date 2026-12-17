@@ -7,53 +7,53 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateWebboxRequest struct {
+type CreateWebBoxRequest struct {
 	// Optional key for retrying this create safely. A retry with the same key and request returns the same Web Box. The same key with a different request returns 409 idempotency_conflict.
 	IdempotencyKey *string                        `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CreateWebBoxRequest `request:"mediaType=application/json"`
 }
 
-func (c *CreateWebboxRequest) GetIdempotencyKey() *string {
+func (c *CreateWebBoxRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CreateWebboxRequest) GetBody() components.CreateWebBoxRequest {
+func (c *CreateWebBoxRequest) GetBody() components.CreateWebBoxRequest {
 	if c == nil {
 		return components.CreateWebBoxRequest{}
 	}
 	return c.Body
 }
 
-type CreateWebboxResponse struct {
+type CreateWebBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
-	CreateWebBoxResponse *components.CreateWebBoxResponse
+	// Created
+	WebBox *components.WebBox
 }
 
-func (c CreateWebboxResponse) MarshalJSON() ([]byte, error) {
+func (c CreateWebBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CreateWebboxResponse) UnmarshalJSON(data []byte) error {
+func (c *CreateWebBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CreateWebboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CreateWebBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CreateWebboxResponse) GetCreateWebBoxResponse() *components.CreateWebBoxResponse {
+func (c *CreateWebBoxResponse) GetWebBox() *components.WebBox {
 	if c == nil {
 		return nil
 	}
-	return c.CreateWebBoxResponse
+	return c.WebBox
 }

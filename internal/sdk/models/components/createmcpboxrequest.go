@@ -2,25 +2,40 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
+)
+
 type CreateMCPBoxRequest struct {
 	// An API Box of the workspace, started from the API Box Snapshot the MCP Box Snapshot was built against.
-	ApiboxID string `json:"apibox_id"`
-	// Customer JSON metadata, up to 16 KiB and 64 nesting levels.
-	Metadata any `json:"metadata,omitzero"`
+	APIBoxID string `json:"api_box_id"`
+	// Customer metadata. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all.
+	Metadata map[string]string `json:"metadata,omitzero"`
 	// Name for the MCP Box. Omission generates a name.
 	Name *string `json:"name,omitzero"`
 	// A ready MCP Box Snapshot of the workspace or the catalog.
 	SnapshotID string `json:"snapshot_id"`
 }
 
-func (c *CreateMCPBoxRequest) GetApiboxID() string {
+func (c CreateMCPBoxRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(c, "", false)
+}
+
+func (c *CreateMCPBoxRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (c *CreateMCPBoxRequest) GetAPIBoxID() string {
 	if c == nil {
 		return ""
 	}
-	return c.ApiboxID
+	return c.APIBoxID
 }
 
-func (c *CreateMCPBoxRequest) GetMetadata() any {
+func (c *CreateMCPBoxRequest) GetMetadata() map[string]string {
 	if c == nil {
 		return nil
 	}

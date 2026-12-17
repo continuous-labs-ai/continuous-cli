@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateMcpboxRequest struct {
+type UpdateMcpBoxRequest struct {
 	// MCP Box ID.
 	ID   string                         `pathParam:"style=simple,explode=false,name=id"`
 	Body components.UpdateMCPBoxRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateMcpboxRequest) GetID() string {
+func (u *UpdateMcpBoxRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateMcpboxRequest) GetBody() components.UpdateMCPBoxRequest {
+func (u *UpdateMcpBoxRequest) GetBody() components.UpdateMCPBoxRequest {
 	if u == nil {
 		return components.UpdateMCPBoxRequest{}
 	}
 	return u.Body
 }
 
-type UpdateMcpboxResponse struct {
+type UpdateMcpBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	MCPBox *components.MCPBox
 }
 
-func (u UpdateMcpboxResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateMcpBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateMcpboxResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateMcpBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateMcpboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateMcpBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateMcpboxResponse) GetMCPBox() *components.MCPBox {
+func (u *UpdateMcpBoxResponse) GetMCPBox() *components.MCPBox {
 	if u == nil {
 		return nil
 	}

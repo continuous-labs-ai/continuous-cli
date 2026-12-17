@@ -7,45 +7,65 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListWebboxRecordCountsRequest struct {
+type ListWebBoxRecordCountsRequest struct {
 	// Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
+	// Opaque next_cursor value from a previous page.
+	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
+	// Page size. Values below 1 use 50. Values above 200 use 200.
+	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
-func (l *ListWebboxRecordCountsRequest) GetID() string {
+func (l *ListWebBoxRecordCountsRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-type ListWebboxRecordCountsResponse struct {
-	HTTPMeta components.HTTPMetadata `json:"-"`
-	// OK
-	BoxRecordCounts *components.BoxRecordCounts
+func (l *ListWebBoxRecordCountsRequest) GetCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Cursor
 }
 
-func (l ListWebboxRecordCountsResponse) MarshalJSON() ([]byte, error) {
+func (l *ListWebBoxRecordCountsRequest) GetLimit() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.Limit
+}
+
+type ListWebBoxRecordCountsResponse struct {
+	HTTPMeta components.HTTPMetadata `json:"-"`
+	// OK
+	BoxRecordCountsPage *components.BoxRecordCountsPage
+
+	Next func() (*ListWebBoxRecordCountsResponse, error)
+}
+
+func (l ListWebBoxRecordCountsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListWebboxRecordCountsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListWebBoxRecordCountsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListWebboxRecordCountsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListWebBoxRecordCountsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListWebboxRecordCountsResponse) GetBoxRecordCounts() *components.BoxRecordCounts {
+func (l *ListWebBoxRecordCountsResponse) GetBoxRecordCountsPage() *components.BoxRecordCountsPage {
 	if l == nil {
 		return nil
 	}
-	return l.BoxRecordCounts
+	return l.BoxRecordCountsPage
 }

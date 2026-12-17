@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateWebboxSnapshotRequest struct {
-	// Web Box Snapshot ID.
-	ID   string                                 `pathParam:"style=simple,explode=false,name=id"`
-	Body components.UpdateWebBoxSnapshotRequest `request:"mediaType=application/json"`
+type UpdateWebBoxSnapshotRequest struct {
+	// Snapshot ID.
+	ID   string                              `pathParam:"style=simple,explode=false,name=id"`
+	Body components.UpdateBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateWebboxSnapshotRequest) GetID() string {
+func (u *UpdateWebBoxSnapshotRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateWebboxSnapshotRequest) GetBody() components.UpdateWebBoxSnapshotRequest {
+func (u *UpdateWebBoxSnapshotRequest) GetBody() components.UpdateBoxSnapshotRequest {
 	if u == nil {
-		return components.UpdateWebBoxSnapshotRequest{}
+		return components.UpdateBoxSnapshotRequest{}
 	}
 	return u.Body
 }
 
-type UpdateWebboxSnapshotResponse struct {
+type UpdateWebBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	WebBoxSnapshot *components.WebBoxSnapshot
 }
 
-func (u UpdateWebboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateWebBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateWebboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateWebBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateWebboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateWebBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateWebboxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
+func (u *UpdateWebBoxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
 	if u == nil {
 		return nil
 	}

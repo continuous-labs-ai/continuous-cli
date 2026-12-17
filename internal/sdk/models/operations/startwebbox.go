@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type StartWebboxRequest struct {
+type StartWebBoxRequest struct {
 	// Web Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (s *StartWebboxRequest) GetID() string {
+func (s *StartWebBoxRequest) GetID() string {
 	if s == nil {
 		return ""
 	}
 	return s.ID
 }
 
-type StartWebboxResponse struct {
+type StartWebBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
+	// OK
 	WebBox *components.WebBox
 }
 
-func (s StartWebboxResponse) MarshalJSON() ([]byte, error) {
+func (s StartWebBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(s, "", false)
 }
 
-func (s *StartWebboxResponse) UnmarshalJSON(data []byte) error {
+func (s *StartWebBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *StartWebboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (s *StartWebBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if s == nil {
 		return components.HTTPMetadata{}
 	}
 	return s.HTTPMeta
 }
 
-func (s *StartWebboxResponse) GetWebBox() *components.WebBox {
+func (s *StartWebBoxResponse) GetWebBox() *components.WebBox {
 	if s == nil {
 		return nil
 	}

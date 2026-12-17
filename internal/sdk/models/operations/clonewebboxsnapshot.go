@@ -7,60 +7,60 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CloneWebboxSnapshotRequest struct {
-	// Source Snapshot ID.
+type CloneWebBoxSnapshotRequest struct {
+	// ID of the Snapshot to clone.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
-	// Optional key for retrying this create safely. A retry with the same key and request returns the original clone; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new clone. Keys are scoped to the target workspace.
+	// Optional key for retrying this clone safely. A retry with the same key and request returns the first clone. The same key with a different request returns 409 idempotency_conflict. Keys are scoped to the target workspace.
 	IdempotencyKey *string                            `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CloneBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (c *CloneWebboxSnapshotRequest) GetID() string {
+func (c *CloneWebBoxSnapshotRequest) GetID() string {
 	if c == nil {
 		return ""
 	}
 	return c.ID
 }
 
-func (c *CloneWebboxSnapshotRequest) GetIdempotencyKey() *string {
+func (c *CloneWebBoxSnapshotRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CloneWebboxSnapshotRequest) GetBody() components.CloneBoxSnapshotRequest {
+func (c *CloneWebBoxSnapshotRequest) GetBody() components.CloneBoxSnapshotRequest {
 	if c == nil {
 		return components.CloneBoxSnapshotRequest{}
 	}
 	return c.Body
 }
 
-type CloneWebboxSnapshotResponse struct {
+type CloneWebBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// Created
 	WebBoxSnapshot *components.WebBoxSnapshot
 }
 
-func (c CloneWebboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (c CloneWebBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CloneWebboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (c *CloneWebBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CloneWebboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CloneWebBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CloneWebboxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
+func (c *CloneWebBoxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
 	if c == nil {
 		return nil
 	}

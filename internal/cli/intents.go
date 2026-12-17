@@ -15,20 +15,20 @@ func init() {
 }
 
 func initIntentCmds(rootCmd *cobra.Command) error {
-	if parent := findCommandByPath(rootCmd, []string{"apibox-snapshots"}); parent == nil {
+	if parent := findCommandByPath(rootCmd, []string{"api-box-builds"}); parent == nil {
 		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
 	} else if !commandExists(parent, "wait") {
-		parent.AddCommand(newCustomCmd("wait", "Wait for an API Box Snapshot build to finish", "Polls the API Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
+		parent.AddCommand(newCustomCmd("wait", "Wait for an API Box build to finish", "Polls the API Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
-	if parent := findCommandByPath(rootCmd, []string{"mcpbox-snapshots"}); parent == nil {
+	if parent := findCommandByPath(rootCmd, []string{"mcp-box-builds"}); parent == nil {
 		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
 	} else if !commandExists(parent, "wait") {
-		parent.AddCommand(newCustomCmd("wait", "Wait for an MCP Box Snapshot build to finish", "Polls the MCP Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
+		parent.AddCommand(newCustomCmd("wait", "Wait for an MCP Box build to finish", "Polls the MCP Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
-	if parent := findCommandByPath(rootCmd, []string{"webbox-snapshots"}); parent == nil {
+	if parent := findCommandByPath(rootCmd, []string{"web-box-builds"}); parent == nil {
 		return fmt.Errorf("declared parent for planned command %q does not exist in the generated CLI", "wait")
 	} else if !commandExists(parent, "wait") {
-		parent.AddCommand(newCustomCmd("wait", "Wait for a Web Box Snapshot build to finish", "Polls the Web Box Snapshot until its build is ready, failed or canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
+		parent.AddCommand(newCustomCmd("wait", "Wait for a Web Box build to finish", "Polls the Web Box build until it succeeded, failed or was canceled, or waits for you, and prints it. Exits 1 when the build failed or was canceled, and 4 when it waits for you, with the reason and the resume command on stderr.", ""))
 	}
 
 	return nil
@@ -102,9 +102,9 @@ type intentOrderEntry struct {
 }
 
 var intentDeclarationOrder = []intentOrderEntry{
-	{ParentPath: []string{"apibox-snapshots"}, Name: "wait"},
-	{ParentPath: []string{"mcpbox-snapshots"}, Name: "wait"},
-	{ParentPath: []string{"webbox-snapshots"}, Name: "wait"},
+	{ParentPath: []string{"api-box-builds"}, Name: "wait"},
+	{ParentPath: []string{"mcp-box-builds"}, Name: "wait"},
+	{ParentPath: []string{"web-box-builds"}, Name: "wait"},
 }
 
 func applyDeclaredCommandOrder(rootCmd *cobra.Command) {

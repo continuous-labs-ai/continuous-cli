@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type GetWebboxSnapshotRequest struct {
-	// Web Box Snapshot ID.
+type GetWebBoxSnapshotRequest struct {
+	// Snapshot ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (g *GetWebboxSnapshotRequest) GetID() string {
+func (g *GetWebBoxSnapshotRequest) GetID() string {
 	if g == nil {
 		return ""
 	}
 	return g.ID
 }
 
-type GetWebboxSnapshotResponse struct {
+type GetWebBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	WebBoxSnapshot *components.WebBoxSnapshot
 }
 
-func (g GetWebboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (g GetWebBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(g, "", false)
 }
 
-func (g *GetWebboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (g *GetWebBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *GetWebboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (g *GetWebBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if g == nil {
 		return components.HTTPMetadata{}
 	}
 	return g.HTTPMeta
 }
 
-func (g *GetWebboxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
+func (g *GetWebBoxSnapshotResponse) GetWebBoxSnapshot() *components.WebBoxSnapshot {
 	if g == nil {
 		return nil
 	}

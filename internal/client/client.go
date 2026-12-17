@@ -196,10 +196,10 @@ func resolveStringFlag(cmd *cobra.Command, name string) string {
 func BuildGlobalSecurity(cmd *cobra.Command, allowedSecurityFields []string) components.Security {
 	_ = allowedSecurityFields
 	// Resolve request credentials: flag > env var > keyring > config file (keyring skipped for dry-run)
-	apiKeyAuth, _ := config.ResolveRequestSecurityCredential(cmd, "api-key-auth")
+	apiKey, _ := config.ResolveRequestSecurityCredential(cmd, "api-key")
 	globalSecurity := components.Security{}
-	if apiKeyAuth != "" {
-		globalSecurity.APIKeyAuth = apiKeyAuth
+	if apiKey != "" {
+		globalSecurity.APIKey = apiKey
 	}
 	flagutil.RecordRequestSecurity(cmd, globalSecurity, "")
 	return globalSecurity

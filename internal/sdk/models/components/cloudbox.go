@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// CloudBoxStatus - Current status. starting until the Cloud Box first runs. running serves requests. stopping means its state is being saved, and requests are refused; stopped means its state is saved, and it does not count toward the workspace's limit of running Cloud Boxes until you start it.
+// CloudBoxStatus - starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Cloud Boxes. A start restores the saved state.
 type CloudBoxStatus string
 
 const (
@@ -15,6 +15,7 @@ const (
 	CloudBoxStatusRunning  CloudBoxStatus = "running"
 	CloudBoxStatusStopping CloudBoxStatus = "stopping"
 	CloudBoxStatusStopped  CloudBoxStatus = "stopped"
+	CloudBoxStatusDeleted  CloudBoxStatus = "deleted"
 )
 
 func (e CloudBoxStatus) ToPointer() *CloudBoxStatus {
@@ -25,14 +26,14 @@ func (e CloudBoxStatus) ToPointer() *CloudBoxStatus {
 func (e *CloudBoxStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "starting", "running", "stopping", "stopped":
+		case "starting", "running", "stopping", "stopped", "deleted":
 			return true
 		}
 	}
 	return false
 }
 
-// CloudBoxType - Platform the Cloud Box is compatible with, copied from its Snapshot.
+// CloudBoxType - Cloud Box type: the cloud it emulates.
 type CloudBoxType string
 
 const (
@@ -55,28 +56,28 @@ func (e *CloudBoxType) IsExact() bool {
 }
 
 type CloudBox struct {
-	// Opens the Cloud Box's web console in a browser, signing it in through Continuous.
-	ConsoleURL string `json:"console_url"`
+	// How to reach the Cloud Box. Null on each Cloud Box of a list, and while the Cloud Box has no credential; get the Cloud Box to read it.
+	Connection *CloudBoxConnection `json:"connection"`
 	// Cloud Box creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// When the Cloud Box was deleted, in a list of deleted Cloud Boxes; null otherwise.
-	DeletedAt *time.Time     `json:"deleted_at"`
-	Error     *CloudBoxError `json:"error"`
+	// When the Cloud Box was deleted, or null.
+	DeletedAt *time.Time `json:"deleted_at"`
+	Error     *BoxError  `json:"error"`
 	// Cloud Box ID.
 	ID string `json:"id"`
 	// Time of the Cloud Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// Cloud Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The Snapshot the Cloud Box started from; empty once that Snapshot is deleted.
-	SnapshotID string `json:"snapshot_id"`
-	// Current status. starting until the Cloud Box first runs. running serves requests. stopping means its state is being saved, and requests are refused; stopped means its state is saved, and it does not count toward the workspace's limit of running Cloud Boxes until you start it.
+	// The Cloud Box Snapshot it started from, or null once that Snapshot is deleted.
+	SnapshotID *string `json:"snapshot_id"`
+	// starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Cloud Boxes. A start restores the saved state.
 	Status CloudBoxStatus `json:"status"`
-	// When the Cloud Box entered its current status, such as how long it has been starting.
+	// When the Cloud Box entered its current status.
 	StatusChangedAt time.Time `json:"status_changed_at"`
-	// Platform the Cloud Box is compatible with, copied from its Snapshot.
+	// Cloud Box type: the cloud it emulates.
 	Type CloudBoxType `json:"type"`
 }
 
@@ -91,11 +92,11 @@ func (c *CloudBox) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (c *CloudBox) GetConsoleURL() string {
+func (c *CloudBox) GetConnection() *CloudBoxConnection {
 	if c == nil {
-		return ""
+		return nil
 	}
-	return c.ConsoleURL
+	return c.Connection
 }
 
 func (c *CloudBox) GetCreatedAt() time.Time {
@@ -112,7 +113,7 @@ func (c *CloudBox) GetDeletedAt() *time.Time {
 	return c.DeletedAt
 }
 
-func (c *CloudBox) GetError() *CloudBoxError {
+func (c *CloudBox) GetError() *BoxError {
 	if c == nil {
 		return nil
 	}
@@ -133,7 +134,7 @@ func (c *CloudBox) GetLastActiveAt() time.Time {
 	return c.LastActiveAt
 }
 
-func (c *CloudBox) GetMetadata() any {
+func (c *CloudBox) GetMetadata() map[string]string {
 	if c == nil {
 		return nil
 	}
@@ -147,9 +148,9 @@ func (c *CloudBox) GetName() string {
 	return c.Name
 }
 
-func (c *CloudBox) GetSnapshotID() string {
+func (c *CloudBox) GetSnapshotID() *string {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.SnapshotID
 }

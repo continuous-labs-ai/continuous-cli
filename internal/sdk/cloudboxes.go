@@ -20,15 +20,15 @@ import (
 	"strings"
 )
 
-// Cloudboxes - Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
-type Cloudboxes struct {
+// CloudBoxes - Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
+type CloudBoxes struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
 }
 
-func newCloudboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *Cloudboxes {
-	return &Cloudboxes{
+func newCloudBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *CloudBoxes {
+	return &CloudBoxes{
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
@@ -36,8 +36,8 @@ func newCloudboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks
 }
 
 // List Cloud Boxes
-// Returns the workspace's Cloud Boxes, newest first. With deleted=true, it returns the Cloud Boxes deleted in the last 14 days instead.
-func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxesRequest, opts ...operations.Option) (*operations.ListCloudboxesResponse, error) {
+// Returns the workspace's Cloud Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Cloud Boxes deleted in the last 14 days instead, each with the status deleted.
+func (s *CloudBoxes) List(ctx context.Context, request *operations.ListCloudBoxesRequest, opts ...operations.Option) (*operations.ListCloudBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -57,7 +57,7 @@ func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/cloudbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/cloud-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -67,7 +67,7 @@ func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-cloudboxes",
+		OperationID:      "list-cloud-boxes",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -209,15 +209,15 @@ func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxe
 		}
 	}
 
-	res := &operations.ListCloudboxesResponse{
+	res := &operations.ListCloudBoxesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListCloudboxesResponse, error) {
+	res.Next = func() (*operations.ListCloudBoxesResponse, error) {
 		if request == nil {
-			request = &operations.ListCloudboxesRequest{}
+			request = &operations.ListCloudBoxesRequest{}
 		}
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -293,8 +293,6 @@ func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxe
 	case httpRes.StatusCode == 400:
 		fallthrough
 	case httpRes.StatusCode == 401:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -371,8 +369,8 @@ func (s *Cloudboxes) List(ctx context.Context, request *operations.ListCloudboxe
 }
 
 // Create Cloud Box
-// Creates a Cloud Box from a ready Snapshot and returns it once it is running, with its connection. From a saved Snapshot it restores what the Snapshot captured. A Cloud Box still starting after about a minute answers 409 cloudbox_starting and goes on starting; send the same create with the same Idempotency-Key to wait for it again. A Cloud Box that fails to start is deleted, and the create answers 409 cloudbox_start_failed, as does the same create sent again with the same Idempotency-Key; create it again with a new key.
-func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudboxRequest, opts ...operations.Option) (*operations.CreateCloudboxResponse, error) {
+// Creates a Cloud Box from a ready Cloud Box Snapshot of the workspace or the catalog, and returns it running, with its connection. From a saved Snapshot it restores what the Snapshot captured. A Cloud Box that fails to start returns 500 box_start_failed and is deleted. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+func (s *CloudBoxes) Create(ctx context.Context, request operations.CreateCloudBoxRequest, opts ...operations.Option) (*operations.CreateCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -391,7 +389,7 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/cloudbox")
+	opURL, err := url.JoinPath(baseURL, "/v1/cloud-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -401,7 +399,7 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "create-cloudbox",
+		OperationID:      "create-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -477,7 +475,7 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 		}
 	}
 
-	res := &operations.CreateCloudboxResponse{
+	res := &operations.CreateCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -485,7 +483,7 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 201:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -497,12 +495,12 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 					return nil, err
 				}
 
-				var out components.CreateCloudBoxResponse
+				var out components.CloudBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.CreateCloudBoxResponse = &out
+				res.CloudBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -524,8 +522,6 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		fallthrough
 	case httpRes.StatusCode == 429:
 		switch {
@@ -604,8 +600,8 @@ func (s *Cloudboxes) Create(ctx context.Context, request operations.CreateCloudb
 }
 
 // Delete Cloud Box
-// Deletes a Cloud Box in any status, with its credential, and returns once the Cloud Box is gone; what it ran is removed afterwards. Its Snapshots outlive it, and an in-flight one finishes after the Cloud Box is gone.
-func (s *Cloudboxes) Delete(ctx context.Context, request operations.DeleteCloudboxRequest, opts ...operations.Option) (*operations.DeleteCloudboxResponse, error) {
+// Deletes a Cloud Box in any status, with its credential, and returns once the Cloud Box is gone; what it ran is removed afterwards. Its Snapshots outlive it.
+func (s *CloudBoxes) Delete(ctx context.Context, request operations.DeleteCloudBoxRequest, opts ...operations.Option) (*operations.DeleteCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -624,7 +620,7 @@ func (s *Cloudboxes) Delete(ctx context.Context, request operations.DeleteCloudb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -634,7 +630,7 @@ func (s *Cloudboxes) Delete(ctx context.Context, request operations.DeleteCloudb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "delete-cloudbox",
+		OperationID:      "delete-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -694,7 +690,7 @@ func (s *Cloudboxes) Delete(ctx context.Context, request operations.DeleteCloudb
 		}
 	}
 
-	res := &operations.DeleteCloudboxResponse{
+	res := &operations.DeleteCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -788,7 +784,7 @@ func (s *Cloudboxes) Delete(ctx context.Context, request operations.DeleteCloudb
 
 // Get Cloud Box
 // Returns a Cloud Box with its connection: how to reach it with its credential, as environment variables ready to export.
-func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequest, opts ...operations.Option) (*operations.GetCloudboxResponse, error) {
+func (s *CloudBoxes) Get(ctx context.Context, request operations.GetCloudBoxRequest, opts ...operations.Option) (*operations.GetCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -808,7 +804,7 @@ func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequ
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -818,7 +814,7 @@ func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequ
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "get-cloudbox",
+		OperationID:      "get-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -955,7 +951,7 @@ func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequ
 		}
 	}
 
-	res := &operations.GetCloudboxResponse{
+	res := &operations.GetCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -975,12 +971,12 @@ func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequ
 					return nil, err
 				}
 
-				var out components.GetCloudBoxResponse
+				var out components.CloudBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.GetCloudBoxResponse = &out
+				res.CloudBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1068,8 +1064,8 @@ func (s *Cloudboxes) Get(ctx context.Context, request operations.GetCloudboxRequ
 }
 
 // Update Cloud Box
-// Renames a Cloud Box or replaces its metadata. Omitted fields keep their current values.
-func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudboxRequest, opts ...operations.Option) (*operations.UpdateCloudboxResponse, error) {
+// Renames a Cloud Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+func (s *CloudBoxes) Update(ctx context.Context, request operations.UpdateCloudBoxRequest, opts ...operations.Option) (*operations.UpdateCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1088,7 +1084,7 @@ func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudb
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1098,7 +1094,7 @@ func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudb
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "update-cloudbox",
+		OperationID:      "update-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1172,7 +1168,7 @@ func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudb
 		}
 	}
 
-	res := &operations.UpdateCloudboxResponse{
+	res := &operations.UpdateCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1217,8 +1213,6 @@ func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudb
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1295,8 +1289,8 @@ func (s *Cloudboxes) Update(ctx context.Context, request operations.UpdateCloudb
 }
 
 // ListPublicAddresses - List Cloud Box public addresses
-// Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.
-func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations.ListCloudboxPublicAddressesRequest, opts ...operations.Option) (*operations.ListCloudboxPublicAddressesResponse, error) {
+// Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, sorted by route. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.
+func (s *CloudBoxes) ListPublicAddresses(ctx context.Context, request operations.ListCloudBoxPublicAddressesRequest, opts ...operations.Option) (*operations.ListCloudBoxPublicAddressesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -1316,7 +1310,7 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}/public-addresses", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}/public-addresses", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1326,7 +1320,7 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-cloudbox-public-addresses",
+		OperationID:      "list-cloud-box-public-addresses",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1335,6 +1329,7 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 	if timeout == nil {
 		timeout = s.sdkConfiguration.Timeout
 	}
+	paginationCtx := ctx
 
 	var streamCancel context.CancelFunc
 
@@ -1355,6 +1350,10 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -1463,11 +1462,55 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 		}
 	}
 
-	res := &operations.ListCloudboxPublicAddressesResponse{
+	res := &operations.ListCloudBoxPublicAddressesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
+	}
+	res.Next = func() (*operations.ListCloudBoxPublicAddressesResponse, error) {
+		rawBody, err := utils.ConsumeRawBody(httpRes)
+		if err != nil {
+			return nil, err
+		}
+
+		b, err := ajson.Unmarshal(rawBody)
+		if err != nil {
+			return nil, err
+		}
+		nC, err := ajson.Eval(b, "$.next_cursor")
+		if err != nil {
+			return nil, err
+		}
+		var nCVal string
+
+		if nC.IsNumeric() {
+			numVal, err := nC.GetNumeric()
+			if err != nil {
+				return nil, err
+			}
+			// GetNumeric returns as float64 so convert to the appropriate type.
+			nCVal = strconv.FormatFloat(numVal, 'f', 0, 64)
+		} else {
+			val, err := nC.Value()
+			if err != nil {
+				return nil, err
+			}
+			if val == nil {
+				return nil, nil
+			}
+			nCVal = val.(string)
+			if strings.TrimSpace(nCVal) == "" {
+				return nil, nil
+			}
+		}
+		request.Cursor = &nCVal
+
+		return s.ListPublicAddresses(
+			paginationCtx,
+			request,
+			opts...,
+		)
 	}
 
 	switch {
@@ -1497,6 +1540,8 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 400:
+		fallthrough
 	case httpRes.StatusCode == 401:
 		fallthrough
 	case httpRes.StatusCode == 404:
@@ -1575,9 +1620,9 @@ func (s *Cloudboxes) ListPublicAddresses(ctx context.Context, request operations
 
 }
 
-// SaveSnapshot - Save Cloud Box as Snapshot
-// Saves a Cloud Box as a Snapshot. A running or idle Cloud Box's Snapshot returns with status creating; read it until it is ready or failed. A stopped Cloud Box's Snapshot keeps the state the stop saved and returns ready; a stopping one's returns creating and is ready once the stop ends. A stopped Cloud Box with no saved state answers 409 cloudbox_state_lost. The Snapshot outlives the Cloud Box.
-func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCloudboxSnapshotRequest, opts ...operations.Option) (*operations.SaveCloudboxSnapshotResponse, error) {
+// Save Cloud Box as Snapshot
+// Saves a Cloud Box as a Cloud Box Snapshot, and returns the Snapshot once it is ready. The Snapshot outlives the Cloud Box. A running Cloud Box keeps running. A stopped Cloud Box's Snapshot keeps the state its stop saved, and a stopping one's is ready once the stop ends. A stopped Cloud Box with no saved state returns 409 box_state_lost, a starting one 409 box_starting, and one whose stop cannot be saved yet 409 box_stopped. A Snapshot deleted while it is being saved returns 404 snapshot_not_found. A save that fails returns 500 save_failed; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+func (s *CloudBoxes) Save(ctx context.Context, request operations.SaveCloudBoxRequest, opts ...operations.Option) (*operations.SaveCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1596,7 +1641,7 @@ func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCl
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}/snapshot", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}/snapshot", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1606,7 +1651,7 @@ func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCl
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "save-cloudbox-snapshot",
+		OperationID:      "save-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1682,7 +1727,7 @@ func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCl
 		}
 	}
 
-	res := &operations.SaveCloudboxSnapshotResponse{
+	res := &operations.SaveCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1729,8 +1774,6 @@ func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCl
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1807,8 +1850,8 @@ func (s *Cloudboxes) SaveSnapshot(ctx context.Context, request operations.SaveCl
 }
 
 // Start Cloud Box
-// Restores a stopped Cloud Box from its saved state and returns it starting, with its connection. Read a starting Cloud Box until it is running; one that cannot be restored is stopped again with error set. A workspace at its limit of running Cloud Boxes returns 429 box_quota_exceeded. A running, starting or stopping Cloud Box returns 409 cloudbox_not_stopped.
-func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudboxRequest, opts ...operations.Option) (*operations.StartCloudboxResponse, error) {
+// Starts a stopped Cloud Box from the state its stop saved, and returns it running, with its connection. A running Cloud Box is returned as it is, and a starting one once it runs. A stopping Cloud Box returns 409 box_stopping. A Cloud Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.
+func (s *CloudBoxes) Start(ctx context.Context, request operations.StartCloudBoxRequest, opts ...operations.Option) (*operations.StartCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1827,7 +1870,7 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}/start", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}/start", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1837,7 +1880,7 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "start-cloudbox",
+		OperationID:      "start-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1904,7 +1947,7 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 		}
 	}
 
-	res := &operations.StartCloudboxResponse{
+	res := &operations.StartCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1912,7 +1955,7 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -1924,12 +1967,12 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 					return nil, err
 				}
 
-				var out components.GetCloudBoxResponse
+				var out components.CloudBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.GetCloudBoxResponse = &out
+				res.CloudBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2021,8 +2064,8 @@ func (s *Cloudboxes) Start(ctx context.Context, request operations.StartCloudbox
 }
 
 // Stop Cloud Box
-// Saves the Cloud Box's state, after which it no longer counts toward the workspace's limit of running Cloud Boxes. The response returns once the stop is accepted, with status stopping; read the Cloud Box until it is stopped. A Cloud Box whose state cannot be saved returns to its earlier status. Stopping a stopping or stopped Cloud Box returns it unchanged. A starting Cloud Box answers 409 cloudbox_starting; delete it to cut its start short.
-func (s *Cloudboxes) Stop(ctx context.Context, request operations.StopCloudboxRequest, opts ...operations.Option) (*operations.StopCloudboxResponse, error) {
+// Stops a running Cloud Box and returns it stopped, with its connection: its state is saved and its runtime released, after which it no longer counts toward the workspace's limit of running Cloud Boxes. A stopped Cloud Box is returned as it is, and a stopping one once it is stopped. A starting Cloud Box returns 409 box_starting. One that is still stopping after about 60 seconds returns 409 box_stopping; send the request again to wait for it.
+func (s *CloudBoxes) Stop(ctx context.Context, request operations.StopCloudBoxRequest, opts ...operations.Option) (*operations.StopCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -2041,7 +2084,7 @@ func (s *Cloudboxes) Stop(ctx context.Context, request operations.StopCloudboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox/{id}/stop", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-boxes/{id}/stop", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2051,7 +2094,7 @@ func (s *Cloudboxes) Stop(ctx context.Context, request operations.StopCloudboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "stop-cloudbox",
+		OperationID:      "stop-cloud-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2118,7 +2161,7 @@ func (s *Cloudboxes) Stop(ctx context.Context, request operations.StopCloudboxRe
 		}
 	}
 
-	res := &operations.StopCloudboxResponse{
+	res := &operations.StopCloudBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2126,7 +2169,7 @@ func (s *Cloudboxes) Stop(ctx context.Context, request operations.StopCloudboxRe
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {

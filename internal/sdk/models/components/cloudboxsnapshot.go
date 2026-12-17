@@ -30,14 +30,11 @@ func (e *CloudBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
-// CloudBoxSnapshotStatus - creating while a save runs. A Cloud Box can start from a ready Snapshot. unavailable is a catalog Snapshot a newer revision replaced.
+// CloudBoxSnapshotStatus - Always ready: Cloud Boxes can start from every Snapshot these paths return.
 type CloudBoxSnapshotStatus string
 
 const (
-	CloudBoxSnapshotStatusCreating    CloudBoxSnapshotStatus = "creating"
-	CloudBoxSnapshotStatusReady       CloudBoxSnapshotStatus = "ready"
-	CloudBoxSnapshotStatusFailed      CloudBoxSnapshotStatus = "failed"
-	CloudBoxSnapshotStatusUnavailable CloudBoxSnapshotStatus = "unavailable"
+	CloudBoxSnapshotStatusReady CloudBoxSnapshotStatus = "ready"
 )
 
 func (e CloudBoxSnapshotStatus) ToPointer() *CloudBoxSnapshotStatus {
@@ -48,14 +45,14 @@ func (e CloudBoxSnapshotStatus) ToPointer() *CloudBoxSnapshotStatus {
 func (e *CloudBoxSnapshotStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "creating", "ready", "failed", "unavailable":
+		case "ready":
 			return true
 		}
 	}
 	return false
 }
 
-// CloudBoxSnapshotType - Platform the Snapshot is compatible with. Cloud Boxes take their Snapshot's type.
+// CloudBoxSnapshotType - The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
 type CloudBoxSnapshotType string
 
 const (
@@ -79,21 +76,20 @@ func (e *CloudBoxSnapshotType) IsExact() bool {
 
 type CloudBoxSnapshot struct {
 	// Snapshot creation time.
-	CreatedAt time.Time              `json:"created_at"`
-	Error     *CloudBoxSnapshotError `json:"error"`
-	// Snapshot ID.
+	CreatedAt time.Time `json:"created_at"`
+	// Cloud Box Snapshot ID.
 	ID string `json:"id"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
-	// Snapshot name, for example aws for the catalog's empty Snapshot.
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
+	// Snapshot name, for example aws for the catalog's empty Snapshot. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
 	// catalog for a Snapshot Continuous publishes, box for one saved from a Cloud Box.
 	Source CloudBoxSnapshotSource `json:"source"`
-	// ID of the Cloud Box a saved Snapshot captured, which it keeps after that Cloud Box is deleted, or null for the catalog.
+	// The Cloud Box the Snapshot was saved from, which it keeps after that Cloud Box is deleted, or null for the catalog.
 	SourceBoxID *string `json:"source_box_id"`
-	// creating while a save runs. A Cloud Box can start from a ready Snapshot. unavailable is a catalog Snapshot a newer revision replaced.
+	// Always ready: Cloud Boxes can start from every Snapshot these paths return.
 	Status CloudBoxSnapshotStatus `json:"status"`
-	// Platform the Snapshot is compatible with. Cloud Boxes take their Snapshot's type.
+	// The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
 	Type CloudBoxSnapshotType `json:"type"`
 }
 
@@ -115,13 +111,6 @@ func (c *CloudBoxSnapshot) GetCreatedAt() time.Time {
 	return c.CreatedAt
 }
 
-func (c *CloudBoxSnapshot) GetError() *CloudBoxSnapshotError {
-	if c == nil {
-		return nil
-	}
-	return c.Error
-}
-
 func (c *CloudBoxSnapshot) GetID() string {
 	if c == nil {
 		return ""
@@ -129,7 +118,7 @@ func (c *CloudBoxSnapshot) GetID() string {
 	return c.ID
 }
 
-func (c *CloudBoxSnapshot) GetMetadata() any {
+func (c *CloudBoxSnapshot) GetMetadata() map[string]string {
 	if c == nil {
 		return nil
 	}

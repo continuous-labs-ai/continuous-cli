@@ -15,10 +15,10 @@ import (
 )
 
 var cloneCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Source Snapshot ID. [required]"},
-	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this create safely. A retry with the same key and request returns the original clone; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new clone. Keys are scoped to the target workspace."},
-	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 128, Description: "Name for the clone. Defaults to the source Snapshot's name."},
-	{FlagName: "target-workspace-id", Shorthand: "t", FieldPath: "Body.TargetWorkspaceID", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Pattern: "^ws_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Workspace that receives the clone. It must differ from the source workspace. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "ID of the Snapshot to clone. [required]"},
+	{FlagName: "idempotency-key", FieldPath: "IdempotencyKey", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 256, Description: "Optional key for retrying this clone safely. A retry with the same key and request returns the first clone. The same key with a different request returns 409 idempotency_conflict. Keys are scoped to the target workspace."},
+	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, HasMaxLength: true, MaxLength: 128, Description: "Name for the clone. Omission keeps the source Snapshot's name."},
+	{FlagName: "target-workspace-id", Shorthand: "t", FieldPath: "Body.TargetWorkspaceID", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, Description: "Workspace that receives the clone. It must differ from the source workspace. [required]"},
 }
 
 // initCloneCmd initializes the clone command.
@@ -26,16 +26,16 @@ func initCloneCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "clone [id]",
 		Short:   "Clone API Box Snapshot",
-		Long:    "Creates a ready copy of a ready API Box Snapshot in another workspace, without a build. The clone has a new ID and the source's artifact, documents and saved state; the source is unchanged. The clone records no credentials, since they belong to the source workspace, and no parent or source Snapshot. The source is the caller's workspace. An API key may clone into any other workspace of its organization.",
-		Example: "  continuous apibox-snapshots clone --id <id> --target-workspace-id <id>",
+		Long:    "Copies an API Box Snapshot of the caller's workspace into another workspace of its organization, and returns the copy, which is ready. The copy has a new ID and serves what the source serves, with its documents and saved state; the source does not change. The copy records no credentials, because they belong to the source workspace, and no parent Snapshot or build. An API key may clone into any other workspace of its organization, and a signed-in user into another workspace where they are an admin, as they must be in the source workspace; another workspace returns 403 auth_forbidden, and a target workspace that does not exist 404 workspace_not_found.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runCloneCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "clone-apibox-snapshot",
+			"speakeasy_operation": "clone-api-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, cloneCmdMeta)
-	if err := flagutil.ValidateMeta[operations.CloneApiboxSnapshotRequest](cloneCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.CloneAPIBoxSnapshotRequest](cloneCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for clone: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -46,11 +46,11 @@ func initCloneCmd(parent *cobra.Command) error {
 	}
 	cmd.Flags().Bool("schema", false, "Print the exact JSON Schema of the request body and exit")
 	_ = flagutil.AnnotatePromptFlag(cmd, "schema", flagutil.PromptFlagSpec{Kind: "bool", DocSurface: true})
-	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Source Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "ID of the Snapshot to clone. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
 	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "id", Summary: "Source Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+		{Name: "id", Summary: "ID of the Snapshot to clone.", Required: true, SatisfiedBy: []string{"id"}},
 	}}); err != nil {
 		return fmt.Errorf("declare interactive arguments for clone: %w", err)
 	}
@@ -64,12 +64,12 @@ func runCloneCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "clone-apibox-snapshot")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "clone-api-box-snapshot")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.CloneApiboxSnapshotRequest](cmd, cloneCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.CloneAPIBoxSnapshotRequest](cmd, cloneCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -94,7 +94,7 @@ func runCloneCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.ApiboxSnapshots.Clone(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxSnapshots.Clone(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

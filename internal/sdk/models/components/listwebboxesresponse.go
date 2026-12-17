@@ -3,10 +3,17 @@
 package components
 
 type ListWebBoxesResponse struct {
+	// Web Boxes in this page.
+	Data []WebBox `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
-	// Web Boxes in this page.
-	Webboxes []WebBox `json:"webboxes"`
+}
+
+func (l *ListWebBoxesResponse) GetData() []WebBox {
+	if l == nil {
+		return []WebBox{}
+	}
+	return l.Data
 }
 
 func (l *ListWebBoxesResponse) GetNextCursor() *string {
@@ -14,11 +21,4 @@ func (l *ListWebBoxesResponse) GetNextCursor() *string {
 		return nil
 	}
 	return l.NextCursor
-}
-
-func (l *ListWebBoxesResponse) GetWebboxes() []WebBox {
-	if l == nil {
-		return []WebBox{}
-	}
-	return l.Webboxes
 }

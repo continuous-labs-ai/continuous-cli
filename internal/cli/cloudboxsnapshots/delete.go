@@ -23,16 +23,16 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [id]",
 		Short:   "Delete Cloud Box Snapshot",
-		Long:    "Deletes a saved Snapshot. While a Cloud Box started from it exists, in any status, the response is 409 cloudbox_snapshot_in_use, which counts those Cloud Boxes; delete them first. A creating Snapshot is deleted at once, and its save is discarded when it ends. A catalog Snapshot cannot be deleted and returns 403 auth_forbidden.",
-		Example: "  continuous cloudbox-snapshots delete --id <id>",
+		Long:    "Deletes a saved Snapshot. While a Cloud Box started from it exists, in any status, the response is 409 snapshot_in_use; delete those Cloud Boxes first. A catalog Snapshot cannot be deleted and returns 403 auth_forbidden.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "delete-cloudbox-snapshot",
+			"speakeasy_operation": "delete-cloud-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)
-	if err := flagutil.ValidateMeta[operations.DeleteCloudboxSnapshotRequest](deleteCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.DeleteCloudBoxSnapshotRequest](deleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for delete: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.DeleteCloudboxSnapshotRequest](cmd, deleteCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.DeleteCloudBoxSnapshotRequest](cmd, deleteCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.CloudboxSnapshots.Delete(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxSnapshots.Delete(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

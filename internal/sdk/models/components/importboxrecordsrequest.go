@@ -3,8 +3,6 @@
 package components
 
 import (
-	"encoding/json"
-	"fmt"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -19,20 +17,16 @@ const (
 func (e Mode) ToPointer() *Mode {
 	return &e
 }
-func (e *Mode) UnmarshalJSON(data []byte) error {
-	var v string
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *Mode) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "merge", "replace":
+			return true
+		}
 	}
-	switch v {
-	case "merge":
-		fallthrough
-	case "replace":
-		*e = Mode(v)
-		return nil
-	default:
-		return fmt.Errorf("invalid value for Mode: %v", v)
-	}
+	return false
 }
 
 type ImportBoxRecordsRequest struct {

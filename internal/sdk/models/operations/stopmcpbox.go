@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type StopMcpboxRequest struct {
+type StopMcpBoxRequest struct {
 	// MCP Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (s *StopMcpboxRequest) GetID() string {
+func (s *StopMcpBoxRequest) GetID() string {
 	if s == nil {
 		return ""
 	}
 	return s.ID
 }
 
-type StopMcpboxResponse struct {
+type StopMcpBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
+	// OK
 	MCPBox *components.MCPBox
 }
 
-func (s StopMcpboxResponse) MarshalJSON() ([]byte, error) {
+func (s StopMcpBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(s, "", false)
 }
 
-func (s *StopMcpboxResponse) UnmarshalJSON(data []byte) error {
+func (s *StopMcpBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *StopMcpboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (s *StopMcpBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if s == nil {
 		return components.HTTPMetadata{}
 	}
 	return s.HTTPMeta
 }
 
-func (s *StopMcpboxResponse) GetMCPBox() *components.MCPBox {
+func (s *StopMcpBoxResponse) GetMCPBox() *components.MCPBox {
 	if s == nil {
 		return nil
 	}

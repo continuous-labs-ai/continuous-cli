@@ -6,23 +6,23 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/models/components"
 )
 
-type DeleteMcpboxSnapshotRequest struct {
-	// MCP Box Snapshot ID.
+type DeleteMcpBoxSnapshotRequest struct {
+	// Snapshot ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (d *DeleteMcpboxSnapshotRequest) GetID() string {
+func (d *DeleteMcpBoxSnapshotRequest) GetID() string {
 	if d == nil {
 		return ""
 	}
 	return d.ID
 }
 
-type DeleteMcpboxSnapshotResponse struct {
+type DeleteMcpBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 }
 
-func (d *DeleteMcpboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (d *DeleteMcpBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if d == nil {
 		return components.HTTPMetadata{}
 	}
