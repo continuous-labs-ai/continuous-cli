@@ -2,14 +2,30 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/optionalnullable"
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
+)
+
 type UpdateMCPBoxRequest struct {
-	// Replacement customer JSON metadata, up to 16 KiB and 64 nesting levels, or null to clear it.
-	Metadata any `json:"metadata,omitzero"`
+	// Replacement customer metadata, or null to clear it. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all.
+	Metadata optionalnullable.OptionalNullable[map[string]string] `json:"metadata,omitzero"`
 	// New name.
 	Name *string `json:"name,omitzero"`
 }
 
-func (u *UpdateMCPBoxRequest) GetMetadata() any {
+func (u UpdateMCPBoxRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(u, "", false)
+}
+
+func (u *UpdateMCPBoxRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (u *UpdateMCPBoxRequest) GetMetadata() optionalnullable.OptionalNullable[map[string]string] {
 	if u == nil {
 		return nil
 	}

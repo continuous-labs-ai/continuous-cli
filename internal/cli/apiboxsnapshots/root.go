@@ -7,11 +7,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitApiboxSnapshotsRoot(parent *cobra.Command) error {
-	var ApiboxSnapshotsCmd = &cobra.Command{
-		Use:         "apibox-snapshots",
-		Short:       "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's",
-		Long:        "Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document, or use the catalog's. API Boxes start from a ready Snapshot.",
+func InitApiBoxSnapshotsRoot(parent *cobra.Command) error {
+	var ApiBoxSnapshotsCmd = &cobra.Command{
+		Use:         "api-box-snapshots",
+		Short:       "API Box Snapshots are what API Boxes start from: the catalog's, a build's, or a saved API Box",
+		Long:        "API Box Snapshots are what API Boxes start from: the catalog's, a build's, or a saved API Box.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -20,49 +20,29 @@ func InitApiboxSnapshotsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
-		Aliases: []string{"as"},
+		Aliases: []string{"abs"},
 	}
 
-	if err := initListCmd(ApiboxSnapshotsCmd); err != nil {
+	if err := initListCmd(ApiBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(ApiboxSnapshotsCmd); err != nil {
+	if err := initDeleteCmd(ApiBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(ApiboxSnapshotsCmd); err != nil {
+	if err := initGetCmd(ApiBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(ApiboxSnapshotsCmd); err != nil {
+	if err := initUpdateCmd(ApiBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(ApiboxSnapshotsCmd); err != nil {
+	if err := initCloneCmd(ApiBoxSnapshotsCmd); err != nil {
 		return err
 	}
 
-	if err := initCancelCmd(ApiboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initCloneCmd(ApiboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initGetModelCmd(ApiboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initPauseCmd(ApiboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	if err := initResumeCmd(ApiboxSnapshotsCmd); err != nil {
-		return err
-	}
-
-	parent.AddCommand(ApiboxSnapshotsCmd)
+	parent.AddCommand(ApiBoxSnapshotsCmd)
 	return nil
 }

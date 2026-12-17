@@ -7,8 +7,8 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListApiboxStepsRequest struct {
-	// API Box ID.
+type ListAPIBoxStepsRequest struct {
+	// Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
@@ -16,56 +16,56 @@ type ListApiboxStepsRequest struct {
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
-func (l *ListApiboxStepsRequest) GetID() string {
+func (l *ListAPIBoxStepsRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-func (l *ListApiboxStepsRequest) GetCursor() *string {
+func (l *ListAPIBoxStepsRequest) GetCursor() *string {
 	if l == nil {
 		return nil
 	}
 	return l.Cursor
 }
 
-func (l *ListApiboxStepsRequest) GetLimit() *int64 {
+func (l *ListAPIBoxStepsRequest) GetLimit() *int64 {
 	if l == nil {
 		return nil
 	}
 	return l.Limit
 }
 
-type ListApiboxStepsResponse struct {
+type ListAPIBoxStepsResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
-	ListBoxStepsResponse *components.ListBoxStepsResponse
+	BoxStepsPage *components.BoxStepsPage
 
-	Next func() (*ListApiboxStepsResponse, error)
+	Next func() (*ListAPIBoxStepsResponse, error)
 }
 
-func (l ListApiboxStepsResponse) MarshalJSON() ([]byte, error) {
+func (l ListAPIBoxStepsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListApiboxStepsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListAPIBoxStepsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListApiboxStepsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListAPIBoxStepsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListApiboxStepsResponse) GetListBoxStepsResponse() *components.ListBoxStepsResponse {
+func (l *ListAPIBoxStepsResponse) GetBoxStepsPage() *components.BoxStepsPage {
 	if l == nil {
 		return nil
 	}
-	return l.ListBoxStepsResponse
+	return l.BoxStepsPage
 }

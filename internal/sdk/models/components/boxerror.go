@@ -2,45 +2,16 @@
 
 package components
 
-// BoxErrorCode - Stable Box error code: <box>_start_failed when its runtime did not start, <box>_runtime_lost when its runtime was lost, mcpbox_apibox_gone when an MCP Box's API Box was deleted, and mcpbox_apibox_unissued when that API Box has no stored token.
-type BoxErrorCode string
-
-const (
-	BoxErrorCodeApiboxStartFailed    BoxErrorCode = "apibox_start_failed"
-	BoxErrorCodeApiboxRuntimeLost    BoxErrorCode = "apibox_runtime_lost"
-	BoxErrorCodeWebboxStartFailed    BoxErrorCode = "webbox_start_failed"
-	BoxErrorCodeWebboxRuntimeLost    BoxErrorCode = "webbox_runtime_lost"
-	BoxErrorCodeMcpboxStartFailed    BoxErrorCode = "mcpbox_start_failed"
-	BoxErrorCodeMcpboxRuntimeLost    BoxErrorCode = "mcpbox_runtime_lost"
-	BoxErrorCodeMcpboxApiboxGone     BoxErrorCode = "mcpbox_apibox_gone"
-	BoxErrorCodeMcpboxApiboxUnissued BoxErrorCode = "mcpbox_apibox_unissued"
-)
-
-func (e BoxErrorCode) ToPointer() *BoxErrorCode {
-	return &e
-}
-
-// IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *BoxErrorCode) IsExact() bool {
-	if e != nil {
-		switch *e {
-		case "apibox_start_failed", "apibox_runtime_lost", "webbox_start_failed", "webbox_runtime_lost", "mcpbox_start_failed", "mcpbox_runtime_lost", "mcpbox_apibox_gone", "mcpbox_apibox_unissued":
-			return true
-		}
-	}
-	return false
-}
-
 type BoxError struct {
-	// Stable Box error code: <box>_start_failed when its runtime did not start, <box>_runtime_lost when its runtime was lost, mcpbox_apibox_gone when an MCP Box's API Box was deleted, and mcpbox_apibox_unissued when that API Box has no stored token.
-	Code BoxErrorCode `json:"code"`
+	// Stable error code, such as box_start_failed when its runtime did not start and box_runtime_lost when its runtime was lost.
+	Code string `json:"code"`
 	// Safe human-readable error detail.
 	Detail string `json:"detail"`
 }
 
-func (b *BoxError) GetCode() BoxErrorCode {
+func (b *BoxError) GetCode() string {
 	if b == nil {
-		return BoxErrorCode("")
+		return ""
 	}
 	return b.Code
 }

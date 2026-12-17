@@ -15,7 +15,7 @@ import (
 )
 
 var deleteCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Snapshot ID. [required]"},
 }
 
 // initDeleteCmd initializes the delete command.
@@ -23,23 +23,23 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [id]",
 		Short:   "Delete Web Box Snapshot",
-		Long:    "Deletes a Web Box Snapshot. A build that is still pending or building is canceled first. A Snapshot that Web Boxes started from, or whose image API Boxes run, returns 409 webbox_snapshot_in_use; delete those Boxes first. While a build that names it as parent_id is pending or building, it returns 409 webbox_snapshot_parent_in_use; retry after the build finishes. Catalog Snapshots cannot be deleted.",
-		Example: "  continuous webbox-snapshots delete --id <id>",
+		Long:    "Deletes a Web Box Snapshot. One that Web Boxes started from, or whose image API Boxes run, returns 409 snapshot_in_use; delete those Boxes first. While a build that starts from it runs, it returns 409 snapshot_build_running; retry after the build ends. Catalog Snapshots cannot be deleted.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "delete-webbox-snapshot",
+			"speakeasy_operation": "delete-web-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)
-	if err := flagutil.ValidateMeta[operations.DeleteWebboxSnapshotRequest](deleteCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.DeleteWebBoxSnapshotRequest](deleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for delete: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
 	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "id", Summary: "Web Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+		{Name: "id", Summary: "Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
 	}}); err != nil {
 		return fmt.Errorf("declare interactive arguments for delete: %w", err)
 	}
@@ -55,7 +55,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.DeleteWebboxSnapshotRequest](cmd, deleteCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.DeleteWebBoxSnapshotRequest](cmd, deleteCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.WebboxSnapshots.Delete(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxSnapshots.Delete(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

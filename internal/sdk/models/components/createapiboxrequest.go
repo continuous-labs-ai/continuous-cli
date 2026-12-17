@@ -2,15 +2,30 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
+)
+
 type CreateAPIBoxRequest struct {
 	// Start with the Snapshot's sample data: a realistic account loaded on top of its seed before the first request. Defaults to false, a brand-new workspace. Requires a Snapshot that carries sample data; see its composition.
 	IncludeSampleData *bool `json:"include_sample_data,omitzero"`
-	// Customer JSON metadata, up to 16 KiB and 64 nesting levels.
-	Metadata any `json:"metadata,omitzero"`
+	// Customer metadata. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all.
+	Metadata map[string]string `json:"metadata,omitzero"`
 	// Name for the API Box. Omission generates a name.
 	Name *string `json:"name,omitzero"`
 	// A ready API Box Snapshot of the workspace or the catalog.
 	SnapshotID string `json:"snapshot_id"`
+}
+
+func (c CreateAPIBoxRequest) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(c, "", false)
+}
+
+func (c *CreateAPIBoxRequest) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (c *CreateAPIBoxRequest) GetIncludeSampleData() *bool {
@@ -20,7 +35,7 @@ func (c *CreateAPIBoxRequest) GetIncludeSampleData() *bool {
 	return c.IncludeSampleData
 }
 
-func (c *CreateAPIBoxRequest) GetMetadata() any {
+func (c *CreateAPIBoxRequest) GetMetadata() map[string]string {
 	if c == nil {
 		return nil
 	}

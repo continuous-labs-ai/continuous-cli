@@ -4,16 +4,16 @@ package components
 
 type ListMCPBoxesResponse struct {
 	// MCP Boxes in this page.
-	Mcpboxes []MCPBox `json:"mcpboxes"`
+	Data []MCPBox `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListMCPBoxesResponse) GetMcpboxes() []MCPBox {
+func (l *ListMCPBoxesResponse) GetData() []MCPBox {
 	if l == nil {
 		return []MCPBox{}
 	}
-	return l.Mcpboxes
+	return l.Data
 }
 
 func (l *ListMCPBoxesResponse) GetNextCursor() *string {

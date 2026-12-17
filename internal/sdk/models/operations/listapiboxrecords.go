@@ -7,7 +7,7 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ListApiboxRecordsRequest struct {
+type ListAPIBoxRecordsRequest struct {
 	// Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 	// Name of an entity of the Box's model.
@@ -18,63 +18,63 @@ type ListApiboxRecordsRequest struct {
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 }
 
-func (l *ListApiboxRecordsRequest) GetID() string {
+func (l *ListAPIBoxRecordsRequest) GetID() string {
 	if l == nil {
 		return ""
 	}
 	return l.ID
 }
 
-func (l *ListApiboxRecordsRequest) GetEntity() string {
+func (l *ListAPIBoxRecordsRequest) GetEntity() string {
 	if l == nil {
 		return ""
 	}
 	return l.Entity
 }
 
-func (l *ListApiboxRecordsRequest) GetCursor() *string {
+func (l *ListAPIBoxRecordsRequest) GetCursor() *string {
 	if l == nil {
 		return nil
 	}
 	return l.Cursor
 }
 
-func (l *ListApiboxRecordsRequest) GetLimit() *int64 {
+func (l *ListAPIBoxRecordsRequest) GetLimit() *int64 {
 	if l == nil {
 		return nil
 	}
 	return l.Limit
 }
 
-type ListApiboxRecordsResponse struct {
+type ListAPIBoxRecordsResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
-	ListBoxRecordsResponse *components.ListBoxRecordsResponse
+	BoxRecordsPage *components.BoxRecordsPage
 
-	Next func() (*ListApiboxRecordsResponse, error)
+	Next func() (*ListAPIBoxRecordsResponse, error)
 }
 
-func (l ListApiboxRecordsResponse) MarshalJSON() ([]byte, error) {
+func (l ListAPIBoxRecordsResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(l, "", false)
 }
 
-func (l *ListApiboxRecordsResponse) UnmarshalJSON(data []byte) error {
+func (l *ListAPIBoxRecordsResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (l *ListApiboxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
+func (l *ListAPIBoxRecordsResponse) GetHTTPMeta() components.HTTPMetadata {
 	if l == nil {
 		return components.HTTPMetadata{}
 	}
 	return l.HTTPMeta
 }
 
-func (l *ListApiboxRecordsResponse) GetListBoxRecordsResponse() *components.ListBoxRecordsResponse {
+func (l *ListAPIBoxRecordsResponse) GetBoxRecordsPage() *components.BoxRecordsPage {
 	if l == nil {
 		return nil
 	}
-	return l.ListBoxRecordsResponse
+	return l.BoxRecordsPage
 }

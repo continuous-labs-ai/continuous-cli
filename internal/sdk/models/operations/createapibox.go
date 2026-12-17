@@ -7,53 +7,53 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type CreateApiboxRequest struct {
-	// Optional key for retrying this create safely. A retry with the same key and request returns the same API Box and token. The same key with a different request returns 409 idempotency_conflict.
+type CreateAPIBoxRequest struct {
+	// Optional key for retrying this create safely. A retry with the same key and request returns the same API Box. The same key with a different request returns 409 idempotency_conflict.
 	IdempotencyKey *string                        `header:"style=simple,explode=false,name=Idempotency-Key"`
 	Body           components.CreateAPIBoxRequest `request:"mediaType=application/json"`
 }
 
-func (c *CreateApiboxRequest) GetIdempotencyKey() *string {
+func (c *CreateAPIBoxRequest) GetIdempotencyKey() *string {
 	if c == nil {
 		return nil
 	}
 	return c.IdempotencyKey
 }
 
-func (c *CreateApiboxRequest) GetBody() components.CreateAPIBoxRequest {
+func (c *CreateAPIBoxRequest) GetBody() components.CreateAPIBoxRequest {
 	if c == nil {
 		return components.CreateAPIBoxRequest{}
 	}
 	return c.Body
 }
 
-type CreateApiboxResponse struct {
+type CreateAPIBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
-	// Accepted
-	CreateAPIBoxResponse *components.CreateAPIBoxResponse
+	// Created
+	APIBox *components.APIBox
 }
 
-func (c CreateApiboxResponse) MarshalJSON() ([]byte, error) {
+func (c CreateAPIBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(c, "", false)
 }
 
-func (c *CreateApiboxResponse) UnmarshalJSON(data []byte) error {
+func (c *CreateAPIBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (c *CreateApiboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (c *CreateAPIBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if c == nil {
 		return components.HTTPMetadata{}
 	}
 	return c.HTTPMeta
 }
 
-func (c *CreateApiboxResponse) GetCreateAPIBoxResponse() *components.CreateAPIBoxResponse {
+func (c *CreateAPIBoxResponse) GetAPIBox() *components.APIBox {
 	if c == nil {
 		return nil
 	}
-	return c.CreateAPIBoxResponse
+	return c.APIBox
 }

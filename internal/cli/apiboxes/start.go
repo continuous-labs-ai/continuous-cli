@@ -23,16 +23,16 @@ func initStartCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "start [id]",
 		Short:   "Start API Box",
-		Long:    "Starts a stopped API Box from the state its stop saved, and returns at once with status starting; get the API Box until it is running. Its token stays the same; its get returns it. A running, starting or stopping API Box returns 409 apibox_not_stopped.",
-		Example: "  continuous apiboxes start --id <id>",
+		Long:    "Starts a stopped API Box from the state its stop saved, and returns it running, with its connection. Its token stays the same. A running API Box is returned as it is, and a starting one once it runs. A stopping API Box returns 409 box_stopping. An API Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runStartCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "start-apibox",
+			"speakeasy_operation": "start-api-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, startCmdMeta)
-	if err := flagutil.ValidateMeta[operations.StartApiboxRequest](startCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.StartAPIBoxRequest](startCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for start: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "API Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.StartApiboxRequest](cmd, startCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.StartAPIBoxRequest](cmd, startCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runStartCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Apiboxes.Start(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxes.Start(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

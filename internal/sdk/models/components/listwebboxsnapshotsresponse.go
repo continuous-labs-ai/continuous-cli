@@ -3,10 +3,17 @@
 package components
 
 type ListWebBoxSnapshotsResponse struct {
+	// Snapshots in this page.
+	Data []WebBoxSnapshot `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
-	// Web Box Snapshots in this page.
-	Snapshots []WebBoxSnapshot `json:"snapshots"`
+}
+
+func (l *ListWebBoxSnapshotsResponse) GetData() []WebBoxSnapshot {
+	if l == nil {
+		return []WebBoxSnapshot{}
+	}
+	return l.Data
 }
 
 func (l *ListWebBoxSnapshotsResponse) GetNextCursor() *string {
@@ -14,11 +21,4 @@ func (l *ListWebBoxSnapshotsResponse) GetNextCursor() *string {
 		return nil
 	}
 	return l.NextCursor
-}
-
-func (l *ListWebBoxSnapshotsResponse) GetSnapshots() []WebBoxSnapshot {
-	if l == nil {
-		return []WebBoxSnapshot{}
-	}
-	return l.Snapshots
 }

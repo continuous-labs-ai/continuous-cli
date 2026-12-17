@@ -16,7 +16,7 @@ import (
 
 var updateCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^wbx_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Web Box ID. [required]"},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer JSON metadata, up to 16 KiB and 64 nesting levels, or null to clear it."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Body.Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `json:"metadata,omitempty"`, Description: "Replacement customer metadata, or null to clear it. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all."},
 	{FlagName: "name", Shorthand: "n", FieldPath: "Body.Name", Kind: flagutil.FlagKindString, Optional: true, MinLength: 1, HasMaxLength: true, MaxLength: 128, Description: "New name."},
 }
 
@@ -25,16 +25,16 @@ func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [id]",
 		Short:   "Update Web Box",
-		Long:    "Renames a Web Box or replaces its metadata. Omitted fields keep their current values.",
-		Example: "  continuous webboxes update --id <id>",
+		Long:    "Renames a Web Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runUpdateCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "update-webbox",
+			"speakeasy_operation": "update-web-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, updateCmdMeta)
-	if err := flagutil.ValidateMeta[operations.UpdateWebboxRequest](updateCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.UpdateWebBoxRequest](updateCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for update: %w", err)
 	}
 	cmd.Flags().String("body", "", "Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.")
@@ -63,12 +63,12 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 		return usage.EmitSchema(cmd, cmd.OutOrStdout())
 	}
 	if requested, _ := cmd.Flags().GetBool("schema"); requested {
-		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-webbox")
+		return usage.EmitBodySchema(cmd.OutOrStdout(), "update-web-box")
 	}
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.UpdateWebboxRequest](cmd, updateCmdMeta, "Body", "body")
+	req, err := flagutil.BuildRequest[operations.UpdateWebBoxRequest](cmd, updateCmdMeta, "Body", "body")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -93,7 +93,7 @@ func runUpdateCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.Update(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.Update(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

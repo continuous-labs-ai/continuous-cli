@@ -14,10 +14,9 @@ import (
 )
 
 var listCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "source-box-id", FieldPath: "SourceBoxID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional filter for the Snapshots saved from this Cloud Box."},
-	{FlagName: "status", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"creating", "ready", "failed", "unavailable"}, Description: "Optional status filter. (options: creating, ready, failed, unavailable)"},
-	{FlagName: "source", FieldPath: "Source", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"catalog", "box"}, Description: "Optional source filter. (options: catalog, box)"},
-	{FlagName: "metadata", Shorthand: "m", FieldPath: "Metadata", Kind: flagutil.FlagKindString, Optional: true, Description: "Only Snapshots whose metadata contains this JSON object, for example {\"commit\":\"4f2a9c1\"}. A key matches when its value is equal; a nested object matches when it contains the given keys."},
+	{FlagName: "source", FieldPath: "Source", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"catalog", "box"}, Description: "Only Snapshots with this source. (options: catalog, box)"},
+	{FlagName: "source-box-id", FieldPath: "SourceBoxID", Kind: flagutil.FlagKindString, Optional: true, Description: "Only the Snapshots saved from this Cloud Box."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `queryParam:"style=deepObject,explode=true,name=metadata"`, Description: "Only Snapshots whose metadata has each given key with the given value, for example metadata[team]=payments."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
 }
@@ -27,16 +26,16 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List Cloud Box Snapshots",
-		Long:    "Returns the Snapshots a Cloud Box can start from, the catalog's and the workspace's, newest first.",
-		Example: "  continuous cloudbox-snapshots list",
+		Long:    "Returns the Snapshots a Cloud Box can start from, the catalog's and the workspace's, newest first. A Snapshot appears once its save has finished.",
+		Example: "  continuous cloud-box-snapshots list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-cloudbox-snapshots",
+			"speakeasy_operation": "list-cloud-box-snapshots",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListCloudboxSnapshotsRequest](listCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListCloudBoxSnapshotsRequest](listCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list: %w", err)
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
@@ -58,7 +57,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
 		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
-	req, err := flagutil.BuildRequest[operations.ListCloudboxSnapshotsRequest](cmd, listCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.ListCloudBoxSnapshotsRequest](cmd, listCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -79,7 +78,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if allPages && !client.IsDryRun(cmd) {
-		res, err := s.CloudboxSnapshots.List(cmd.Context(), req, sdkOpts...)
+		res, err := s.CloudBoxSnapshots.List(cmd.Context(), req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
@@ -98,7 +97,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.CloudboxSnapshots.List(cmd.Context(), req, sdkOpts...)
+	res, err := s.CloudBoxSnapshots.List(cmd.Context(), req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

@@ -3,7 +3,7 @@
 package components
 
 type CloneBoxSnapshotRequest struct {
-	// Name for the clone. Defaults to the source Snapshot's name.
+	// Name for the clone. Omission keeps the source Snapshot's name.
 	Name *string `json:"name,omitzero"`
 	// Workspace that receives the clone. It must differ from the source workspace.
 	TargetWorkspaceID string `json:"target_workspace_id"`

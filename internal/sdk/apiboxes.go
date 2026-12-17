@@ -20,15 +20,15 @@ import (
 	"strings"
 )
 
-// Apiboxes - Start API Boxes from API Box Snapshots. Each API Box serves its Snapshot's API at its own endpoint, with its own state, in real time. Stop, start and delete them.
-type Apiboxes struct {
+// APIBoxes - Start API Boxes from API Box Snapshots. Each API Box serves its Snapshot's API at its own endpoint, with its own state, in real time. Stop, start and delete them.
+type APIBoxes struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
 }
 
-func newApiboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *Apiboxes {
-	return &Apiboxes{
+func newAPIBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *APIBoxes {
+	return &APIBoxes{
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
@@ -36,8 +36,8 @@ func newApiboxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *
 }
 
 // List API Boxes
-// Returns the workspace's API Boxes, newest first. Results can be filtered by status and Snapshot. With deleted=true, it returns the API Boxes deleted in the last 14 days instead.
-func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesRequest, opts ...operations.Option) (*operations.ListApiboxesResponse, error) {
+// Returns the workspace's API Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the API Boxes deleted in the last 14 days instead, each with the status deleted.
+func (s *APIBoxes) List(ctx context.Context, request *operations.ListAPIBoxesRequest, opts ...operations.Option) (*operations.ListAPIBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -57,7 +57,7 @@ func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesReq
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/apibox")
+	opURL, err := url.JoinPath(baseURL, "/v1/api-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -67,7 +67,7 @@ func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesReq
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-apiboxes",
+		OperationID:      "list-api-boxes",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -209,15 +209,15 @@ func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesReq
 		}
 	}
 
-	res := &operations.ListApiboxesResponse{
+	res := &operations.ListAPIBoxesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListApiboxesResponse, error) {
+	res.Next = func() (*operations.ListAPIBoxesResponse, error) {
 		if request == nil {
-			request = &operations.ListApiboxesRequest{}
+			request = &operations.ListAPIBoxesRequest{}
 		}
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -293,8 +293,6 @@ func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesReq
 	case httpRes.StatusCode == 400:
 		fallthrough
 	case httpRes.StatusCode == 401:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -371,8 +369,8 @@ func (s *Apiboxes) List(ctx context.Context, request *operations.ListApiboxesReq
 }
 
 // Create API Box
-// Creates an API Box from a ready API Box Snapshot and starts it. It returns at once with status starting and the API Box's token; get the API Box until it is running. Send the token in X-Continuous-Token on each request to the API Box's endpoint. The token lasts as long as the API Box, and its get returns it again. Each API Box has its own state, and runs in real time.
-func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRequest, opts ...operations.Option) (*operations.CreateApiboxResponse, error) {
+// Creates an API Box from a ready API Box Snapshot of the workspace or the catalog, and returns it running, with its connection. An API Box that fails to start returns 500 box_start_failed and is deleted. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+func (s *APIBoxes) Create(ctx context.Context, request operations.CreateAPIBoxRequest, opts ...operations.Option) (*operations.CreateAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -391,7 +389,7 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/apibox")
+	opURL, err := url.JoinPath(baseURL, "/v1/api-boxes")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -401,7 +399,7 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "create-apibox",
+		OperationID:      "create-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -477,7 +475,7 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 		}
 	}
 
-	res := &operations.CreateApiboxResponse{
+	res := &operations.CreateAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -485,7 +483,7 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 201:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -497,12 +495,12 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 					return nil, err
 				}
 
-				var out components.CreateAPIBoxResponse
+				var out components.APIBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.CreateAPIBoxResponse = &out
+				res.APIBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -524,8 +522,6 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		fallthrough
 	case httpRes.StatusCode == 429:
 		switch {
@@ -604,8 +600,8 @@ func (s *Apiboxes) Create(ctx context.Context, request operations.CreateApiboxRe
 }
 
 // Delete API Box
-// Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box front returns 409 apibox_in_use; delete them first.
-func (s *Apiboxes) Delete(ctx context.Context, request operations.DeleteApiboxRequest, opts ...operations.Option) (*operations.DeleteApiboxResponse, error) {
+// Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box front returns 409 box_in_use; delete them first.
+func (s *APIBoxes) Delete(ctx context.Context, request operations.DeleteAPIBoxRequest, opts ...operations.Option) (*operations.DeleteAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -624,7 +620,7 @@ func (s *Apiboxes) Delete(ctx context.Context, request operations.DeleteApiboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -634,7 +630,7 @@ func (s *Apiboxes) Delete(ctx context.Context, request operations.DeleteApiboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "delete-apibox",
+		OperationID:      "delete-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -694,7 +690,7 @@ func (s *Apiboxes) Delete(ctx context.Context, request operations.DeleteApiboxRe
 		}
 	}
 
-	res := &operations.DeleteApiboxResponse{
+	res := &operations.DeleteAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -789,8 +785,8 @@ func (s *Apiboxes) Delete(ctx context.Context, request operations.DeleteApiboxRe
 }
 
 // Get API Box
-// Returns an API Box, its status and its connection: its endpoint and token, whether it is running or stopped. Requests reach it only while it is running.
-func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest, opts ...operations.Option) (*operations.GetApiboxResponse, error) {
+// Returns an API Box with its connection, whether it is running or stopped. Requests reach it only while it is running.
+func (s *APIBoxes) Get(ctx context.Context, request operations.GetAPIBoxRequest, opts ...operations.Option) (*operations.GetAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -810,7 +806,7 @@ func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest,
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -820,7 +816,7 @@ func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest,
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "get-apibox",
+		OperationID:      "get-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -957,7 +953,7 @@ func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest,
 		}
 	}
 
-	res := &operations.GetApiboxResponse{
+	res := &operations.GetAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -977,12 +973,12 @@ func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest,
 					return nil, err
 				}
 
-				var out components.GetAPIBoxResponse
+				var out components.APIBox
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.GetAPIBoxResponse = &out
+				res.APIBox = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1070,8 +1066,8 @@ func (s *Apiboxes) Get(ctx context.Context, request operations.GetApiboxRequest,
 }
 
 // Update API Box
-// Renames an API Box or replaces its metadata. Omitted fields keep their current values.
-func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRequest, opts ...operations.Option) (*operations.UpdateApiboxResponse, error) {
+// Renames an API Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+func (s *APIBoxes) Update(ctx context.Context, request operations.UpdateAPIBoxRequest, opts ...operations.Option) (*operations.UpdateAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1090,7 +1086,7 @@ func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRe
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1100,7 +1096,7 @@ func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRe
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "update-apibox",
+		OperationID:      "update-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1174,7 +1170,7 @@ func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRe
 		}
 	}
 
-	res := &operations.UpdateApiboxResponse{
+	res := &operations.UpdateAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1219,8 +1215,6 @@ func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1297,8 +1291,8 @@ func (s *Apiboxes) Update(ctx context.Context, request operations.UpdateApiboxRe
 }
 
 // ImportFiles - Import API Box files
-// Stores files on a running API Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the API Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 apibox_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the API Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the API Box's limits, and 413 payload_too_large for a request over 16 MiB.
-func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApiboxFilesRequest, opts ...operations.Option) (*operations.ImportApiboxFilesResponse, error) {
+// Stores files on a running API Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the API Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 box_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the API Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the API Box's limits, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for a request over 16 MiB.
+func (s *APIBoxes) ImportFiles(ctx context.Context, request operations.ImportAPIBoxFilesRequest, opts ...operations.Option) (*operations.ImportAPIBoxFilesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1317,7 +1311,7 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/files", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/files", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1327,7 +1321,7 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "import-apibox-files",
+		OperationID:      "import-api-box-files",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1363,6 +1357,8 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 	if reqContentType != "" {
 		req.Header.Set("Content-Type", reqContentType)
 	}
+
+	utils.PopulateHeaders(ctx, req, request, nil)
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -1401,7 +1397,7 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 		}
 	}
 
-	res := &operations.ImportApiboxFilesResponse{
+	res := &operations.ImportAPIBoxFilesResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -1448,8 +1444,6 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1526,8 +1520,8 @@ func (s *Apiboxes) ImportFiles(ctx context.Context, request operations.ImportApi
 }
 
 // ListRecords - List API Box records
-// Lists the records of one entity of a running API Box's model, in key order. Each record has the entity's fields. It returns 409 apibox_stopped while the API Box is not running, and 409 apibox_rebuild_required when its Snapshot was built before the data model.
-func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApiboxRecordsRequest, opts ...operations.Option) (*operations.ListApiboxRecordsResponse, error) {
+// Lists the records of one entity of a running API Box's model, in key order. Each record has the entity's fields. It returns 409 box_stopped or box_starting while the API Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+func (s *APIBoxes) ListRecords(ctx context.Context, request operations.ListAPIBoxRecordsRequest, opts ...operations.Option) (*operations.ListAPIBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -1547,7 +1541,7 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/records", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/records", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1557,7 +1551,7 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-apibox-records",
+		OperationID:      "list-api-box-records",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1699,13 +1693,13 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 		}
 	}
 
-	res := &operations.ListApiboxRecordsResponse{
+	res := &operations.ListAPIBoxRecordsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListApiboxRecordsResponse, error) {
+	res.Next = func() (*operations.ListAPIBoxRecordsResponse, error) {
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
 			return nil, err
@@ -1763,12 +1757,12 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 					return nil, err
 				}
 
-				var out components.ListBoxRecordsResponse
+				var out components.BoxRecordsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.ListBoxRecordsResponse = &out
+				res.BoxRecordsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1784,8 +1778,6 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 	case httpRes.StatusCode == 404:
 		fallthrough
 	case httpRes.StatusCode == 409:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1862,8 +1854,8 @@ func (s *Apiboxes) ListRecords(ctx context.Context, request operations.ListApibo
 }
 
 // ImportRecords - Import API Box records
-// Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 422 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 apibox_stopped while the API Box is not running, 409 apibox_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 apibox_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.
-func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportApiboxRecordsRequest, opts ...operations.Option) (*operations.ImportApiboxRecordsResponse, error) {
+// Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.
+func (s *APIBoxes) ImportRecords(ctx context.Context, request operations.ImportAPIBoxRecordsRequest, opts ...operations.Option) (*operations.ImportAPIBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -1882,7 +1874,7 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/records", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/records", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1892,7 +1884,7 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "import-apibox-records",
+		OperationID:      "import-api-box-records",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -1928,6 +1920,8 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 	if reqContentType != "" {
 		req.Header.Set("Content-Type", reqContentType)
 	}
+
+	utils.PopulateHeaders(ctx, req, request, nil)
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -1966,7 +1960,7 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 		}
 	}
 
-	res := &operations.ImportApiboxRecordsResponse{
+	res := &operations.ImportAPIBoxRecordsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2013,8 +2007,6 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2091,8 +2083,8 @@ func (s *Apiboxes) ImportRecords(ctx context.Context, request operations.ImportA
 }
 
 // ListRecordCounts - List API Box record counts
-// Returns how many records of each entity of its model a running API Box holds, in one reply. Its Snapshot's model gives the entities' fields and relations. It returns 409 apibox_stopped while the API Box is not running, and 409 apibox_rebuild_required when its Snapshot was built before the data model.
-func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.ListApiboxRecordCountsRequest, opts ...operations.Option) (*operations.ListApiboxRecordCountsResponse, error) {
+// Lists how many records of each entity of its model a running API Box holds, in its model's order. Its Snapshot's model gives the entities' fields and relations. It returns 409 box_stopped or box_starting while the API Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+func (s *APIBoxes) ListRecordCounts(ctx context.Context, request operations.ListAPIBoxRecordCountsRequest, opts ...operations.Option) (*operations.ListAPIBoxRecordCountsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -2112,7 +2104,7 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/records/counts", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/records/counts", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2122,7 +2114,7 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-apibox-record-counts",
+		OperationID:      "list-api-box-record-counts",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2131,6 +2123,7 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 	if timeout == nil {
 		timeout = s.sdkConfiguration.Timeout
 	}
+	paginationCtx := ctx
 
 	var streamCancel context.CancelFunc
 
@@ -2151,6 +2144,10 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -2259,11 +2256,55 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 		}
 	}
 
-	res := &operations.ListApiboxRecordCountsResponse{
+	res := &operations.ListAPIBoxRecordCountsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
+	}
+	res.Next = func() (*operations.ListAPIBoxRecordCountsResponse, error) {
+		rawBody, err := utils.ConsumeRawBody(httpRes)
+		if err != nil {
+			return nil, err
+		}
+
+		b, err := ajson.Unmarshal(rawBody)
+		if err != nil {
+			return nil, err
+		}
+		nC, err := ajson.Eval(b, "$.next_cursor")
+		if err != nil {
+			return nil, err
+		}
+		var nCVal string
+
+		if nC.IsNumeric() {
+			numVal, err := nC.GetNumeric()
+			if err != nil {
+				return nil, err
+			}
+			// GetNumeric returns as float64 so convert to the appropriate type.
+			nCVal = strconv.FormatFloat(numVal, 'f', 0, 64)
+		} else {
+			val, err := nC.Value()
+			if err != nil {
+				return nil, err
+			}
+			if val == nil {
+				return nil, nil
+			}
+			nCVal = val.(string)
+			if strings.TrimSpace(nCVal) == "" {
+				return nil, nil
+			}
+		}
+		request.Cursor = &nCVal
+
+		return s.ListRecordCounts(
+			paginationCtx,
+			request,
+			opts...,
+		)
 	}
 
 	switch {
@@ -2279,12 +2320,12 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 					return nil, err
 				}
 
-				var out components.BoxRecordCounts
+				var out components.BoxRecordCountsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.BoxRecordCounts = &out
+				res.BoxRecordCountsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2293,6 +2334,8 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 400:
+		fallthrough
 	case httpRes.StatusCode == 401:
 		fallthrough
 	case httpRes.StatusCode == 404:
@@ -2373,9 +2416,9 @@ func (s *Apiboxes) ListRecordCounts(ctx context.Context, request operations.List
 
 }
 
-// SaveSnapshot - Save API Box as Snapshot
-// Saves a running API Box's service, and its state when the save starts, as an API Box Snapshot. The API Box keeps running and serving while its state freezes, and a paused one is woken. The response returns the Snapshot ready when the save finishes within about 20 seconds, else building; get the Snapshot until it is ready or failed. A failed save has the error code save_failed, or state_too_large for a state over the 1 GiB state limit. API Boxes created from the Snapshot start with the saved state instead of a new workspace, so they refuse include_sample_data. The Snapshot outlives the API Box. A starting API Box returns 409 apibox_starting; a stopping or stopped one returns 409 apibox_stopped; one whose runtime cannot save its state returns 409 apibox_rebuild_required; one whose state another save is freezing returns 409 apibox_save_in_progress.
-func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApiboxSnapshotRequest, opts ...operations.Option) (*operations.SaveApiboxSnapshotResponse, error) {
+// Save API Box as Snapshot
+// Saves a running API Box, and its state when the save starts, as an API Box Snapshot, and returns the Snapshot once it is ready. The API Box keeps running and serving while its state freezes, and a paused one is woken. API Boxes created from the Snapshot start with the saved state. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting API Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+func (s *APIBoxes) Save(ctx context.Context, request operations.SaveAPIBoxRequest, opts ...operations.Option) (*operations.SaveAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -2394,7 +2437,7 @@ func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApib
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/snapshot", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/snapshot", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2404,7 +2447,7 @@ func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApib
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "save-apibox-snapshot",
+		OperationID:      "save-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2480,7 +2523,7 @@ func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApib
 		}
 	}
 
-	res := &operations.SaveApiboxSnapshotResponse{
+	res := &operations.SaveAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2527,8 +2570,6 @@ func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApib
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -2605,8 +2646,8 @@ func (s *Apiboxes) SaveSnapshot(ctx context.Context, request operations.SaveApib
 }
 
 // Start API Box
-// Starts a stopped API Box from the state its stop saved, and returns at once with status starting; get the API Box until it is running. Its token stays the same; its get returns it. A running, starting or stopping API Box returns 409 apibox_not_stopped.
-func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequest, opts ...operations.Option) (*operations.StartApiboxResponse, error) {
+// Starts a stopped API Box from the state its stop saved, and returns it running, with its connection. Its token stays the same. A running API Box is returned as it is, and a starting one once it runs. A stopping API Box returns 409 box_stopping. An API Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.
+func (s *APIBoxes) Start(ctx context.Context, request operations.StartAPIBoxRequest, opts ...operations.Option) (*operations.StartAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -2625,7 +2666,7 @@ func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequ
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/start", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/start", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2635,7 +2676,7 @@ func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequ
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "start-apibox",
+		OperationID:      "start-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2702,7 +2743,7 @@ func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequ
 		}
 	}
 
-	res := &operations.StartApiboxResponse{
+	res := &operations.StartAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -2710,7 +2751,7 @@ func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequ
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {
@@ -2819,8 +2860,8 @@ func (s *Apiboxes) Start(ctx context.Context, request operations.StartApiboxRequ
 }
 
 // ListSteps - List API Box steps
-// Lists the API Box's steps in order. Each request that changed state is one step; a request that only reads registers none. An API Box that is not running returns 409 apibox_stopped.
-func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxStepsRequest, opts ...operations.Option) (*operations.ListApiboxStepsResponse, error) {
+// Lists the API Box's steps in order. Each request that changed state is one step; a request that only reads registers none. It returns 409 box_stopped or box_starting while the API Box is not running.
+func (s *APIBoxes) ListSteps(ctx context.Context, request operations.ListAPIBoxStepsRequest, opts ...operations.Option) (*operations.ListAPIBoxStepsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -2840,7 +2881,7 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/steps", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/steps", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -2850,7 +2891,7 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-apibox-steps",
+		OperationID:      "list-api-box-steps",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -2992,13 +3033,13 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 		}
 	}
 
-	res := &operations.ListApiboxStepsResponse{
+	res := &operations.ListAPIBoxStepsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListApiboxStepsResponse, error) {
+	res.Next = func() (*operations.ListAPIBoxStepsResponse, error) {
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
 			return nil, err
@@ -3056,12 +3097,12 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 					return nil, err
 				}
 
-				var out components.ListBoxStepsResponse
+				var out components.BoxStepsPage
 				if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 					return nil, err
 				}
 
-				res.ListBoxStepsResponse = &out
+				res.BoxStepsPage = &out
 			}
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -3077,8 +3118,6 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 	case httpRes.StatusCode == 404:
 		fallthrough
 	case httpRes.StatusCode == 409:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -3155,8 +3194,8 @@ func (s *Apiboxes) ListSteps(ctx context.Context, request operations.ListApiboxS
 }
 
 // Stop API Box
-// Stops a running API Box: it saves its state, and releases its runtime; its token stays for the next start. It returns at once with status stopping; get the API Box until it is stopped. A stopped API Box is returned unchanged; a starting one returns 409 apibox_starting.
-func (s *Apiboxes) Stop(ctx context.Context, request operations.StopApiboxRequest, opts ...operations.Option) (*operations.StopApiboxResponse, error) {
+// Stops a running API Box and returns it stopped, with its connection: its state is saved and its runtime released, and its token stays for the next start. A stopped API Box is returned as it is, and a stopping one once it is stopped. A starting API Box returns 409 box_starting. One that is still stopping after about 60 seconds returns 409 box_stopping; send the request again to wait for it.
+func (s *APIBoxes) Stop(ctx context.Context, request operations.StopAPIBoxRequest, opts ...operations.Option) (*operations.StopAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -3175,7 +3214,7 @@ func (s *Apiboxes) Stop(ctx context.Context, request operations.StopApiboxReques
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apibox/{id}/stop", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/api-boxes/{id}/stop", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -3185,7 +3224,7 @@ func (s *Apiboxes) Stop(ctx context.Context, request operations.StopApiboxReques
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "stop-apibox",
+		OperationID:      "stop-api-box",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -3252,7 +3291,7 @@ func (s *Apiboxes) Stop(ctx context.Context, request operations.StopApiboxReques
 		}
 	}
 
-	res := &operations.StopApiboxResponse{
+	res := &operations.StopAPIBoxResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -3260,7 +3299,7 @@ func (s *Apiboxes) Stop(ctx context.Context, request operations.StopApiboxReques
 	}
 
 	switch {
-	case httpRes.StatusCode == 202:
+	case httpRes.StatusCode == 200:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
 			if o.SkipDeserialization != nil && *o.SkipDeserialization {

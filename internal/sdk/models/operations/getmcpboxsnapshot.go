@@ -7,43 +7,43 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type GetMcpboxSnapshotRequest struct {
-	// MCP Box Snapshot ID.
+type GetMcpBoxSnapshotRequest struct {
+	// Snapshot ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (g *GetMcpboxSnapshotRequest) GetID() string {
+func (g *GetMcpBoxSnapshotRequest) GetID() string {
 	if g == nil {
 		return ""
 	}
 	return g.ID
 }
 
-type GetMcpboxSnapshotResponse struct {
+type GetMcpBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	MCPBoxSnapshot *components.MCPBoxSnapshot
 }
 
-func (g GetMcpboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (g GetMcpBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(g, "", false)
 }
 
-func (g *GetMcpboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (g *GetMcpBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *GetMcpboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (g *GetMcpBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if g == nil {
 		return components.HTTPMetadata{}
 	}
 	return g.HTTPMeta
 }
 
-func (g *GetMcpboxSnapshotResponse) GetMCPBoxSnapshot() *components.MCPBoxSnapshot {
+func (g *GetMcpBoxSnapshotResponse) GetMCPBoxSnapshot() *components.MCPBoxSnapshot {
 	if g == nil {
 		return nil
 	}

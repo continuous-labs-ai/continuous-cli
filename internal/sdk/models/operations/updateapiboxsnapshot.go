@@ -7,51 +7,51 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type UpdateApiboxSnapshotRequest struct {
-	// API Box Snapshot ID.
-	ID   string                                 `pathParam:"style=simple,explode=false,name=id"`
-	Body components.UpdateAPIBoxSnapshotRequest `request:"mediaType=application/json"`
+type UpdateAPIBoxSnapshotRequest struct {
+	// Snapshot ID.
+	ID   string                              `pathParam:"style=simple,explode=false,name=id"`
+	Body components.UpdateBoxSnapshotRequest `request:"mediaType=application/json"`
 }
 
-func (u *UpdateApiboxSnapshotRequest) GetID() string {
+func (u *UpdateAPIBoxSnapshotRequest) GetID() string {
 	if u == nil {
 		return ""
 	}
 	return u.ID
 }
 
-func (u *UpdateApiboxSnapshotRequest) GetBody() components.UpdateAPIBoxSnapshotRequest {
+func (u *UpdateAPIBoxSnapshotRequest) GetBody() components.UpdateBoxSnapshotRequest {
 	if u == nil {
-		return components.UpdateAPIBoxSnapshotRequest{}
+		return components.UpdateBoxSnapshotRequest{}
 	}
 	return u.Body
 }
 
-type UpdateApiboxSnapshotResponse struct {
+type UpdateAPIBoxSnapshotResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	APIBoxSnapshot *components.APIBoxSnapshot
 }
 
-func (u UpdateApiboxSnapshotResponse) MarshalJSON() ([]byte, error) {
+func (u UpdateAPIBoxSnapshotResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(u, "", false)
 }
 
-func (u *UpdateApiboxSnapshotResponse) UnmarshalJSON(data []byte) error {
+func (u *UpdateAPIBoxSnapshotResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &u, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (u *UpdateApiboxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
+func (u *UpdateAPIBoxSnapshotResponse) GetHTTPMeta() components.HTTPMetadata {
 	if u == nil {
 		return components.HTTPMetadata{}
 	}
 	return u.HTTPMeta
 }
 
-func (u *UpdateApiboxSnapshotResponse) GetAPIBoxSnapshot() *components.APIBoxSnapshot {
+func (u *UpdateAPIBoxSnapshotResponse) GetAPIBoxSnapshot() *components.APIBoxSnapshot {
 	if u == nil {
 		return nil
 	}

@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// WebBoxStatus - starting while its runtime boots; running while it serves its app; stopping while it saves its state; stopped when it holds no runtime. A start resumes the saved state.
+// WebBoxStatus - starting while its runtime boots; running while it serves its app; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Web Boxes. A start resumes the saved state.
 type WebBoxStatus string
 
 const (
@@ -15,6 +15,7 @@ const (
 	WebBoxStatusRunning  WebBoxStatus = "running"
 	WebBoxStatusStopping WebBoxStatus = "stopping"
 	WebBoxStatusStopped  WebBoxStatus = "stopped"
+	WebBoxStatusDeleted  WebBoxStatus = "deleted"
 )
 
 func (e WebBoxStatus) ToPointer() *WebBoxStatus {
@@ -25,7 +26,7 @@ func (e WebBoxStatus) ToPointer() *WebBoxStatus {
 func (e *WebBoxStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "starting", "running", "stopping", "stopped":
+		case "starting", "running", "stopping", "stopped", "deleted":
 			return true
 		}
 	}
@@ -33,31 +34,31 @@ func (e *WebBoxStatus) IsExact() bool {
 }
 
 type WebBox struct {
-	// The API Box it fronts, which owns its state and runtime and serves the same data over the API; empty for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
-	ApiboxID string `json:"apibox_id"`
+	// The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
+	APIBoxID *string `json:"api_box_id"`
+	// How to reach the Web Box. Null on each Web Box of a list, and where the API serves no Web Box hosts; get the Web Box to read it.
+	Connection *WebBoxConnection `json:"connection"`
 	// Web Box creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// When the Box was deleted, in a list of deleted Boxes; null otherwise.
+	// When the Web Box was deleted, or null.
 	DeletedAt *time.Time `json:"deleted_at"`
 	Error     *BoxError  `json:"error"`
 	// Web Box ID.
 	ID string `json:"id"`
 	// Whether the Web Box started with the Snapshot's sample data.
 	IncludeSampleData bool `json:"include_sample_data"`
-	// Time of the Box's last data-plane activity.
+	// Time of the Web Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// Web Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The Web Box Snapshot it started from; empty for a deleted Web Box whose Snapshot is deleted too.
-	SnapshotID string `json:"snapshot_id"`
-	// starting while its runtime boots; running while it serves its app; stopping while it saves its state; stopped when it holds no runtime. A start resumes the saved state.
+	// The Web Box Snapshot it started from, or null for a deleted Web Box whose Snapshot is deleted too.
+	SnapshotID *string `json:"snapshot_id"`
+	// starting while its runtime boots; running while it serves its app; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Web Boxes. A start resumes the saved state.
 	Status WebBoxStatus `json:"status"`
-	// When the Box entered its current status, such as how long it has been starting.
+	// When the Web Box entered its current status.
 	StatusChangedAt time.Time `json:"status_changed_at"`
-	// URL that opens the Web Box's app, at a host of its own.
-	URL string `json:"url"`
 }
 
 func (w WebBox) MarshalJSON() ([]byte, error) {
@@ -71,11 +72,18 @@ func (w *WebBox) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (w *WebBox) GetApiboxID() string {
+func (w *WebBox) GetAPIBoxID() *string {
 	if w == nil {
-		return ""
+		return nil
 	}
-	return w.ApiboxID
+	return w.APIBoxID
+}
+
+func (w *WebBox) GetConnection() *WebBoxConnection {
+	if w == nil {
+		return nil
+	}
+	return w.Connection
 }
 
 func (w *WebBox) GetCreatedAt() time.Time {
@@ -120,7 +128,7 @@ func (w *WebBox) GetLastActiveAt() time.Time {
 	return w.LastActiveAt
 }
 
-func (w *WebBox) GetMetadata() any {
+func (w *WebBox) GetMetadata() map[string]string {
 	if w == nil {
 		return nil
 	}
@@ -134,9 +142,9 @@ func (w *WebBox) GetName() string {
 	return w.Name
 }
 
-func (w *WebBox) GetSnapshotID() string {
+func (w *WebBox) GetSnapshotID() *string {
 	if w == nil {
-		return ""
+		return nil
 	}
 	return w.SnapshotID
 }
@@ -153,11 +161,4 @@ func (w *WebBox) GetStatusChangedAt() time.Time {
 		return time.Time{}
 	}
 	return w.StatusChangedAt
-}
-
-func (w *WebBox) GetURL() string {
-	if w == nil {
-		return ""
-	}
-	return w.URL
 }

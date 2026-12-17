@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website.
+// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents.
 type Reference string
 
 const (
@@ -30,7 +30,7 @@ func (e *Reference) IsExact() bool {
 	return false
 }
 
-// WebBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from a Web Box. A clone keeps the source of the Snapshot it copies.
+// WebBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 type WebBoxSnapshotSource string
 
 const (
@@ -54,7 +54,7 @@ func (e *WebBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
-// WebBoxSnapshotSpecKind - The specification the Snapshot was built from: that of the API Box Snapshot it was built on, or recorded for one built on none, whose spec names the app's origin. Null until the build has read it.
+// WebBoxSnapshotSpecKind - The specification of the API Box Snapshot it was built on, or recorded for one built on none. Null when it records none.
 type WebBoxSnapshotSpecKind string
 
 const (
@@ -79,15 +79,11 @@ func (e *WebBoxSnapshotSpecKind) IsExact() bool {
 	return false
 }
 
-// WebBoxSnapshotStatus - pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+// WebBoxSnapshotStatus - Always ready: Boxes can start from every Snapshot these paths return.
 type WebBoxSnapshotStatus string
 
 const (
-	WebBoxSnapshotStatusPending  WebBoxSnapshotStatus = "pending"
-	WebBoxSnapshotStatusBuilding WebBoxSnapshotStatus = "building"
-	WebBoxSnapshotStatusReady    WebBoxSnapshotStatus = "ready"
-	WebBoxSnapshotStatusFailed   WebBoxSnapshotStatus = "failed"
-	WebBoxSnapshotStatusCanceled WebBoxSnapshotStatus = "canceled"
+	WebBoxSnapshotStatusReady WebBoxSnapshotStatus = "ready"
 )
 
 func (e WebBoxSnapshotStatus) ToPointer() *WebBoxSnapshotStatus {
@@ -98,7 +94,7 @@ func (e WebBoxSnapshotStatus) ToPointer() *WebBoxSnapshotStatus {
 func (e *WebBoxSnapshotStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "pending", "building", "ready", "failed", "canceled":
+		case "ready":
 			return true
 		}
 	}
@@ -106,47 +102,46 @@ func (e *WebBoxSnapshotStatus) IsExact() bool {
 }
 
 type WebBoxSnapshot struct {
-	// The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+	// The callers a request to a Box started from the Snapshot can act as. Empty when its build names none, or in a list until the Snapshot's actors are first read.
 	Actors []Actor `json:"actors"`
-	// The API Box Snapshot it was built on, whose API it also serves; empty for a Snapshot built on none. A Web Box created from it fronts a new API Box and shares that API Box's state.
-	ApiboxSnapshotID string `json:"apibox_snapshot_id"`
-	// The build's latest progress report, or null before the first report. A settled Snapshot keeps its last report. A waiting build resumes when the Snapshot's resume is requested.
-	Build *BuildProgress `json:"build"`
-	// What a ready Snapshot serves, or null.
+	// The API Box Snapshot it was built on, whose API it also serves, or null for one built on none.
+	APIBoxSnapshotID *string `json:"api_box_snapshot_id"`
+	// The build that made the Snapshot, or null for a Snapshot saved from a Box, cloned, published or in the catalog. Treat it as opaque.
+	BuildID *string `json:"build_id"`
+	// What the Snapshot serves, or null when it records none.
 	Composition *SnapshotComposition `json:"composition"`
 	// Snapshot creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// Workspace credentials the build used, such as a web app login or credentials it was allowed to call real systems with. Empty when none.
-	CredentialIds []string    `json:"credential_ids"`
-	Error         *BuildError `json:"error"`
+	// Workspace credentials its build used. Empty when none.
+	CredentialIds []string `json:"credential_ids"`
 	// Limitations the Snapshot records beyond those listed in limitations.
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// Web Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions the build followed, or empty when none were given.
+	// The instructions its build followed, or empty when none were given.
 	Instructions string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The Snapshot an incremental build started from, or null for any other Snapshot or once that Snapshot is deleted.
-	ParentID *string `json:"parent_id"`
-	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents, of an app with no website.
+	// The Snapshot its build started from, or null for any other Snapshot or once that Snapshot is deleted.
+	ParentSnapshotID *string `json:"parent_snapshot_id"`
+	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents.
 	Reference Reference `json:"reference"`
-	// The build's research stage, or null when research did not run.
-	Research *BuildResearch `json:"research"`
-	// catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from a Web Box. A clone keeps the source of the Snapshot it copies.
+	// catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 	Source WebBoxSnapshotSource `json:"source"`
-	// The box the Snapshot was saved from, or null for a Snapshot not saved from a box.
+	// The Box the Snapshot was saved from, or null.
 	SourceBoxID *string `json:"source_box_id"`
-	// The Snapshot the box it was saved from started from, or null for a Snapshot not saved from a box, or once that Snapshot is deleted.
+	// The Snapshot the Box it was saved from started from, or null for a Snapshot not saved from a Box, or once that Snapshot is deleted.
 	SourceSnapshotID *string `json:"source_snapshot_id"`
-	// The specification the Snapshot was built from: that of the API Box Snapshot it was built on, or recorded for one built on none, whose spec names the app's origin. Null until the build has read it.
+	// The specification of the API Box Snapshot it was built on, or recorded for one built on none. Null when it records none.
 	SpecKind *WebBoxSnapshotSpecKind `json:"spec_kind"`
-	// pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+	// Always ready: Boxes can start from every Snapshot these paths return.
 	Status WebBoxSnapshotStatus `json:"status"`
+	// What its build found in the specification and how it handled it. Empty when none.
+	Warnings []SpecificationWarning `json:"warnings"`
 }
 
 func (w WebBoxSnapshot) MarshalJSON() ([]byte, error) {
@@ -167,18 +162,18 @@ func (w *WebBoxSnapshot) GetActors() []Actor {
 	return w.Actors
 }
 
-func (w *WebBoxSnapshot) GetApiboxSnapshotID() string {
-	if w == nil {
-		return ""
-	}
-	return w.ApiboxSnapshotID
-}
-
-func (w *WebBoxSnapshot) GetBuild() *BuildProgress {
+func (w *WebBoxSnapshot) GetAPIBoxSnapshotID() *string {
 	if w == nil {
 		return nil
 	}
-	return w.Build
+	return w.APIBoxSnapshotID
+}
+
+func (w *WebBoxSnapshot) GetBuildID() *string {
+	if w == nil {
+		return nil
+	}
+	return w.BuildID
 }
 
 func (w *WebBoxSnapshot) GetComposition() *SnapshotComposition {
@@ -200,13 +195,6 @@ func (w *WebBoxSnapshot) GetCredentialIds() []string {
 		return []string{}
 	}
 	return w.CredentialIds
-}
-
-func (w *WebBoxSnapshot) GetError() *BuildError {
-	if w == nil {
-		return nil
-	}
-	return w.Error
 }
 
 func (w *WebBoxSnapshot) GetHiddenLimitations() int64 {
@@ -237,7 +225,7 @@ func (w *WebBoxSnapshot) GetLimitations() []Limitation {
 	return w.Limitations
 }
 
-func (w *WebBoxSnapshot) GetMetadata() any {
+func (w *WebBoxSnapshot) GetMetadata() map[string]string {
 	if w == nil {
 		return nil
 	}
@@ -251,11 +239,11 @@ func (w *WebBoxSnapshot) GetName() string {
 	return w.Name
 }
 
-func (w *WebBoxSnapshot) GetParentID() *string {
+func (w *WebBoxSnapshot) GetParentSnapshotID() *string {
 	if w == nil {
 		return nil
 	}
-	return w.ParentID
+	return w.ParentSnapshotID
 }
 
 func (w *WebBoxSnapshot) GetReference() Reference {
@@ -263,13 +251,6 @@ func (w *WebBoxSnapshot) GetReference() Reference {
 		return Reference("")
 	}
 	return w.Reference
-}
-
-func (w *WebBoxSnapshot) GetResearch() *BuildResearch {
-	if w == nil {
-		return nil
-	}
-	return w.Research
 }
 
 func (w *WebBoxSnapshot) GetSource() WebBoxSnapshotSource {
@@ -305,4 +286,11 @@ func (w *WebBoxSnapshot) GetStatus() WebBoxSnapshotStatus {
 		return WebBoxSnapshotStatus("")
 	}
 	return w.Status
+}
+
+func (w *WebBoxSnapshot) GetWarnings() []SpecificationWarning {
+	if w == nil {
+		return []SpecificationWarning{}
+	}
+	return w.Warnings
 }

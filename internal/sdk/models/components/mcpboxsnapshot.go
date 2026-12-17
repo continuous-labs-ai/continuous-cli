@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// MCPBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an MCP Box. A clone keeps the source of the Snapshot it copies.
+// MCPBoxSnapshotSource - catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 type MCPBoxSnapshotSource string
 
 const (
@@ -31,7 +31,7 @@ func (e *MCPBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
-// MCPBoxSnapshotSpecKind - The specification of the API Box Snapshot it was built against, or null until the build has read it.
+// MCPBoxSnapshotSpecKind - The specification of the API Box Snapshot it was built against, or null when it records none.
 type MCPBoxSnapshotSpecKind string
 
 const (
@@ -54,15 +54,11 @@ func (e *MCPBoxSnapshotSpecKind) IsExact() bool {
 	return false
 }
 
-// MCPBoxSnapshotStatus - pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+// MCPBoxSnapshotStatus - Always ready: Boxes can start from every Snapshot these paths return.
 type MCPBoxSnapshotStatus string
 
 const (
-	MCPBoxSnapshotStatusPending  MCPBoxSnapshotStatus = "pending"
-	MCPBoxSnapshotStatusBuilding MCPBoxSnapshotStatus = "building"
-	MCPBoxSnapshotStatusReady    MCPBoxSnapshotStatus = "ready"
-	MCPBoxSnapshotStatusFailed   MCPBoxSnapshotStatus = "failed"
-	MCPBoxSnapshotStatusCanceled MCPBoxSnapshotStatus = "canceled"
+	MCPBoxSnapshotStatusReady MCPBoxSnapshotStatus = "ready"
 )
 
 func (e MCPBoxSnapshotStatus) ToPointer() *MCPBoxSnapshotStatus {
@@ -73,7 +69,7 @@ func (e MCPBoxSnapshotStatus) ToPointer() *MCPBoxSnapshotStatus {
 func (e *MCPBoxSnapshotStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "pending", "building", "ready", "failed", "canceled":
+		case "ready":
 			return true
 		}
 	}
@@ -81,47 +77,46 @@ func (e *MCPBoxSnapshotStatus) IsExact() bool {
 }
 
 type MCPBoxSnapshot struct {
-	// The callers a request to a Box started from the Snapshot can act as by sending an actor's id in the X-Continuous-Actor header. Without the header, a request acts as the default actor, until an import of records into the Box names another with actor. An MCP Box Snapshot lists its API Box Snapshot's actors. A Web Box Snapshot lists its one actor, which no header selects: the account every page is served as, until an import of records into the Web Box names another with actor. Empty before the Snapshot is ready, when its build names none, or in a list until the Snapshot's actors are first read.
+	// The callers a request to a Box started from the Snapshot can act as. Empty when its build names none, or in a list until the Snapshot's actors are first read.
 	Actors []Actor `json:"actors"`
-	// The API Box Snapshot the MCP Box was built against, whose API it calls.
-	ApiboxSnapshotID string `json:"apibox_snapshot_id"`
-	// The build's latest progress report, or null before the first report. A settled Snapshot keeps its last report. A waiting build resumes when the Snapshot's resume is requested.
-	Build *BuildProgress `json:"build"`
-	// What a ready Snapshot serves, or null.
+	// The API Box Snapshot it was built against, whose API it calls.
+	APIBoxSnapshotID *string `json:"api_box_snapshot_id"`
+	// The build that made the Snapshot, or null for a Snapshot saved from a Box, cloned, published or in the catalog. Treat it as opaque.
+	BuildID *string `json:"build_id"`
+	// What the Snapshot serves, or null when it records none.
 	Composition *SnapshotComposition `json:"composition"`
 	// Snapshot creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// Workspace credentials the build used, such as a web app login or credentials it was allowed to call real systems with. Empty when none.
-	CredentialIds []string    `json:"credential_ids"`
-	Error         *BuildError `json:"error"`
+	// Workspace credentials its build used. Empty when none.
+	CredentialIds []string `json:"credential_ids"`
 	// Limitations the Snapshot records beyond those listed in limitations.
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// MCP Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions the build followed, or empty when none were given.
+	// The instructions its build followed, or empty when none were given.
 	Instructions string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The Snapshot an incremental build started from, or null for any other Snapshot or once that Snapshot is deleted.
-	ParentID *string `json:"parent_id"`
-	// The build's research stage, or null when research did not run.
-	Research *BuildResearch `json:"research"`
-	// catalog for a Snapshot Continuous publishes, build for one built in the workspace, box for one saved from an MCP Box. A clone keeps the source of the Snapshot it copies.
+	// The Snapshot its build started from, or null for any other Snapshot or once that Snapshot is deleted.
+	ParentSnapshotID *string `json:"parent_snapshot_id"`
+	// catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 	Source MCPBoxSnapshotSource `json:"source"`
-	// The box the Snapshot was saved from, or null for a Snapshot not saved from a box.
+	// The Box the Snapshot was saved from, or null.
 	SourceBoxID *string `json:"source_box_id"`
-	// The Snapshot the box it was saved from started from, or null for a Snapshot not saved from a box, or once that Snapshot is deleted.
+	// The Snapshot the Box it was saved from started from, or null for a Snapshot not saved from a Box, or once that Snapshot is deleted.
 	SourceSnapshotID *string `json:"source_snapshot_id"`
-	// The source MCP server whose tools the MCP Box serves, or empty when the build called no live source.
+	// The source MCP server whose tools it serves, or empty when its build called no live source.
 	SourceURL string `json:"source_url"`
-	// The specification of the API Box Snapshot it was built against, or null until the build has read it.
+	// The specification of the API Box Snapshot it was built against, or null when it records none.
 	SpecKind *MCPBoxSnapshotSpecKind `json:"spec_kind"`
-	// pending while waiting for capacity; building while the build runs; ready when boxes can start from it; failed when the build failed; canceled when a cancel request took effect.
+	// Always ready: Boxes can start from every Snapshot these paths return.
 	Status MCPBoxSnapshotStatus `json:"status"`
+	// What its build found in the specification and how it handled it. Empty when none.
+	Warnings []SpecificationWarning `json:"warnings"`
 }
 
 func (m MCPBoxSnapshot) MarshalJSON() ([]byte, error) {
@@ -142,18 +137,18 @@ func (m *MCPBoxSnapshot) GetActors() []Actor {
 	return m.Actors
 }
 
-func (m *MCPBoxSnapshot) GetApiboxSnapshotID() string {
-	if m == nil {
-		return ""
-	}
-	return m.ApiboxSnapshotID
-}
-
-func (m *MCPBoxSnapshot) GetBuild() *BuildProgress {
+func (m *MCPBoxSnapshot) GetAPIBoxSnapshotID() *string {
 	if m == nil {
 		return nil
 	}
-	return m.Build
+	return m.APIBoxSnapshotID
+}
+
+func (m *MCPBoxSnapshot) GetBuildID() *string {
+	if m == nil {
+		return nil
+	}
+	return m.BuildID
 }
 
 func (m *MCPBoxSnapshot) GetComposition() *SnapshotComposition {
@@ -175,13 +170,6 @@ func (m *MCPBoxSnapshot) GetCredentialIds() []string {
 		return []string{}
 	}
 	return m.CredentialIds
-}
-
-func (m *MCPBoxSnapshot) GetError() *BuildError {
-	if m == nil {
-		return nil
-	}
-	return m.Error
 }
 
 func (m *MCPBoxSnapshot) GetHiddenLimitations() int64 {
@@ -212,7 +200,7 @@ func (m *MCPBoxSnapshot) GetLimitations() []Limitation {
 	return m.Limitations
 }
 
-func (m *MCPBoxSnapshot) GetMetadata() any {
+func (m *MCPBoxSnapshot) GetMetadata() map[string]string {
 	if m == nil {
 		return nil
 	}
@@ -226,18 +214,11 @@ func (m *MCPBoxSnapshot) GetName() string {
 	return m.Name
 }
 
-func (m *MCPBoxSnapshot) GetParentID() *string {
+func (m *MCPBoxSnapshot) GetParentSnapshotID() *string {
 	if m == nil {
 		return nil
 	}
-	return m.ParentID
-}
-
-func (m *MCPBoxSnapshot) GetResearch() *BuildResearch {
-	if m == nil {
-		return nil
-	}
-	return m.Research
+	return m.ParentSnapshotID
 }
 
 func (m *MCPBoxSnapshot) GetSource() MCPBoxSnapshotSource {
@@ -280,4 +261,11 @@ func (m *MCPBoxSnapshot) GetStatus() MCPBoxSnapshotStatus {
 		return MCPBoxSnapshotStatus("")
 	}
 	return m.Status
+}
+
+func (m *MCPBoxSnapshot) GetWarnings() []SpecificationWarning {
+	if m == nil {
+		return []SpecificationWarning{}
+	}
+	return m.Warnings
 }

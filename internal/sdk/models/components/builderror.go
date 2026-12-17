@@ -2,17 +2,16 @@
 
 package components
 
-// BuildErrorCode - Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days. save_failed is a save of a Box that could not finish, and state_too_large a save whose state is over the 1 GiB state limit.
+// BuildErrorCode - Stable failure code. live_credential_rejected and live_rate_limited are builds that waited for their live system and were not resumed within 7 days.
 type BuildErrorCode string
 
 const (
-	BuildErrorCodeBuildFailed                   BuildErrorCode = "build_failed"
-	BuildErrorCodeBuildCanceled                 BuildErrorCode = "build_canceled"
-	BuildErrorCodeSpecificationValidationFailed BuildErrorCode = "specification_validation_failed"
-	BuildErrorCodeLiveCredentialRejected        BuildErrorCode = "live_credential_rejected"
-	BuildErrorCodeLiveRateLimited               BuildErrorCode = "live_rate_limited"
-	BuildErrorCodeSaveFailed                    BuildErrorCode = "save_failed"
-	BuildErrorCodeStateTooLarge                 BuildErrorCode = "state_too_large"
+	BuildErrorCodeSpecificationInvalid   BuildErrorCode = "specification_invalid"
+	BuildErrorCodeLiveCredentialRejected BuildErrorCode = "live_credential_rejected"
+	BuildErrorCodeLiveRateLimited        BuildErrorCode = "live_rate_limited"
+	BuildErrorCodeServiceUnavailable     BuildErrorCode = "service_unavailable"
+	BuildErrorCodeTimeLimit              BuildErrorCode = "time_limit"
+	BuildErrorCodeBuildFailed            BuildErrorCode = "build_failed"
 )
 
 func (e BuildErrorCode) ToPointer() *BuildErrorCode {
@@ -23,33 +22,7 @@ func (e BuildErrorCode) ToPointer() *BuildErrorCode {
 func (e *BuildErrorCode) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "build_failed", "build_canceled", "specification_validation_failed", "live_credential_rejected", "live_rate_limited", "save_failed", "state_too_large":
-			return true
-		}
-	}
-	return false
-}
-
-// Reason - Bounded failure reason for selecting recovery guidance, or null when unavailable.
-type Reason string
-
-const (
-	ReasonCanceled             Reason = "canceled"
-	ReasonSpecificationInvalid Reason = "specification_invalid"
-	ReasonTimeLimit            Reason = "time_limit"
-	ReasonServiceUnavailable   Reason = "service_unavailable"
-	ReasonBuildFailed          Reason = "build_failed"
-)
-
-func (e Reason) ToPointer() *Reason {
-	return &e
-}
-
-// IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Reason) IsExact() bool {
-	if e != nil {
-		switch *e {
-		case "canceled", "specification_invalid", "time_limit", "service_unavailable", "build_failed":
+		case "specification_invalid", "live_credential_rejected", "live_rate_limited", "service_unavailable", "time_limit", "build_failed":
 			return true
 		}
 	}
@@ -57,24 +30,11 @@ func (e *Reason) IsExact() bool {
 }
 
 type BuildError struct {
-	// Plain-text explanation from the build agent when it could not continue, or the problems the check of the build's index found, for debugging. At most 4096 UTF-8 bytes.
-	AgentMessage *string `json:"agent_message"`
-	// Stable build error code. live_credential_rejected is a build that waited for its rejected live credentials and was not resumed within 7 days; live_rate_limited is one that waited for the live system's rate limit and was not resumed within 7 days. save_failed is a save of a Box that could not finish, and state_too_large a save whose state is over the 1 GiB state limit.
+	// Stable failure code. live_credential_rejected and live_rate_limited are builds that waited for their live system and were not resumed within 7 days.
 	Code BuildErrorCode `json:"code"`
 	// Safe human-readable error detail.
-	Detail string `json:"detail"`
-	// Bounded failure reason for selecting recovery guidance, or null when unavailable.
-	Reason *Reason `json:"reason"`
-	// One or two plain sentences for the requester on what stopped the build and what to do, when the build's agent or the platform wrote them. Null otherwise, such as for a build that failed before builds wrote them. At most 4096 UTF-8 bytes.
-	UserMessage *string                  `json:"user_message"`
-	Validation  *SpecificationValidation `json:"validation"`
-}
-
-func (b *BuildError) GetAgentMessage() *string {
-	if b == nil {
-		return nil
-	}
-	return b.AgentMessage
+	Detail     string                   `json:"detail"`
+	Validation *SpecificationValidation `json:"validation"`
 }
 
 func (b *BuildError) GetCode() BuildErrorCode {
@@ -89,20 +49,6 @@ func (b *BuildError) GetDetail() string {
 		return ""
 	}
 	return b.Detail
-}
-
-func (b *BuildError) GetReason() *Reason {
-	if b == nil {
-		return nil
-	}
-	return b.Reason
-}
-
-func (b *BuildError) GetUserMessage() *string {
-	if b == nil {
-		return nil
-	}
-	return b.UserMessage
 }
 
 func (b *BuildError) GetValidation() *SpecificationValidation {

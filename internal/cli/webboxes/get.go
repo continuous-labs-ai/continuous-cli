@@ -23,16 +23,16 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [id]",
 		Short:   "Get Web Box",
-		Long:    "Returns a Web Box, its status and its connection: the URL that opens its app, whether it is running or stopped. The app answers only while the Web Box is running.",
-		Example: "  continuous webboxes get --id <id>",
+		Long:    "Returns a Web Box with its connection, whether it is running or stopped. Its app answers only while it is running.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "get-webbox",
+			"speakeasy_operation": "get-web-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
-	if err := flagutil.ValidateMeta[operations.GetWebboxRequest](getCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.GetWebBoxRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Web Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetWebboxRequest](cmd, getCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.GetWebBoxRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Webboxes.Get(cmd.Context(), *req, sdkOpts...)
+	res, err := s.WebBoxes.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

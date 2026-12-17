@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// MCPBoxStatus - starting while its runtime boots; running while it serves MCP; stopping while it releases its runtime; stopped when it holds no runtime.
+// MCPBoxStatus - starting while its runtime boots; running while it serves MCP; stopping while it releases its runtime; stopped when it holds no runtime; deleted in a list of deleted MCP Boxes.
 type MCPBoxStatus string
 
 const (
@@ -15,6 +15,7 @@ const (
 	MCPBoxStatusRunning  MCPBoxStatus = "running"
 	MCPBoxStatusStopping MCPBoxStatus = "stopping"
 	MCPBoxStatusStopped  MCPBoxStatus = "stopped"
+	MCPBoxStatusDeleted  MCPBoxStatus = "deleted"
 )
 
 func (e MCPBoxStatus) ToPointer() *MCPBoxStatus {
@@ -25,7 +26,7 @@ func (e MCPBoxStatus) ToPointer() *MCPBoxStatus {
 func (e *MCPBoxStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "starting", "running", "stopping", "stopped":
+		case "starting", "running", "stopping", "stopped", "deleted":
 			return true
 		}
 	}
@@ -33,28 +34,28 @@ func (e *MCPBoxStatus) IsExact() bool {
 }
 
 type MCPBox struct {
-	// The API Box it fronts, whose state its tools read and change; empty for a deleted MCP Box.
-	ApiboxID string `json:"apibox_id"`
+	// The API Box it fronts, whose state its tools read and change, or null for a deleted MCP Box.
+	APIBoxID *string `json:"api_box_id"`
+	// How to reach the MCP Box. Null on each MCP Box of a list; get the MCP Box to read it.
+	Connection *MCPBoxConnection `json:"connection"`
 	// MCP Box creation time.
 	CreatedAt time.Time `json:"created_at"`
-	// When the Box was deleted, in a list of deleted Boxes; null otherwise.
+	// When the MCP Box was deleted, or null.
 	DeletedAt *time.Time `json:"deleted_at"`
-	// Base URL of the MCP Box. Send MCP Streamable HTTP requests to it followed by /mcp, with the MCP Box's token in X-Continuous-Token.
-	Endpoint string    `json:"endpoint"`
-	Error    *BoxError `json:"error"`
+	Error     *BoxError  `json:"error"`
 	// MCP Box ID.
 	ID string `json:"id"`
-	// Time of the Box's last data-plane activity.
+	// Time of the MCP Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer JSON metadata, or null.
-	Metadata any `json:"metadata"`
+	// Customer metadata, or null.
+	Metadata map[string]string `json:"metadata"`
 	// MCP Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
-	// The MCP Box Snapshot it serves; empty for a deleted MCP Box whose Snapshot is deleted too.
-	SnapshotID string `json:"snapshot_id"`
-	// starting while its runtime boots; running while it serves MCP; stopping while it releases its runtime; stopped when it holds no runtime.
+	// The MCP Box Snapshot it serves, or null for a deleted MCP Box whose Snapshot is deleted too.
+	SnapshotID *string `json:"snapshot_id"`
+	// starting while its runtime boots; running while it serves MCP; stopping while it releases its runtime; stopped when it holds no runtime; deleted in a list of deleted MCP Boxes.
 	Status MCPBoxStatus `json:"status"`
-	// When the Box entered its current status, such as how long it has been starting.
+	// When the MCP Box entered its current status.
 	StatusChangedAt time.Time `json:"status_changed_at"`
 }
 
@@ -69,11 +70,18 @@ func (m *MCPBox) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (m *MCPBox) GetApiboxID() string {
+func (m *MCPBox) GetAPIBoxID() *string {
 	if m == nil {
-		return ""
+		return nil
 	}
-	return m.ApiboxID
+	return m.APIBoxID
+}
+
+func (m *MCPBox) GetConnection() *MCPBoxConnection {
+	if m == nil {
+		return nil
+	}
+	return m.Connection
 }
 
 func (m *MCPBox) GetCreatedAt() time.Time {
@@ -88,13 +96,6 @@ func (m *MCPBox) GetDeletedAt() *time.Time {
 		return nil
 	}
 	return m.DeletedAt
-}
-
-func (m *MCPBox) GetEndpoint() string {
-	if m == nil {
-		return ""
-	}
-	return m.Endpoint
 }
 
 func (m *MCPBox) GetError() *BoxError {
@@ -118,7 +119,7 @@ func (m *MCPBox) GetLastActiveAt() time.Time {
 	return m.LastActiveAt
 }
 
-func (m *MCPBox) GetMetadata() any {
+func (m *MCPBox) GetMetadata() map[string]string {
 	if m == nil {
 		return nil
 	}
@@ -132,9 +133,9 @@ func (m *MCPBox) GetName() string {
 	return m.Name
 }
 
-func (m *MCPBox) GetSnapshotID() string {
+func (m *MCPBox) GetSnapshotID() *string {
 	if m == nil {
-		return ""
+		return nil
 	}
 	return m.SnapshotID
 }

@@ -23,16 +23,16 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [id]",
 		Short:   "Delete Cloud Box",
-		Long:    "Deletes a Cloud Box in any status, with its credential, and returns once the Cloud Box is gone; what it ran is removed afterwards. Its Snapshots outlive it, and an in-flight one finishes after the Cloud Box is gone.",
-		Example: "  continuous cloudboxes delete --id <id>",
+		Long:    "Deletes a Cloud Box in any status, with its credential, and returns once the Cloud Box is gone; what it ran is removed afterwards. Its Snapshots outlive it.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "delete-cloudbox",
+			"speakeasy_operation": "delete-cloud-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)
-	if err := flagutil.ValidateMeta[operations.DeleteCloudboxRequest](deleteCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.DeleteCloudBoxRequest](deleteCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for delete: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Cloud Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.DeleteCloudboxRequest](cmd, deleteCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.DeleteCloudBoxRequest](cmd, deleteCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Cloudboxes.Delete(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxes.Delete(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

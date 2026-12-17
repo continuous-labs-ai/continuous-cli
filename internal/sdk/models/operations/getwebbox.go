@@ -7,45 +7,45 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type GetWebboxRequest struct {
+type GetWebBoxRequest struct {
 	// Web Box ID.
 	ID string `pathParam:"style=simple,explode=false,name=id"`
 }
 
-func (g *GetWebboxRequest) GetID() string {
+func (g *GetWebBoxRequest) GetID() string {
 	if g == nil {
 		return ""
 	}
 	return g.ID
 }
 
-type GetWebboxResponse struct {
+type GetWebBoxResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
-	GetWebBoxResponse *components.GetWebBoxResponse
+	WebBox *components.WebBox
 }
 
-func (g GetWebboxResponse) MarshalJSON() ([]byte, error) {
+func (g GetWebBoxResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(g, "", false)
 }
 
-func (g *GetWebboxResponse) UnmarshalJSON(data []byte) error {
+func (g *GetWebBoxResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *GetWebboxResponse) GetHTTPMeta() components.HTTPMetadata {
+func (g *GetWebBoxResponse) GetHTTPMeta() components.HTTPMetadata {
 	if g == nil {
 		return components.HTTPMetadata{}
 	}
 	return g.HTTPMeta
 }
 
-func (g *GetWebboxResponse) GetGetWebBoxResponse() *components.GetWebBoxResponse {
+func (g *GetWebBoxResponse) GetWebBox() *components.WebBox {
 	if g == nil {
 		return nil
 	}
-	return g.GetWebBoxResponse
+	return g.WebBox
 }

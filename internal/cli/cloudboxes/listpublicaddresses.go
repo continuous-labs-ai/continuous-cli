@@ -16,6 +16,8 @@ import (
 
 var listPublicAddressesCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^box_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Cloud Box ID. [required]"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
+	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
 }
 
 // initListPublicAddressesCmd initializes the list-public-addresses command.
@@ -23,19 +25,21 @@ func initListPublicAddressesCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list-public-addresses [id]",
 		Short:   "List Cloud Box public addresses",
-		Long:    "Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, as AWS gives one a public DNS name. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.",
-		Example: "  continuous cloudboxes list-public-addresses --id <id>",
+		Long:    "Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, sorted by route. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runListPublicAddressesCmd,
 		Aliases: []string{"lpa"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-cloudbox-public-addresses",
+			"speakeasy_operation": "list-cloud-box-public-addresses",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listPublicAddressesCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListCloudboxPublicAddressesRequest](listPublicAddressesCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListCloudBoxPublicAddressesRequest](listPublicAddressesCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list-public-addresses: %w", err)
 	}
+	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
+	cmd.Flags().Int("max-pages", 0, "Maximum number of pages to fetch when using --all (0 = no limit)")
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Cloud Box ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
@@ -56,7 +60,15 @@ func runListPublicAddressesCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.ListCloudboxPublicAddressesRequest](cmd, listPublicAddressesCmdMeta, "", "")
+	allPages, _ := flagutil.GetBoolFlag(cmd, "all")
+	maxPages, _ := flagutil.GetIntFlag(cmd, "max-pages")
+	if maxPages < 0 {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages must be zero or greater"))
+	}
+	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
+		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
+	}
+	req, err := flagutil.BuildRequest[operations.ListCloudBoxPublicAddressesRequest](cmd, listPublicAddressesCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -76,19 +88,45 @@ func runListPublicAddressesCmd(cmd *cobra.Command, args []string) error {
 	if err := output.ValidateGlobalServerIndex(cmd, len(sdk.ServerList)); err != nil {
 		return err
 	}
+	if allPages && !client.IsDryRun(cmd) {
+		res, err := s.CloudBoxes.ListPublicAddresses(cmd.Context(), *req, sdkOpts...)
+		if err != nil {
+			return output.Error(cmd, err)
+		}
+		return output.PaginatedResult(cmd, res, "ListCloudBoxPublicAddressesResponse", "", maxPages, output.PaginationProbe{
+			Type:        "cursor",
+			CursorKind:  "string",
+			NextCursor:  "$.next_cursor",
+			NextURL:     "",
+			Results:     "",
+			HasLimit:    false,
+			Transformed: false,
+		})
+	}
 	if output.WantsRawJSON(cmd) {
 		sdkOpts = append(sdkOpts, operations.WithSkipDeserialization())
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Cloudboxes.ListPublicAddresses(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxes.ListPublicAddresses(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)
 	}
+	morePages := output.HasMorePages(res, output.PaginationProbe{
+		Type:       "cursor",
+		CursorKind: "string",
+		NextCursor: "$.next_cursor",
+		NextURL:    "",
+		Results:    "",
+		HasLimit:   false,
+	})
 
 	if err := output.Result(cmd, res); err != nil {
 		return err
+	}
+	if morePages && !client.IsDryRun(cmd) && !output.IsMachineMode(cmd) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "Hint: more pages available. Use --all to fetch all results, or --cursor for manual pagination.")
 	}
 	return nil
 }

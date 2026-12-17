@@ -14,11 +14,11 @@ import (
 )
 
 var listCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "status", FieldPath: "Status", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"pending", "building", "ready", "failed", "canceled"}, Description: "Optional build status filter. (options: pending, building, ready, failed, canceled)"},
+	{FlagName: "source", FieldPath: "Source", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"catalog", "build", "box"}, Description: "Only Snapshots with this source. (options: catalog, build, box)"},
+	{FlagName: "source-box-id", FieldPath: "SourceBoxID", Kind: flagutil.FlagKindString, Optional: true, Description: "Only the Snapshots saved from this Box."},
+	{FlagName: "metadata", Shorthand: "m", FieldPath: "Metadata", Kind: flagutil.FlagKindJSON, Optional: true, Annotations: `queryParam:"style=deepObject,explode=true,name=metadata"`, Description: "Only Snapshots whose metadata has each given key with the given value, for example metadata[team]=payments."},
 	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, Description: "Page size. Values below 1 use 50. Values above 200 use 200."},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque next_cursor value from a previous page."},
-	{FlagName: "source", FieldPath: "Source", Kind: flagutil.FlagKindEnum, Optional: true, EnumValues: []string{"catalog", "build", "box"}, Description: "Optional source filter. (options: catalog, build, box)"},
-	{FlagName: "source-box-id", FieldPath: "SourceBoxID", Kind: flagutil.FlagKindString, Optional: true, Description: "Optional filter for the Snapshots saved from this Box."},
 }
 
 // initListCmd initializes the list command.
@@ -26,16 +26,16 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List MCP Box Snapshots",
-		Long:    "Returns the workspace's MCP Box Snapshots and the catalog's, newest first. Results can be filtered by status and source, and by the MCP Box a Snapshot was saved from.",
-		Example: "  continuous mcpbox-snapshots list",
+		Long:    "Returns the workspace's MCP Box Snapshots and the catalog's, newest first. Results can be filtered by source, by the Box a Snapshot was saved from, and by metadata.",
+		Example: "  continuous mcp-box-snapshots list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "list-mcpbox-snapshots",
+			"speakeasy_operation": "list-mcp-box-snapshots",
 		},
 	}
 	flagutil.RegisterFlags(cmd, listCmdMeta)
-	if err := flagutil.ValidateMeta[operations.ListMcpboxSnapshotsRequest](listCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.ListMcpBoxSnapshotsRequest](listCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for list: %w", err)
 	}
 	cmd.Flags().BoolP("all", "a", false, "Automatically paginate and fetch all results (streams NDJSON for JSON output)")
@@ -57,7 +57,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	if flagutil.FlagChanged(cmd, "max-pages") && !allPages {
 		return flagutil.WithCLIValidation(fmt.Errorf("--max-pages requires --all"))
 	}
-	req, err := flagutil.BuildRequest[operations.ListMcpboxSnapshotsRequest](cmd, listCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.ListMcpBoxSnapshotsRequest](cmd, listCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -78,7 +78,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if allPages && !client.IsDryRun(cmd) {
-		res, err := s.McpboxSnapshots.List(cmd.Context(), req, sdkOpts...)
+		res, err := s.McpBoxSnapshots.List(cmd.Context(), req, sdkOpts...)
 		if err != nil {
 			return output.Error(cmd, err)
 		}
@@ -97,7 +97,7 @@ func runListCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.McpboxSnapshots.List(cmd.Context(), req, sdkOpts...)
+	res, err := s.McpBoxSnapshots.List(cmd.Context(), req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

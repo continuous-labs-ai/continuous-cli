@@ -7,9 +7,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitWebboxesRoot(parent *cobra.Command) error {
-	var WebboxesCmd = &cobra.Command{
-		Use:         "webboxes",
+func InitWebBoxesRoot(parent *cobra.Command) error {
+	var WebBoxesCmd = &cobra.Command{
+		Use:         "web-boxes",
 		Short:       "Start Web Boxes from Web Box Snapshots",
 		Long:        "Start Web Boxes from Web Box Snapshots. Each Web Box serves its Snapshot's web app at a host of its own, with its own state, in real time. Stop, start and delete them.",
 		Args:        cobra.NoArgs,
@@ -20,60 +20,61 @@ func InitWebboxesRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
+		Aliases: []string{"wb"},
 	}
 
-	if err := initListCmd(WebboxesCmd); err != nil {
+	if err := initListCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initCreateCmd(WebboxesCmd); err != nil {
+	if err := initCreateCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initDeleteCmd(WebboxesCmd); err != nil {
+	if err := initDeleteCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initGetCmd(WebboxesCmd); err != nil {
+	if err := initGetCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initUpdateCmd(WebboxesCmd); err != nil {
+	if err := initUpdateCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initImportFilesCmd(WebboxesCmd); err != nil {
+	if err := initImportFilesCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListRecordsCmd(WebboxesCmd); err != nil {
+	if err := initListRecordsCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initImportRecordsCmd(WebboxesCmd); err != nil {
+	if err := initImportRecordsCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListRecordCountsCmd(WebboxesCmd); err != nil {
+	if err := initListRecordCountsCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initSaveSnapshotCmd(WebboxesCmd); err != nil {
+	if err := initSaveCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStartCmd(WebboxesCmd); err != nil {
+	if err := initStartCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initListStepsCmd(WebboxesCmd); err != nil {
+	if err := initListStepsCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	if err := initStopCmd(WebboxesCmd); err != nil {
+	if err := initStopCmd(WebBoxesCmd); err != nil {
 		return err
 	}
 
-	parent.AddCommand(WebboxesCmd)
+	parent.AddCommand(WebBoxesCmd)
 	return nil
 }

@@ -20,15 +20,15 @@ import (
 	"strings"
 )
 
-// CloudboxSnapshots - Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.
-type CloudboxSnapshots struct {
+// CloudBoxSnapshots - Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.
+type CloudBoxSnapshots struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
 }
 
-func newCloudboxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *CloudboxSnapshots {
-	return &CloudboxSnapshots{
+func newCloudBoxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *hooks.Hooks) *CloudBoxSnapshots {
+	return &CloudBoxSnapshots{
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
@@ -36,8 +36,8 @@ func newCloudboxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration
 }
 
 // List Cloud Box Snapshots
-// Returns the Snapshots a Cloud Box can start from, the catalog's and the workspace's, newest first.
-func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCloudboxSnapshotsRequest, opts ...operations.Option) (*operations.ListCloudboxSnapshotsResponse, error) {
+// Returns the Snapshots a Cloud Box can start from, the catalog's and the workspace's, newest first. A Snapshot appears once its save has finished.
+func (s *CloudBoxSnapshots) List(ctx context.Context, request *operations.ListCloudBoxSnapshotsRequest, opts ...operations.Option) (*operations.ListCloudBoxSnapshotsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -57,7 +57,7 @@ func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCl
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/v1/cloudbox-snapshots")
+	opURL, err := url.JoinPath(baseURL, "/v1/cloud-box-snapshots")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -67,7 +67,7 @@ func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCl
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "list-cloudbox-snapshots",
+		OperationID:      "list-cloud-box-snapshots",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -209,15 +209,15 @@ func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCl
 		}
 	}
 
-	res := &operations.ListCloudboxSnapshotsResponse{
+	res := &operations.ListCloudBoxSnapshotsResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
 		},
 	}
-	res.Next = func() (*operations.ListCloudboxSnapshotsResponse, error) {
+	res.Next = func() (*operations.ListCloudBoxSnapshotsResponse, error) {
 		if request == nil {
-			request = &operations.ListCloudboxSnapshotsRequest{}
+			request = &operations.ListCloudBoxSnapshotsRequest{}
 		}
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -293,8 +293,6 @@ func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCl
 	case httpRes.StatusCode == 400:
 		fallthrough
 	case httpRes.StatusCode == 401:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -371,8 +369,8 @@ func (s *CloudboxSnapshots) List(ctx context.Context, request *operations.ListCl
 }
 
 // Delete Cloud Box Snapshot
-// Deletes a saved Snapshot. While a Cloud Box started from it exists, in any status, the response is 409 cloudbox_snapshot_in_use, which counts those Cloud Boxes; delete them first. A creating Snapshot is deleted at once, and its save is discarded when it ends. A catalog Snapshot cannot be deleted and returns 403 auth_forbidden.
-func (s *CloudboxSnapshots) Delete(ctx context.Context, request operations.DeleteCloudboxSnapshotRequest, opts ...operations.Option) (*operations.DeleteCloudboxSnapshotResponse, error) {
+// Deletes a saved Snapshot. While a Cloud Box started from it exists, in any status, the response is 409 snapshot_in_use; delete those Cloud Boxes first. A catalog Snapshot cannot be deleted and returns 403 auth_forbidden.
+func (s *CloudBoxSnapshots) Delete(ctx context.Context, request operations.DeleteCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.DeleteCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -391,7 +389,7 @@ func (s *CloudboxSnapshots) Delete(ctx context.Context, request operations.Delet
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox-snapshots/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-box-snapshots/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -401,7 +399,7 @@ func (s *CloudboxSnapshots) Delete(ctx context.Context, request operations.Delet
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "delete-cloudbox-snapshot",
+		OperationID:      "delete-cloud-box-snapshot",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -461,7 +459,7 @@ func (s *CloudboxSnapshots) Delete(ctx context.Context, request operations.Delet
 		}
 	}
 
-	res := &operations.DeleteCloudboxSnapshotResponse{
+	res := &operations.DeleteCloudBoxSnapshotResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -559,7 +557,7 @@ func (s *CloudboxSnapshots) Delete(ctx context.Context, request operations.Delet
 
 // Get Cloud Box Snapshot
 // Returns a Snapshot.
-func (s *CloudboxSnapshots) Get(ctx context.Context, request operations.GetCloudboxSnapshotRequest, opts ...operations.Option) (*operations.GetCloudboxSnapshotResponse, error) {
+func (s *CloudBoxSnapshots) Get(ctx context.Context, request operations.GetCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.GetCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionRetries,
@@ -579,7 +577,7 @@ func (s *CloudboxSnapshots) Get(ctx context.Context, request operations.GetCloud
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox-snapshots/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-box-snapshots/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -589,7 +587,7 @@ func (s *CloudboxSnapshots) Get(ctx context.Context, request operations.GetCloud
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "get-cloudbox-snapshot",
+		OperationID:      "get-cloud-box-snapshot",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -726,7 +724,7 @@ func (s *CloudboxSnapshots) Get(ctx context.Context, request operations.GetCloud
 		}
 	}
 
-	res := &operations.GetCloudboxSnapshotResponse{
+	res := &operations.GetCloudBoxSnapshotResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -839,8 +837,8 @@ func (s *CloudboxSnapshots) Get(ctx context.Context, request operations.GetCloud
 }
 
 // Update Cloud Box Snapshot
-// Updates a saved Snapshot. Omitted fields keep their current values. A catalog Snapshot cannot be updated and returns 403 auth_forbidden.
-func (s *CloudboxSnapshots) Update(ctx context.Context, request operations.UpdateCloudboxSnapshotRequest, opts ...operations.Option) (*operations.UpdateCloudboxSnapshotResponse, error) {
+// Renames a saved Snapshot or replaces its metadata. Omitted fields keep their current values. A catalog Snapshot cannot be updated and returns 403 auth_forbidden.
+func (s *CloudBoxSnapshots) Update(ctx context.Context, request operations.UpdateCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.UpdateCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -859,7 +857,7 @@ func (s *CloudboxSnapshots) Update(ctx context.Context, request operations.Updat
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloudbox-snapshots/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/cloud-box-snapshots/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -869,7 +867,7 @@ func (s *CloudboxSnapshots) Update(ctx context.Context, request operations.Updat
 		SDKConfiguration: s.sdkConfiguration,
 		BaseURL:          baseURL,
 		Context:          ctx,
-		OperationID:      "update-cloudbox-snapshot",
+		OperationID:      "update-cloud-box-snapshot",
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
@@ -943,7 +941,7 @@ func (s *CloudboxSnapshots) Update(ctx context.Context, request operations.Updat
 		}
 	}
 
-	res := &operations.UpdateCloudboxSnapshotResponse{
+	res := &operations.UpdateCloudBoxSnapshotResponse{
 		HTTPMeta: components.HTTPMetadata{
 			Request:  req,
 			Response: httpRes,
@@ -990,8 +988,6 @@ func (s *CloudboxSnapshots) Update(ctx context.Context, request operations.Updat
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
-		fallthrough
-	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)

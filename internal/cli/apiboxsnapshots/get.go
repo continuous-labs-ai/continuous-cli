@@ -15,7 +15,7 @@ import (
 )
 
 var getCmdMeta = []flagutil.FlagMeta{
-	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "API Box Snapshot ID. [required]"},
+	{FlagName: "id", Shorthand: "i", FieldPath: "ID", Kind: flagutil.FlagKindString, Required: true, Pattern: "^abs_[0-9A-HJKMNP-TV-Z]{26}$", Description: "Snapshot ID. [required]"},
 }
 
 // initGetCmd initializes the get command.
@@ -23,23 +23,23 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [id]",
 		Short:   "Get API Box Snapshot",
-		Long:    "Returns an API Box Snapshot of the workspace or the catalog, and its build status.",
-		Example: "  continuous apibox-snapshots get --id <id>",
+		Long:    "Returns an API Box Snapshot of the workspace or the catalog.",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "get-apibox-snapshot",
+			"speakeasy_operation": "get-api-box-snapshot",
 		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
-	if err := flagutil.ValidateMeta[operations.GetApiboxSnapshotRequest](getCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.GetAPIBoxSnapshotRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
-	if err := flagutil.DeclarePositionalFlag(cmd, "id", "API Box Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
+	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Snapshot ID. (or pass it as the [id] argument)", true); err != nil {
 		return err
 	}
 	if err := interactive.Declare(cmd, interactive.CommandSpec{Args: []interactive.ArgSpec{
-		{Name: "id", Summary: "API Box Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
+		{Name: "id", Summary: "Snapshot ID.", Required: true, SatisfiedBy: []string{"id"}},
 	}}); err != nil {
 		return fmt.Errorf("declare interactive arguments for get: %w", err)
 	}
@@ -55,7 +55,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetApiboxSnapshotRequest](cmd, getCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.GetAPIBoxSnapshotRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.ApiboxSnapshots.Get(cmd.Context(), *req, sdkOpts...)
+	res, err := s.APIBoxSnapshots.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

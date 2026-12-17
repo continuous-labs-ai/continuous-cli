@@ -7,51 +7,60 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
-type ImportWebboxFilesRequest struct {
+type ImportWebBoxFilesRequest struct {
 	// Box ID.
-	ID   string                           `pathParam:"style=simple,explode=false,name=id"`
-	Body components.ImportBoxFilesRequest `request:"mediaType=application/json"`
+	ID string `pathParam:"style=simple,explode=false,name=id"`
+	// Optional key for retrying this import safely. A retry with the same key and request returns what the first import wrote without importing again, and waits for it while it runs. The same key with a different request returns 409 idempotency_conflict.
+	IdempotencyKey *string                          `header:"style=simple,explode=false,name=Idempotency-Key"`
+	Body           components.ImportBoxFilesRequest `request:"mediaType=application/json"`
 }
 
-func (i *ImportWebboxFilesRequest) GetID() string {
+func (i *ImportWebBoxFilesRequest) GetID() string {
 	if i == nil {
 		return ""
 	}
 	return i.ID
 }
 
-func (i *ImportWebboxFilesRequest) GetBody() components.ImportBoxFilesRequest {
+func (i *ImportWebBoxFilesRequest) GetIdempotencyKey() *string {
+	if i == nil {
+		return nil
+	}
+	return i.IdempotencyKey
+}
+
+func (i *ImportWebBoxFilesRequest) GetBody() components.ImportBoxFilesRequest {
 	if i == nil {
 		return components.ImportBoxFilesRequest{}
 	}
 	return i.Body
 }
 
-type ImportWebboxFilesResponse struct {
+type ImportWebBoxFilesResponse struct {
 	HTTPMeta components.HTTPMetadata `json:"-"`
 	// OK
 	BoxFilesImport *components.BoxFilesImport
 }
 
-func (i ImportWebboxFilesResponse) MarshalJSON() ([]byte, error) {
+func (i ImportWebBoxFilesResponse) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(i, "", false)
 }
 
-func (i *ImportWebboxFilesResponse) UnmarshalJSON(data []byte) error {
+func (i *ImportWebBoxFilesResponse) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &i, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (i *ImportWebboxFilesResponse) GetHTTPMeta() components.HTTPMetadata {
+func (i *ImportWebBoxFilesResponse) GetHTTPMeta() components.HTTPMetadata {
 	if i == nil {
 		return components.HTTPMetadata{}
 	}
 	return i.HTTPMeta
 }
 
-func (i *ImportWebboxFilesResponse) GetBoxFilesImport() *components.BoxFilesImport {
+func (i *ImportWebBoxFilesResponse) GetBoxFilesImport() *components.BoxFilesImport {
 	if i == nil {
 		return nil
 	}

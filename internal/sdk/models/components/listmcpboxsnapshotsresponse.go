@@ -3,10 +3,17 @@
 package components
 
 type ListMCPBoxSnapshotsResponse struct {
+	// Snapshots in this page.
+	Data []MCPBoxSnapshot `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
-	// MCP Box Snapshots in this page.
-	Snapshots []MCPBoxSnapshot `json:"snapshots"`
+}
+
+func (l *ListMCPBoxSnapshotsResponse) GetData() []MCPBoxSnapshot {
+	if l == nil {
+		return []MCPBoxSnapshot{}
+	}
+	return l.Data
 }
 
 func (l *ListMCPBoxSnapshotsResponse) GetNextCursor() *string {
@@ -14,11 +21,4 @@ func (l *ListMCPBoxSnapshotsResponse) GetNextCursor() *string {
 		return nil
 	}
 	return l.NextCursor
-}
-
-func (l *ListMCPBoxSnapshotsResponse) GetSnapshots() []MCPBoxSnapshot {
-	if l == nil {
-		return []MCPBoxSnapshot{}
-	}
-	return l.Snapshots
 }

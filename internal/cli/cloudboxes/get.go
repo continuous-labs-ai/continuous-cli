@@ -24,15 +24,15 @@ func initGetCmd(parent *cobra.Command) error {
 		Use:     "get [id]",
 		Short:   "Get Cloud Box",
 		Long:    "Returns a Cloud Box with its connection: how to reach it with its credential, as environment variables ready to export.",
-		Example: "  continuous cloudboxes get --id <id>",
+		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "get-cloudbox",
+			"speakeasy_operation": "get-cloud-box",
 		},
 	}
 	flagutil.RegisterFlags(cmd, getCmdMeta)
-	if err := flagutil.ValidateMeta[operations.GetCloudboxRequest](getCmdMeta); err != nil {
+	if err := flagutil.ValidateMeta[operations.GetCloudBoxRequest](getCmdMeta); err != nil {
 		return fmt.Errorf("invalid metadata for get: %w", err)
 	}
 	if err := flagutil.DeclarePositionalFlag(cmd, "id", "Cloud Box ID. (or pass it as the [id] argument)", true); err != nil {
@@ -55,7 +55,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	if err := flagutil.ResolvePositionalFlag(cmd, args); err != nil {
 		return err
 	}
-	req, err := flagutil.BuildRequest[operations.GetCloudboxRequest](cmd, getCmdMeta, "", "")
+	req, err := flagutil.BuildRequest[operations.GetCloudBoxRequest](cmd, getCmdMeta, "", "")
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
@@ -80,7 +80,7 @@ func runGetCmd(cmd *cobra.Command, args []string) error {
 	}
 	stopProgress := output.StartRequestProgress(cmd)
 	defer stopProgress()
-	res, err := s.Cloudboxes.Get(cmd.Context(), *req, sdkOpts...)
+	res, err := s.CloudBoxes.Get(cmd.Context(), *req, sdkOpts...)
 	stopProgress()
 	if err != nil {
 		return output.Error(cmd, err)

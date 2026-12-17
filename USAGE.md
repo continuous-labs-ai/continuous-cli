@@ -1,6 +1,6 @@
 <!-- Start SDK Example Usage [usage] -->
 ```bash
-continuous apiboxes list --api-key-auth 'Bearer test_token' --limit 50
+continuous api-box-builds list --api-key 'Bearer test_token'
 
 ```
 <!-- End SDK Example Usage [usage] -->
