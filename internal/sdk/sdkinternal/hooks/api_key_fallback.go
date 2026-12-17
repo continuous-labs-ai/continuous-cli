@@ -19,7 +19,8 @@ type apiKeyFallbackHook struct{}
 const legacyAPIKeyName = "api-key-auth"
 
 func (apiKeyFallbackHook) BeforeRequest(_ BeforeRequestContext, req *http.Request) (*http.Request, error) {
-	if req.Header.Get("Authorization") != "" {
+	// The generated client sends a bare "Bearer" when it has no key.
+	if auth := strings.TrimSpace(req.Header.Get("Authorization")); auth != "" && !strings.EqualFold(auth, "Bearer") {
 		return req, nil
 	}
 	key := legacyAPIKey()

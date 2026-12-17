@@ -48,6 +48,9 @@ func TestAPIKeyFallbackHook(t *testing.T) {
 	if got := send(""); got != "Bearer from-env" {
 		t.Errorf("env key: Authorization = %q", got)
 	}
+	if got := send("Bearer"); got != "Bearer from-env" {
+		t.Errorf("bare Bearer: Authorization = %q", got)
+	}
 	if got := send("Bearer new"); got != "Bearer new" {
 		t.Errorf("request key: Authorization = %q, want it kept", got)
 	}
