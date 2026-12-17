@@ -1,16 +1,18 @@
 workflowVersion: 1.0.0
 speakeasyVersion: 1.806.0
 sources:
-    continuous-api:
+    continuous-cli-api:
         inputs:
             - location: registry.speakeasyapi.dev/continuous/continuous/continuous-api@main
         overlays:
             - location: .speakeasy/cli-overlay.yaml
         output: .speakeasy/out.openapi.yaml
+        registry:
+            location: registry.speakeasyapi.dev/continuous/continuous/continuous-cli-api
 targets:
     continuous-cli:
         target: cli
-        source: continuous-api
+        source: continuous-cli-api
         publish:
             cli:
                 gpgPrivateKey: $cli_gpg_secret_key
