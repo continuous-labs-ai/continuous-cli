@@ -7,28 +7,35 @@ sources:
         tags:
             - latest
             - v1
+    continuous-cli-api:
+        sourceNamespace: continuous-cli-api
+        sourceRevisionDigest: sha256:0723efbee6c6312b412def3b25af47390bbb6f7ad5226774906137de1594ee3f
+        sourceBlobDigest: sha256:2983f1f301c28883ce59d723e40f879803648bd3a92bda193e2a4fc8762871c8
+        tags:
+            - latest
+            - v1
 targets:
     continuous-cli:
-        source: continuous-api
-        sourceNamespace: continuous-api
-        sourceRevisionDigest: sha256:434a879d28e861f63223e3e6b00ea71b5a218c0684f7dd42aee2ecf14d7cb27a
-        sourceBlobDigest: sha256:975e36f030f730e7161d59bce8cc3b472c91e78404eb9558903cdbba7a188cf1
+        source: continuous-cli-api
+        sourceNamespace: continuous-cli-api
+        sourceRevisionDigest: sha256:0723efbee6c6312b412def3b25af47390bbb6f7ad5226774906137de1594ee3f
+        sourceBlobDigest: sha256:2983f1f301c28883ce59d723e40f879803648bd3a92bda193e2a4fc8762871c8
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: 1.806.0
     sources:
-        continuous-api:
+        continuous-cli-api:
             inputs:
                 - location: registry.speakeasyapi.dev/continuous/continuous/continuous-api@main
             overlays:
                 - location: .speakeasy/cli-overlay.yaml
             output: .speakeasy/out.openapi.yaml
             registry:
-                location: registry.speakeasyapi.dev/continuous/continuous/continuous-api
+                location: registry.speakeasyapi.dev/continuous/continuous/continuous-cli-api
     targets:
         continuous-cli:
             target: cli
-            source: continuous-api
+            source: continuous-cli-api
             publish:
                 cli:
                     gpgPrivateKey: $cli_gpg_secret_key
