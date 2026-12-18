@@ -60,12 +60,6 @@ components:
           schema:
             $ref: "#/components/schemas/APIError"
       description: Unauthorized
-    UnprocessableEntity:
-      content:
-        application/problem+json:
-          schema:
-            $ref: "#/components/schemas/APIError"
-      description: Unprocessable Entity
     UnsupportedMediaType:
       content:
         application/problem+json:
@@ -994,8 +988,10 @@ components:
           format: date-time
           type: string
         header:
-          description: The HTTP header that carries the value, or empty for a login credential.
-          type: string
+          description: The HTTP header that carries the value, or null for a login credential.
+          type:
+            - string
+            - "null"
         id:
           description: Credential ID.
           pattern: ^crd_[0-9A-HJKMNP-TV-Z]{26}$
@@ -1324,7 +1320,7 @@ components:
       type: object
     ListCredentialsResponse:
       properties:
-        credentials:
+        data:
           description: Credential metadata in this page, newest first.
           items:
             $ref: "#/components/schemas/Credential"
@@ -1335,7 +1331,7 @@ components:
             - string
             - "null"
       required:
-        - credentials
+        - data
         - next_cursor
       type: object
     ListMCPBoxSnapshotsResponse:
@@ -4198,8 +4194,6 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
         "500":
           $ref: "#/components/responses/InternalServerError"
         "503":
@@ -4263,8 +4257,6 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
         "500":
           $ref: "#/components/responses/InternalServerError"
         "503":
@@ -4390,8 +4382,6 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntity"
         "500":
           $ref: "#/components/responses/InternalServerError"
         "503":
