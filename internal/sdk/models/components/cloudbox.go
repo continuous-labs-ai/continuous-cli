@@ -56,7 +56,7 @@ func (e *CloudBoxType) IsExact() bool {
 }
 
 type CloudBox struct {
-	// How to reach the Cloud Box. Null on each Cloud Box of a list, and while the Cloud Box has no credential; get the Cloud Box to read it.
+	// How to reach the Cloud Box, or null while it has no credential.
 	Connection *CloudBoxConnection `json:"connection"`
 	// Cloud Box creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -67,7 +67,7 @@ type CloudBox struct {
 	ID string `json:"id"`
 	// Time of the Cloud Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Cloud Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -136,7 +136,7 @@ func (c *CloudBox) GetLastActiveAt() time.Time {
 
 func (c *CloudBox) GetMetadata() map[string]string {
 	if c == nil {
-		return nil
+		return map[string]string{}
 	}
 	return c.Metadata
 }

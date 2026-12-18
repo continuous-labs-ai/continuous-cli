@@ -27,8 +27,8 @@ func (e *APIBoxConnectionType) IsExact() bool {
 type APIBoxConnection struct {
 	// Base URL of the API Box's API.
 	Endpoint string `json:"endpoint"`
-	// Base URL of the private API that the web app calls, for an API Box that runs a web app. It takes the same token. Empty for any other API Box.
-	PrivateEndpoint string `json:"private_endpoint"`
+	// Base URL of the private API that the web app calls, for an API Box that runs a web app. It takes the same token. Null for any other API Box.
+	PrivateEndpoint *string `json:"private_endpoint"`
 	// The Box token. Send it in X-Continuous-Token on each request to either endpoint. It lasts until the API Box is deleted.
 	Token string `json:"token"`
 	// How a client connects: over HTTP.
@@ -42,9 +42,9 @@ func (a *APIBoxConnection) GetEndpoint() string {
 	return a.Endpoint
 }
 
-func (a *APIBoxConnection) GetPrivateEndpoint() string {
+func (a *APIBoxConnection) GetPrivateEndpoint() *string {
 	if a == nil {
-		return ""
+		return nil
 	}
 	return a.PrivateEndpoint
 }

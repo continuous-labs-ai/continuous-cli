@@ -36,7 +36,7 @@ func (e *MCPBoxStatus) IsExact() bool {
 type MCPBox struct {
 	// The API Box it fronts, whose state its tools read and change, or null for a deleted MCP Box.
 	APIBoxID *string `json:"api_box_id"`
-	// How to reach the MCP Box. Null on each MCP Box of a list; get the MCP Box to read it.
+	// How to reach the MCP Box.
 	Connection *MCPBoxConnection `json:"connection"`
 	// MCP Box creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -47,7 +47,7 @@ type MCPBox struct {
 	ID string `json:"id"`
 	// Time of the MCP Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// MCP Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -121,7 +121,7 @@ func (m *MCPBox) GetLastActiveAt() time.Time {
 
 func (m *MCPBox) GetMetadata() map[string]string {
 	if m == nil {
-		return nil
+		return map[string]string{}
 	}
 	return m.Metadata
 }

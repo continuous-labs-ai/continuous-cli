@@ -4,14 +4,14 @@ package components
 
 type ListWebBoxesResponse struct {
 	// Web Boxes in this page.
-	Data []WebBox `json:"data"`
+	Data []WebBoxSummary `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListWebBoxesResponse) GetData() []WebBox {
+func (l *ListWebBoxesResponse) GetData() []WebBoxSummary {
 	if l == nil {
-		return []WebBox{}
+		return []WebBoxSummary{}
 	}
 	return l.Data
 }

@@ -37,8 +37,8 @@ type SpecificationIssue struct {
 	Location string `json:"location"`
 	// What needs attention at this location.
 	Message string `json:"message"`
-	// Affected operation ID or method and path, when available. Empty for document-level issues.
-	Operation string `json:"operation"`
+	// Affected operation ID or method and path, when available. Null or empty for document-level issues.
+	Operation *string `json:"operation"`
 	// How to correct or address the problem.
 	Suggestion string `json:"suggestion"`
 }
@@ -71,9 +71,9 @@ func (s *SpecificationIssue) GetMessage() string {
 	return s.Message
 }
 
-func (s *SpecificationIssue) GetOperation() string {
+func (s *SpecificationIssue) GetOperation() *string {
 	if s == nil {
-		return ""
+		return nil
 	}
 	return s.Operation
 }

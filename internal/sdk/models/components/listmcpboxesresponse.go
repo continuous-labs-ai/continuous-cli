@@ -4,14 +4,14 @@ package components
 
 type ListMCPBoxesResponse struct {
 	// MCP Boxes in this page.
-	Data []MCPBox `json:"data"`
+	Data []MCPBoxSummary `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListMCPBoxesResponse) GetData() []MCPBox {
+func (l *ListMCPBoxesResponse) GetData() []MCPBoxSummary {
 	if l == nil {
-		return []MCPBox{}
+		return []MCPBoxSummary{}
 	}
 	return l.Data
 }

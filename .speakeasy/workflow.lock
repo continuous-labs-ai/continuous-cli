@@ -9,8 +9,8 @@ sources:
             - v1
     continuous-cli-api:
         sourceNamespace: continuous-cli-api
-        sourceRevisionDigest: sha256:0723efbee6c6312b412def3b25af47390bbb6f7ad5226774906137de1594ee3f
-        sourceBlobDigest: sha256:2983f1f301c28883ce59d723e40f879803648bd3a92bda193e2a4fc8762871c8
+        sourceRevisionDigest: sha256:79e69bd5804c47144fe34d42bbe6950e82a7810277e221a3d38b5f9f28283248
+        sourceBlobDigest: sha256:2d1639750715a8db2eb7947deb3a0e96844bb7482f32e8e102ace0552b3538d1
         tags:
             - latest
             - v1
@@ -18,8 +18,8 @@ targets:
     continuous-cli:
         source: continuous-cli-api
         sourceNamespace: continuous-cli-api
-        sourceRevisionDigest: sha256:0723efbee6c6312b412def3b25af47390bbb6f7ad5226774906137de1594ee3f
-        sourceBlobDigest: sha256:2983f1f301c28883ce59d723e40f879803648bd3a92bda193e2a4fc8762871c8
+        sourceRevisionDigest: sha256:79e69bd5804c47144fe34d42bbe6950e82a7810277e221a3d38b5f9f28283248
+        sourceBlobDigest: sha256:2d1639750715a8db2eb7947deb3a0e96844bb7482f32e8e102ace0552b3538d1
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: 1.806.0

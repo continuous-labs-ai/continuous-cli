@@ -79,7 +79,7 @@ type CloudBoxSnapshot struct {
 	CreatedAt time.Time `json:"created_at"`
 	// Cloud Box Snapshot ID.
 	ID string `json:"id"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Snapshot name, for example aws for the catalog's empty Snapshot. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -120,7 +120,7 @@ func (c *CloudBoxSnapshot) GetID() string {
 
 func (c *CloudBoxSnapshot) GetMetadata() map[string]string {
 	if c == nil {
-		return nil
+		return map[string]string{}
 	}
 	return c.Metadata
 }

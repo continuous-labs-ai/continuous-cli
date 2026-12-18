@@ -34,7 +34,7 @@ func (e *APIBoxStatus) IsExact() bool {
 }
 
 type APIBox struct {
-	// How to reach the API Box. Null on each API Box of a list; get the API Box to read it.
+	// How to reach the API Box.
 	Connection *APIBoxConnection `json:"connection"`
 	// API Box creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -47,7 +47,7 @@ type APIBox struct {
 	IncludeSampleData bool `json:"include_sample_data"`
 	// Time of the API Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// API Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -121,7 +121,7 @@ func (a *APIBox) GetLastActiveAt() time.Time {
 
 func (a *APIBox) GetMetadata() map[string]string {
 	if a == nil {
-		return nil
+		return map[string]string{}
 	}
 	return a.Metadata
 }

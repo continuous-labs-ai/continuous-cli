@@ -4,14 +4,14 @@ package components
 
 type ListCloudBoxesResponse struct {
 	// Cloud Boxes in this page.
-	Data []CloudBox `json:"data"`
+	Data []CloudBoxSummary `json:"data"`
 	// Cursor for the next page, or null.
 	NextCursor *string `json:"next_cursor"`
 }
 
-func (l *ListCloudBoxesResponse) GetData() []CloudBox {
+func (l *ListCloudBoxesResponse) GetData() []CloudBoxSummary {
 	if l == nil {
-		return []CloudBox{}
+		return []CloudBoxSummary{}
 	}
 	return l.Data
 }
