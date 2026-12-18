@@ -36,7 +36,7 @@ func (e *WebBoxStatus) IsExact() bool {
 type WebBox struct {
 	// The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
 	APIBoxID *string `json:"api_box_id"`
-	// How to reach the Web Box. Null on each Web Box of a list, and where the API serves no Web Box hosts; get the Web Box to read it.
+	// How to reach the Web Box, or null where the API serves no Web Box hosts.
 	Connection *WebBoxConnection `json:"connection"`
 	// Web Box creation time.
 	CreatedAt time.Time `json:"created_at"`
@@ -49,7 +49,7 @@ type WebBox struct {
 	IncludeSampleData bool `json:"include_sample_data"`
 	// Time of the Web Box's last data-plane activity.
 	LastActiveAt time.Time `json:"last_active_at"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Web Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -130,7 +130,7 @@ func (w *WebBox) GetLastActiveAt() time.Time {
 
 func (w *WebBox) GetMetadata() map[string]string {
 	if w == nil {
-		return nil
+		return map[string]string{}
 	}
 	return w.Metadata
 }

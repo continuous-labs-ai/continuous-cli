@@ -93,11 +93,11 @@ type MCPBoxSnapshot struct {
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// MCP Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions its build followed, or empty when none were given.
-	Instructions string `json:"instructions"`
+	// The instructions its build followed. Null or empty when none were given.
+	Instructions *string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -109,8 +109,8 @@ type MCPBoxSnapshot struct {
 	SourceBoxID *string `json:"source_box_id"`
 	// The Snapshot the Box it was saved from started from, or null for a Snapshot not saved from a Box, or once that Snapshot is deleted.
 	SourceSnapshotID *string `json:"source_snapshot_id"`
-	// The source MCP server whose tools it serves, or empty when its build called no live source.
-	SourceURL string `json:"source_url"`
+	// The source MCP server whose tools it serves. Null or empty when its build called no live source.
+	SourceURL *string `json:"source_url"`
 	// The specification of the API Box Snapshot it was built against, or null when it records none.
 	SpecKind *MCPBoxSnapshotSpecKind `json:"spec_kind"`
 	// Always ready: Boxes can start from every Snapshot these paths return.
@@ -186,9 +186,9 @@ func (m *MCPBoxSnapshot) GetID() string {
 	return m.ID
 }
 
-func (m *MCPBoxSnapshot) GetInstructions() string {
+func (m *MCPBoxSnapshot) GetInstructions() *string {
 	if m == nil {
-		return ""
+		return nil
 	}
 	return m.Instructions
 }
@@ -202,7 +202,7 @@ func (m *MCPBoxSnapshot) GetLimitations() []Limitation {
 
 func (m *MCPBoxSnapshot) GetMetadata() map[string]string {
 	if m == nil {
-		return nil
+		return map[string]string{}
 	}
 	return m.Metadata
 }
@@ -242,9 +242,9 @@ func (m *MCPBoxSnapshot) GetSourceSnapshotID() *string {
 	return m.SourceSnapshotID
 }
 
-func (m *MCPBoxSnapshot) GetSourceURL() string {
+func (m *MCPBoxSnapshot) GetSourceURL() *string {
 	if m == nil {
-		return ""
+		return nil
 	}
 	return m.SourceURL
 }

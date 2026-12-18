@@ -70,7 +70,7 @@ components:
     APIBox:
       properties:
         connection:
-          description: How to reach the API Box. Null on each API Box of a list; get the API Box to read it.
+          description: How to reach the API Box.
           oneOf:
             - $ref: "#/components/schemas/APIBoxConnection"
             - type: "null"
@@ -101,10 +101,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: API Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -130,6 +128,7 @@ components:
           format: date-time
           type: string
       required:
+        - connection
         - id
         - name
         - snapshot_id
@@ -141,7 +140,6 @@ components:
         - status_changed_at
         - deleted_at
         - created_at
-        - connection
       type: object
     APIBoxBuildRequest:
       additionalProperties: false
@@ -196,8 +194,10 @@ components:
           format: uri
           type: string
         private_endpoint:
-          description: Base URL of the private API that the web app calls, for an API Box that runs a web app. It takes the same token. Empty for any other API Box.
-          type: string
+          description: Base URL of the private API that the web app calls, for an API Box that runs a web app. It takes the same token. Null for any other API Box.
+          type:
+            - string
+            - "null"
         token:
           description: The Box token. Send it in X-Continuous-Token on each request to either endpoint. It lasts until the API Box is deleted.
           type: string
@@ -254,8 +254,10 @@ components:
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed, or empty when none were given.
-          type: string
+          description: The instructions its build followed. Null or empty when none were given.
+          type:
+            - string
+            - "null"
         limitations:
           description: Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
           items:
@@ -264,10 +266,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Snapshot name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -336,6 +336,74 @@ components:
         - build_id
         - source_box_id
         - source_snapshot_id
+        - created_at
+      type: object
+    APIBoxSummary:
+      properties:
+        created_at:
+          description: API Box creation time.
+          format: date-time
+          type: string
+        deleted_at:
+          description: When the API Box was deleted, or null.
+          format: date-time
+          type:
+            - string
+            - "null"
+        error:
+          $ref: "#/components/schemas/BoxError"
+          description: Why its last run stopped without a stop request, or null.
+        id:
+          description: API Box ID.
+          pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
+          type: string
+        include_sample_data:
+          description: Whether the API Box started with the Snapshot's sample data.
+          type: boolean
+        last_active_at:
+          description: Time of the API Box's last data-plane activity.
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties:
+            type: string
+          description: Customer metadata, empty when none.
+          type: object
+        name:
+          description: API Box name. The ID is its identity, and names need not be unique.
+          maxLength: 128
+          type: string
+        snapshot_id:
+          description: The API Box Snapshot it started from, or null for a deleted API Box whose Snapshot is deleted too.
+          pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
+        status:
+          description: starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted API Boxes. A start resumes the saved state.
+          enum:
+            - starting
+            - running
+            - stopping
+            - stopped
+            - deleted
+          type: string
+          x-speakeasy-unknown-values: allow
+        status_changed_at:
+          description: When the API Box entered its current status.
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - snapshot_id
+        - status
+        - error
+        - metadata
+        - include_sample_data
+        - last_active_at
+        - status_changed_at
+        - deleted_at
         - created_at
       type: object
     APIError:
@@ -700,7 +768,7 @@ components:
     CloudBox:
       properties:
         connection:
-          description: How to reach the Cloud Box. Null on each Cloud Box of a list, and while the Cloud Box has no credential; get the Cloud Box to read it.
+          description: How to reach the Cloud Box, or null while it has no credential.
           oneOf:
             - $ref: "#/components/schemas/CloudBoxConnection"
             - type: "null"
@@ -727,10 +795,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Cloud Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -761,6 +827,7 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
       required:
+        - connection
         - id
         - name
         - type
@@ -772,7 +839,6 @@ components:
         - status_changed_at
         - deleted_at
         - created_at
-        - connection
       type: object
     CloudBoxConnection:
       properties:
@@ -825,10 +891,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Snapshot name, for example aws for the catalog's empty Snapshot. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -866,6 +930,75 @@ components:
         - status
         - source_box_id
         - metadata
+        - created_at
+      type: object
+    CloudBoxSummary:
+      properties:
+        created_at:
+          description: Cloud Box creation time.
+          format: date-time
+          type: string
+        deleted_at:
+          description: When the Cloud Box was deleted, or null.
+          format: date-time
+          type:
+            - string
+            - "null"
+        error:
+          $ref: "#/components/schemas/BoxError"
+          description: Why its last run stopped without a stop request, or null.
+        id:
+          description: Cloud Box ID.
+          type: string
+        last_active_at:
+          description: Time of the Cloud Box's last data-plane activity.
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties:
+            type: string
+          description: Customer metadata, empty when none.
+          type: object
+        name:
+          description: Cloud Box name. The ID is its identity, and names need not be unique.
+          maxLength: 128
+          type: string
+        snapshot_id:
+          description: The Cloud Box Snapshot it started from, or null once that Snapshot is deleted.
+          type:
+            - string
+            - "null"
+        status:
+          description: starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Cloud Boxes. A start restores the saved state.
+          enum:
+            - starting
+            - running
+            - stopping
+            - stopped
+            - deleted
+          type: string
+          x-speakeasy-unknown-values: allow
+        status_changed_at:
+          description: When the Cloud Box entered its current status.
+          format: date-time
+          type: string
+        type:
+          description: "Cloud Box type: the cloud it emulates."
+          enum:
+            - aws
+          type: string
+          x-speakeasy-unknown-values: allow
+      required:
+        - id
+        - name
+        - type
+        - snapshot_id
+        - status
+        - error
+        - metadata
+        - last_active_at
+        - status_changed_at
+        - deleted_at
         - created_at
       type: object
     CreateAPIBoxRequest:
@@ -1050,8 +1183,10 @@ components:
     CredentialOAuth:
       properties:
         algorithm:
-          description: The JWS algorithm of a private_key_jwt client's assertion, or empty.
-          type: string
+          description: The JWS algorithm of a private_key_jwt client's assertion. Null or empty for any other client.
+          type:
+            - string
+            - "null"
         auth_method:
           description: "How the client authenticates: client_secret, or private_key_jwt, a JWT assertion signed with its private key."
           enum:
@@ -1070,11 +1205,15 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         key_id:
-          description: The kid of a private_key_jwt client's key, such as a NetSuite certificate ID, or empty.
-          type: string
+          description: The kid of a private_key_jwt client's key, such as a NetSuite certificate ID. Null or empty for any other client.
+          type:
+            - string
+            - "null"
         scope:
-          description: The space-separated scopes the token is requested with, or empty for the client's default. Empty with refresh_token, whose token carries the scopes the person granted.
-          type: string
+          description: The space-separated scopes the token is requested with. Null or empty for the client's default, and with refresh_token, whose token carries the scopes the person granted.
+          type:
+            - string
+            - "null"
         token_url:
           description: The https URL of the OAuth 2.0 token endpoint.
           type: string
@@ -1243,7 +1382,7 @@ components:
         data:
           description: API Boxes in this page.
           items:
-            $ref: "#/components/schemas/APIBox"
+            $ref: "#/components/schemas/APIBoxSummary"
           type: array
         next_cursor:
           description: Cursor for the next page, or null.
@@ -1307,7 +1446,7 @@ components:
         data:
           description: Cloud Boxes in this page.
           items:
-            $ref: "#/components/schemas/CloudBox"
+            $ref: "#/components/schemas/CloudBoxSummary"
           type: array
         next_cursor:
           description: Cursor for the next page, or null.
@@ -1355,7 +1494,7 @@ components:
         data:
           description: MCP Boxes in this page.
           items:
-            $ref: "#/components/schemas/MCPBox"
+            $ref: "#/components/schemas/MCPBoxSummary"
           type: array
         next_cursor:
           description: Cursor for the next page, or null.
@@ -1387,7 +1526,7 @@ components:
         data:
           description: Web Boxes in this page.
           items:
-            $ref: "#/components/schemas/WebBox"
+            $ref: "#/components/schemas/WebBoxSummary"
           type: array
         next_cursor:
           description: Cursor for the next page, or null.
@@ -1407,7 +1546,7 @@ components:
             - string
             - "null"
         connection:
-          description: How to reach the MCP Box. Null on each MCP Box of a list; get the MCP Box to read it.
+          description: How to reach the MCP Box.
           oneOf:
             - $ref: "#/components/schemas/MCPBoxConnection"
             - type: "null"
@@ -1435,10 +1574,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: MCP Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -1464,6 +1601,7 @@ components:
           format: date-time
           type: string
       required:
+        - connection
         - id
         - name
         - snapshot_id
@@ -1475,7 +1613,6 @@ components:
         - status_changed_at
         - deleted_at
         - created_at
-        - connection
       type: object
     MCPBoxBuildRequest:
       additionalProperties: false
@@ -1575,8 +1712,10 @@ components:
           pattern: ^mbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed, or empty when none were given.
-          type: string
+          description: The instructions its build followed. Null or empty when none were given.
+          type:
+            - string
+            - "null"
         limitations:
           description: Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
           items:
@@ -1585,10 +1724,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Snapshot name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -1617,8 +1754,10 @@ components:
             - string
             - "null"
         source_url:
-          description: The source MCP server whose tools it serves, or empty when its build called no live source.
-          type: string
+          description: The source MCP server whose tools it serves. Null or empty when its build called no live source.
+          type:
+            - string
+            - "null"
         spec_kind:
           description: The specification of the API Box Snapshot it was built against, or null when it records none.
           enum:
@@ -1660,6 +1799,77 @@ components:
         - build_id
         - source_box_id
         - source_snapshot_id
+        - created_at
+      type: object
+    MCPBoxSummary:
+      properties:
+        api_box_id:
+          description: The API Box it fronts, whose state its tools read and change, or null for a deleted MCP Box.
+          pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
+        created_at:
+          description: MCP Box creation time.
+          format: date-time
+          type: string
+        deleted_at:
+          description: When the MCP Box was deleted, or null.
+          format: date-time
+          type:
+            - string
+            - "null"
+        error:
+          $ref: "#/components/schemas/BoxError"
+          description: Why its last run stopped without a stop request, or null.
+        id:
+          description: MCP Box ID.
+          pattern: ^mbx_[0-9A-HJKMNP-TV-Z]{26}$
+          type: string
+        last_active_at:
+          description: Time of the MCP Box's last data-plane activity.
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties:
+            type: string
+          description: Customer metadata, empty when none.
+          type: object
+        name:
+          description: MCP Box name. The ID is its identity, and names need not be unique.
+          maxLength: 128
+          type: string
+        snapshot_id:
+          description: The MCP Box Snapshot it serves, or null for a deleted MCP Box whose Snapshot is deleted too.
+          pattern: ^mbs_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
+        status:
+          description: starting while its runtime boots; running while it serves MCP; stopping while it releases its runtime; stopped when it holds no runtime; deleted in a list of deleted MCP Boxes.
+          enum:
+            - starting
+            - running
+            - stopping
+            - stopped
+            - deleted
+          type: string
+          x-speakeasy-unknown-values: allow
+        status_changed_at:
+          description: When the MCP Box entered its current status.
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - snapshot_id
+        - api_box_id
+        - status
+        - error
+        - metadata
+        - last_active_at
+        - status_changed_at
+        - deleted_at
         - created_at
       type: object
     RecordIssue:
@@ -1753,9 +1963,11 @@ components:
           description: What needs attention at this location.
           type: string
         operation:
-          description: Affected operation ID or method and path, when available. Empty for document-level issues.
+          description: Affected operation ID or method and path, when available. Null or empty for document-level issues.
           maxLength: 243
-          type: string
+          type:
+            - string
+            - "null"
         suggestion:
           description: How to correct or address the problem.
           type: string
@@ -1927,7 +2139,7 @@ components:
             - string
             - "null"
         connection:
-          description: How to reach the Web Box. Null on each Web Box of a list, and where the API serves no Web Box hosts; get the Web Box to read it.
+          description: How to reach the Web Box, or null where the API serves no Web Box hosts.
           oneOf:
             - $ref: "#/components/schemas/WebBoxConnection"
             - type: "null"
@@ -1958,10 +2170,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Web Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -1987,6 +2197,7 @@ components:
           format: date-time
           type: string
       required:
+        - connection
         - id
         - name
         - snapshot_id
@@ -1999,7 +2210,6 @@ components:
         - status_changed_at
         - deleted_at
         - created_at
-        - connection
       type: object
     WebBoxBuildRequest:
       additionalProperties: false
@@ -2095,8 +2305,10 @@ components:
           pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed, or empty when none were given.
-          type: string
+          description: The instructions its build followed. Null or empty when none were given.
+          type:
+            - string
+            - "null"
         limitations:
           description: Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
           items:
@@ -2105,10 +2317,8 @@ components:
         metadata:
           additionalProperties:
             type: string
-          description: Customer metadata, or null.
-          type:
-            - object
-            - "null"
+          description: Customer metadata, empty when none.
+          type: object
         name:
           description: Snapshot name. The ID is its identity, and names need not be unique.
           maxLength: 128
@@ -2186,6 +2396,81 @@ components:
         - build_id
         - source_box_id
         - source_snapshot_id
+        - created_at
+      type: object
+    WebBoxSummary:
+      properties:
+        api_box_id:
+          description: The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
+          pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
+        created_at:
+          description: Web Box creation time.
+          format: date-time
+          type: string
+        deleted_at:
+          description: When the Web Box was deleted, or null.
+          format: date-time
+          type:
+            - string
+            - "null"
+        error:
+          $ref: "#/components/schemas/BoxError"
+          description: Why its last run stopped without a stop request, or null.
+        id:
+          description: Web Box ID.
+          pattern: ^wbx_[0-9A-HJKMNP-TV-Z]{26}$
+          type: string
+        include_sample_data:
+          description: Whether the Web Box started with the Snapshot's sample data.
+          type: boolean
+        last_active_at:
+          description: Time of the Web Box's last data-plane activity.
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties:
+            type: string
+          description: Customer metadata, empty when none.
+          type: object
+        name:
+          description: Web Box name. The ID is its identity, and names need not be unique.
+          maxLength: 128
+          type: string
+        snapshot_id:
+          description: The Web Box Snapshot it started from, or null for a deleted Web Box whose Snapshot is deleted too.
+          pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
+        status:
+          description: starting while its runtime boots; running while it serves its app; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Web Boxes. A start resumes the saved state.
+          enum:
+            - starting
+            - running
+            - stopping
+            - stopped
+            - deleted
+          type: string
+          x-speakeasy-unknown-values: allow
+        status_changed_at:
+          description: When the Web Box entered its current status.
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - snapshot_id
+        - api_box_id
+        - status
+        - error
+        - metadata
+        - include_sample_data
+        - last_active_at
+        - status_changed_at
+        - deleted_at
         - created_at
       type: object
   securitySchemes:

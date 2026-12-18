@@ -94,11 +94,11 @@ type APIBoxSnapshot struct {
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// API Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions its build followed, or empty when none were given.
-	Instructions string `json:"instructions"`
+	// The instructions its build followed. Null or empty when none were given.
+	Instructions *string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -185,9 +185,9 @@ func (a *APIBoxSnapshot) GetID() string {
 	return a.ID
 }
 
-func (a *APIBoxSnapshot) GetInstructions() string {
+func (a *APIBoxSnapshot) GetInstructions() *string {
 	if a == nil {
-		return ""
+		return nil
 	}
 	return a.Instructions
 }
@@ -201,7 +201,7 @@ func (a *APIBoxSnapshot) GetLimitations() []Limitation {
 
 func (a *APIBoxSnapshot) GetMetadata() map[string]string {
 	if a == nil {
-		return nil
+		return map[string]string{}
 	}
 	return a.Metadata
 }

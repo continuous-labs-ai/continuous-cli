@@ -118,11 +118,11 @@ type WebBoxSnapshot struct {
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// Web Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions its build followed, or empty when none were given.
-	Instructions string `json:"instructions"`
+	// The instructions its build followed. Null or empty when none were given.
+	Instructions *string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
-	// Customer metadata, or null.
+	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Snapshot name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
@@ -211,9 +211,9 @@ func (w *WebBoxSnapshot) GetID() string {
 	return w.ID
 }
 
-func (w *WebBoxSnapshot) GetInstructions() string {
+func (w *WebBoxSnapshot) GetInstructions() *string {
 	if w == nil {
-		return ""
+		return nil
 	}
 	return w.Instructions
 }
@@ -227,7 +227,7 @@ func (w *WebBoxSnapshot) GetLimitations() []Limitation {
 
 func (w *WebBoxSnapshot) GetMetadata() map[string]string {
 	if w == nil {
-		return nil
+		return map[string]string{}
 	}
 	return w.Metadata
 }
