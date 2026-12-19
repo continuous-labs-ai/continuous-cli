@@ -6,6 +6,32 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
+// WebBoxBuildRequestModel - Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+type WebBoxBuildRequestModel string
+
+const (
+	WebBoxBuildRequestModelGpt62Astra    WebBoxBuildRequestModel = "gpt-6.2-astra"
+	WebBoxBuildRequestModelGpt62Sol      WebBoxBuildRequestModel = "gpt-6.2-sol"
+	WebBoxBuildRequestModelClaudeOpus55  WebBoxBuildRequestModel = "claude-opus-5-5"
+	WebBoxBuildRequestModelClaudeFable52 WebBoxBuildRequestModel = "claude-fable-5-2"
+	WebBoxBuildRequestModelCombined      WebBoxBuildRequestModel = "combined"
+)
+
+func (e WebBoxBuildRequestModel) ToPointer() *WebBoxBuildRequestModel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *WebBoxBuildRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
+	}
+	return false
+}
+
 type WebBoxBuildRequest struct {
 	// An API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes started from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_snapshot_id, it moves the parent onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs this Snapshot's tests again, and research too unless this Snapshot's spec is the parent's. A parent built on no API Box Snapshot gains this one, and its own API moves onto this Snapshot's. Without it, a build on a parent keeps the parent's, which must still be one this field takes, or none.
 	APIBoxSnapshotID *string `json:"api_box_snapshot_id,omitzero"`
@@ -13,6 +39,8 @@ type WebBoxBuildRequest struct {
 	CredentialIds []string `json:"credential_ids,omitzero"`
 	// Instructions for the builder. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
 	Instructions *string `json:"instructions,omitzero"`
+	// Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+	Model *WebBoxBuildRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
 	// A Web Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its documents, which an upload of the same name replaces. The build's credential is only one credential_ids names. The parent's login has no say in the build's: a build on any parent may send a login for any app, or none to build from screenshots. Its API Box Snapshot comes from the parent too, unless api_box_snapshot_id names another. timeout_seconds keeps its default.
@@ -51,6 +79,13 @@ func (w *WebBoxBuildRequest) GetInstructions() *string {
 		return nil
 	}
 	return w.Instructions
+}
+
+func (w *WebBoxBuildRequest) GetModel() *WebBoxBuildRequestModel {
+	if w == nil {
+		return nil
+	}
+	return w.Model
 }
 
 func (w *WebBoxBuildRequest) GetName() *string {

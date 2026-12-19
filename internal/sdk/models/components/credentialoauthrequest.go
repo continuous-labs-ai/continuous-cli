@@ -2,26 +2,30 @@
 
 package components
 
+import (
+	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/optionalnullable"
+)
+
 type CredentialOAuthRequest struct {
 	// The JWS algorithm that signs the assertion: PS256 (the default), PS384, PS512, RS256, RS384, RS512, ES256, ES384 or ES512. Only with private_key.
-	Algorithm *string `json:"algorithm,omitzero"`
+	Algorithm optionalnullable.OptionalNullable[string] `json:"algorithm,omitzero"`
 	// The OAuth 2.0 client ID.
 	ClientID string `json:"client_id"`
 	// The client secret. Send exactly one of client_secret and private_key. The API never returns it.
 	ClientSecret *string `json:"client_secret,omitzero"`
 	// The kid header of the assertion, such as the certificate ID NetSuite shows for the uploaded certificate. Only with private_key.
-	KeyID *string `json:"key_id,omitzero"`
+	KeyID optionalnullable.OptionalNullable[string] `json:"key_id,omitzero"`
 	// The client's PEM private key (PKCS #8, PKCS #1 or SEC 1), which signs a JWT assertion for each token. Send exactly one of client_secret and private_key. The API never returns it.
 	PrivateKey *string `json:"private_key,omitzero"`
 	// The refresh token the person's consent gave. The API uses the refresh_token grant and never returns it. Only with client_secret, and without scope.
 	RefreshToken *string `json:"refresh_token,omitzero"`
 	// Space-separated scopes to request. A private_key_jwt client sends them in its assertion's scope claim, as NetSuite reads them.
-	Scope *string `json:"scope,omitzero"`
+	Scope optionalnullable.OptionalNullable[string] `json:"scope,omitzero"`
 	// The https URL of the OAuth 2.0 token endpoint, with a literal host name or IP address and no user information. Its host must resolve to a public address.
 	TokenURL string `json:"token_url"`
 }
 
-func (c *CredentialOAuthRequest) GetAlgorithm() *string {
+func (c *CredentialOAuthRequest) GetAlgorithm() optionalnullable.OptionalNullable[string] {
 	if c == nil {
 		return nil
 	}
@@ -42,7 +46,7 @@ func (c *CredentialOAuthRequest) GetClientSecret() *string {
 	return c.ClientSecret
 }
 
-func (c *CredentialOAuthRequest) GetKeyID() *string {
+func (c *CredentialOAuthRequest) GetKeyID() optionalnullable.OptionalNullable[string] {
 	if c == nil {
 		return nil
 	}
@@ -63,7 +67,7 @@ func (c *CredentialOAuthRequest) GetRefreshToken() *string {
 	return c.RefreshToken
 }
 
-func (c *CredentialOAuthRequest) GetScope() *string {
+func (c *CredentialOAuthRequest) GetScope() optionalnullable.OptionalNullable[string] {
 	if c == nil {
 		return nil
 	}

@@ -163,6 +163,16 @@ components:
           description: Instructions for the builder. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
           maxLength: 16384
           type: string
+        model:
+          description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+          enum:
+            - gpt-6.2-astra
+            - gpt-6.2-sol
+            - claude-opus-5-5
+            - claude-fable-5-2
+            - combined
+          type: string
+          x-speakeasy-unknown-values: allow
         name:
           description: Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
           maxLength: 128
@@ -254,7 +264,7 @@ components:
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed. Null or empty when none were given.
+          description: The instructions its build followed. Null when none were given.
           type:
             - string
             - "null"
@@ -450,6 +460,12 @@ components:
       type: object
     BoxBuild:
       properties:
+        api_box_snapshot_id:
+          description: For a Web or MCP Box build, the API Box Snapshot it builds on; null otherwise.
+          pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
+          type:
+            - string
+            - "null"
         created_at:
           description: Build creation time.
           format: date-time
@@ -465,6 +481,11 @@ components:
         id:
           description: Build ID.
           type: string
+        instructions:
+          description: The builder's instructions, or null when none were given.
+          type:
+            - string
+            - "null"
         last_activity_at:
           description: When the builder was last seen acting, or null. It tells a slow build from a stuck one.
           format: date-time
@@ -492,6 +513,19 @@ components:
             - string
             - "null"
           x-speakeasy-unknown-values: allow
+        progress:
+          $ref: "#/components/schemas/BoxBuildProgress"
+          description: "What the builder last reported, or null until it first reports. Informational: status says where the build stands, and the progress object can gain fields."
+        reference:
+          description: For a Web Box build, what it builds from; null otherwise.
+          enum:
+            - live_app
+            - screenshots
+            - null
+          type:
+            - string
+            - "null"
+          x-speakeasy-unknown-values: allow
         research:
           description: The build's research stage, or null for a build without one.
           oneOf:
@@ -502,6 +536,23 @@ components:
           type:
             - string
             - "null"
+        source_url:
+          description: For an MCP Box build, the source MCP server whose tools it serves; null otherwise, or when it calls none.
+          type:
+            - string
+            - "null"
+        spec_kind:
+          description: "The specification the build reads, or null until it has read one: recorded for a Web Box build on no API Box Snapshot."
+          enum:
+            - openapi
+            - wsdl
+            - graphql
+            - recorded
+            - null
+          type:
+            - string
+            - "null"
+          x-speakeasy-unknown-values: allow
         status:
           description: pending until the build starts; running while it builds; waiting while it waits for the requester, as waiting describes; succeeded, failed and canceled are final.
           enum:
@@ -535,8 +586,93 @@ components:
         - snapshot_id
         - parent_snapshot_id
         - credential_ids
+        - instructions
+        - spec_kind
+        - api_box_snapshot_id
+        - reference
+        - source_url
+        - progress
         - created_at
       type: object
+    BoxBuildProgress:
+      properties:
+        agent_state:
+          description: "What the build's agent was doing when the build last checked on it, every few minutes. The values are informational and can change. Today's values: working while it thinks or runs a command, idle when its turn ended without a tool call, waiting_for_limit while it waits for its usage limit to reset. Null when the build is not running or while it waits for the requester."
+          type:
+            - string
+            - "null"
+        hidden_limitations:
+          description: Limitations the accepted build records beyond those listed in limitations.
+          format: int64
+          minimum: 0
+          type: integer
+        last_submission:
+          description: "Outcome of the most recent submit attempt, or null. The values are informational and can change. Today's values: accepted, rejected."
+          type:
+            - string
+            - "null"
+        last_tool:
+          description: Name of the most recent tool call, or null. Tool arguments and output are private.
+          type:
+            - string
+            - "null"
+        limitations:
+          description: Behavior the accepted build does not serve like the real system, most important first, set when the build is accepted. Empty when none.
+          items:
+            $ref: "#/components/schemas/Limitation"
+          type: array
+        model:
+          description: The model the builder and reviewer run on, or combined. The values can change.
+          enum:
+            - gpt-6.2-astra
+            - gpt-6.2-sol
+            - claude-opus-5-5
+            - claude-fable-5-2
+            - combined
+          type: string
+          x-speakeasy-unknown-values: allow
+        qa:
+          description: "True once QA has started: while phase is qa, and in the repair after it."
+          type: boolean
+        stage:
+          description: "Build stage. The values are informational and can change. Today's values: derive while the effective spec, build skeleton, and sandbox are prepared; build while the coding loop runs; assemble while an accepted artifact publishes."
+          type: string
+        submissions:
+          description: Submit attempts.
+          format: int64
+          minimum: 0
+          type: integer
+        tool_calls:
+          description: Tool calls the coding loop executed.
+          format: int64
+          minimum: 0
+          type: integer
+        waited_seconds:
+          description: Total seconds of the build's ended waits, which do not count toward its time limit. 0 when none has ended.
+          format: int64
+          minimum: 0
+          type: integer
+        warnings:
+          description: Specification defects the build tolerated without changing the specification, set when the build prepares its specification. Empty when none.
+          items:
+            $ref: "#/components/schemas/SpecificationWarning"
+          type: array
+      required:
+        - model
+        - stage
+        - qa
+        - tool_calls
+        - submissions
+        - last_tool
+        - last_submission
+        - warnings
+        - limitations
+        - hidden_limitations
+        - waited_seconds
+        - agent_state
+      type:
+        - object
+        - "null"
     BoxError:
       properties:
         code:
@@ -629,6 +765,120 @@ components:
       required:
         - data
         - next_cursor
+      type: object
+    BoxSnapshotModel:
+      properties:
+        entities:
+          description: The entities of the Snapshot's data, in the order its Boxes show them; by name for a Snapshot whose build did not record the order.
+          items:
+            $ref: "#/components/schemas/BoxSnapshotModelEntity"
+          type: array
+        relations:
+          description: The relations between the entities.
+          items:
+            $ref: "#/components/schemas/BoxSnapshotModelRelation"
+          type: array
+      required:
+        - entities
+        - relations
+      type: object
+    BoxSnapshotModelEntity:
+      properties:
+        description:
+          description: "The first 500 characters of the entity's description: the service's contract's, or the build's where the contract states none. Null when neither states one."
+          type:
+            - string
+            - "null"
+        fields:
+          description: The fields of the entity's records, in the order its Boxes show them; by name for a Snapshot whose build did not record the order.
+          items:
+            $ref: "#/components/schemas/BoxSnapshotModelField"
+          type: array
+        injectable:
+          description: "Whether an import can write the entity's records: false where its build cannot write them back. Null for a Snapshot whose build did not record it; build on the Snapshot to add it."
+          type:
+            - boolean
+            - "null"
+        key:
+          description: The fields whose values identify a record, in order.
+          items:
+            type: string
+          type: array
+        name:
+          description: Entity name.
+          type: string
+      required:
+        - name
+        - description
+        - key
+        - injectable
+        - fields
+      type: object
+    BoxSnapshotModelField:
+      properties:
+        allowed_values:
+          description: The values the contract allows the field, or each of its items for a repeated field. Empty when the contract lists none.
+          items:
+            type: string
+          type: array
+        computed:
+          description: "True where the Box computes the field's value, such as a URL, a slug or a count: its build found that a record given another value does not keep it, so an import's record leaves it out, or gives the value the Box computes where the field is required. False otherwise, and for a Snapshot whose build did not record it."
+          type: boolean
+        description:
+          description: The first 500 characters of the field's description in the service's contract, or the build's for an entity the contract does not list. Null when neither states one.
+          type:
+            - string
+            - "null"
+        format:
+          description: The format a REST contract names for the field's values, such as date-time. Null when the contract names none.
+          type:
+            - string
+            - "null"
+        name:
+          description: Field name.
+          type: string
+        nullable:
+          description: Whether the value may be null. Null when the build did not record it.
+          type:
+            - boolean
+            - "null"
+        repeated:
+          description: Whether the value is a list of the type. Null when the build did not record it.
+          type:
+            - boolean
+            - "null"
+        type:
+          description: The field's type as the service's contract names it, or as the build declares it for an entity the contract does not list. Null where the contract names no type, and, with nullable and repeated, for a Snapshot whose build did not record them; build on the Snapshot to add them.
+          type:
+            - string
+            - "null"
+      required:
+        - name
+        - type
+        - nullable
+        - repeated
+        - description
+        - allowed_values
+        - format
+        - computed
+      type: object
+    BoxSnapshotModelRelation:
+      properties:
+        from_entity:
+          description: The entity whose records refer to to_entity.
+          type: string
+        from_field:
+          description: The field whose value names a record of to_entity, or null when from_entity is a child of to_entity.
+          type:
+            - string
+            - "null"
+        to_entity:
+          description: The entity referred to.
+          type: string
+      required:
+        - from_entity
+        - from_field
+        - to_entity
       type: object
     BoxStep:
       properties:
@@ -911,9 +1161,10 @@ components:
             - string
             - "null"
         status:
-          description: "Always ready: Cloud Boxes can start from every Snapshot these paths return."
+          description: "ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. Lists return ready Snapshots only."
           enum:
             - ready
+            - unavailable
           type: string
           x-speakeasy-unknown-values: allow
         type:
@@ -1183,7 +1434,7 @@ components:
     CredentialOAuth:
       properties:
         algorithm:
-          description: The JWS algorithm of a private_key_jwt client's assertion. Null or empty for any other client.
+          description: The JWS algorithm of a private_key_jwt client's assertion. Null for any other client.
           type:
             - string
             - "null"
@@ -1205,12 +1456,12 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         key_id:
-          description: The kid of a private_key_jwt client's key, such as a NetSuite certificate ID. Null or empty for any other client.
+          description: The kid of a private_key_jwt client's key, such as a NetSuite certificate ID. Null for any other client, or when none was given.
           type:
             - string
             - "null"
         scope:
-          description: The space-separated scopes the token is requested with. Null or empty for the client's default, and with refresh_token, whose token carries the scopes the person granted.
+          description: The space-separated scopes the token is requested with. Null for the client's default, and with refresh_token, whose token carries the scopes the person granted.
           type:
             - string
             - "null"
@@ -1233,7 +1484,9 @@ components:
       properties:
         algorithm:
           description: "The JWS algorithm that signs the assertion: PS256 (the default), PS384, PS512, RS256, RS384, RS512, ES256, ES384 or ES512. Only with private_key."
-          type: string
+          type:
+            - string
+            - "null"
         client_id:
           description: The OAuth 2.0 client ID.
           minLength: 1
@@ -1244,7 +1497,9 @@ components:
           writeOnly: true
         key_id:
           description: The kid header of the assertion, such as the certificate ID NetSuite shows for the uploaded certificate. Only with private_key.
-          type: string
+          type:
+            - string
+            - "null"
         private_key:
           description: "The client's PEM private key (PKCS #8, PKCS #1 or SEC 1), which signs a JWT assertion for each token. Send exactly one of client_secret and private_key. The API never returns it."
           type: string
@@ -1255,7 +1510,9 @@ components:
           writeOnly: true
         scope:
           description: Space-separated scopes to request. A private_key_jwt client sends them in its assertion's scope claim, as NetSuite reads them.
-          type: string
+          type:
+            - string
+            - "null"
         token_url:
           description: The https URL of the OAuth 2.0 token endpoint, with a literal host name or IP address and no user information. Its host must resolve to a public address.
           type: string
@@ -1623,7 +1880,7 @@ components:
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         credential_ids:
-          description: "At most one workspace credential of the source MCP server: its base_url is the server's endpoint. With it, the build captures the live server's tools and QA compares the MCP Box with it. It must belong to the workspace. QA calls only tools the source marks read-only. Use a sandbox or test account."
+          description: "At most one workspace credential of the source MCP server: its base_url is the server's endpoint. With it, the build captures the live server's tools and QA compares the MCP Box with it. It must belong to the workspace. QA may call any of its tools, those that write included; the builder calls only tools the source marks read-only. Use a sandbox or test account."
           items:
             maxLength: 30
             pattern: ^crd_[0-9A-HJKMNP-TV-Z]{26}$
@@ -1634,6 +1891,16 @@ components:
           description: Instructions for the builder, such as the open-source MCP server to copy. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
           maxLength: 16384
           type: string
+        model:
+          description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+          enum:
+            - gpt-6.2-astra
+            - gpt-6.2-sol
+            - claude-opus-5-5
+            - claude-fable-5-2
+            - combined
+          type: string
+          x-speakeasy-unknown-values: allow
         name:
           description: Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
           maxLength: 128
@@ -1712,7 +1979,7 @@ components:
           pattern: ^mbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed. Null or empty when none were given.
+          description: The instructions its build followed. Null when none were given.
           type:
             - string
             - "null"
@@ -1754,7 +2021,7 @@ components:
             - string
             - "null"
         source_url:
-          description: The source MCP server whose tools it serves. Null or empty when its build called no live source.
+          description: The source MCP server whose tools it serves. Null when its build called no live source.
           type:
             - string
             - "null"
@@ -1963,7 +2230,7 @@ components:
           description: What needs attention at this location.
           type: string
         operation:
-          description: Affected operation ID or method and path, when available. Null or empty for document-level issues.
+          description: Affected operation ID or method and path, when available. Null for document-level issues.
           maxLength: 243
           type:
             - string
@@ -2231,6 +2498,16 @@ components:
           description: Instructions for the builder. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
           maxLength: 16384
           type: string
+        model:
+          description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+          enum:
+            - gpt-6.2-astra
+            - gpt-6.2-sol
+            - claude-opus-5-5
+            - claude-fable-5-2
+            - combined
+          type: string
+          x-speakeasy-unknown-values: allow
         name:
           description: Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
           maxLength: 128
@@ -2305,7 +2582,7 @@ components:
           pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         instructions:
-          description: The instructions its build followed. Null or empty when none were given.
+          description: The instructions its build followed. Null when none were given.
           type:
             - string
             - "null"
@@ -2642,6 +2919,36 @@ paths:
         - api-box-builds
       x-speakeasy-name-override: create
   /v1/api-box-builds/{id}:
+    delete:
+      description: "Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead."
+      operationId: delete-api-box-build
+      parameters:
+        - description: Build ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^abb_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+        - apiKey: []
+      summary: Delete API Box build
+      tags:
+        - api-box-builds
+      x-speakeasy-name-override: delete
     get:
       description: Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
       operationId: get-api-box-build
@@ -3071,6 +3378,67 @@ paths:
       tags:
         - api-box-snapshots
       x-speakeasy-name-override: clone
+  /v1/api-box-snapshots/{id}/model:
+    get:
+      description: "Returns the schema of the data a ready Snapshot's API Boxes hold: its entities, each with its fields and key, and the relations between them. No API Box needs to run. A Snapshot built before the data model returns 409 box_rebuild_required. The response carries an ETag; a request whose If-None-Match names it returns 304 with no body."
+      operationId: get-api-box-snapshot-model
+      parameters:
+        - description: Snapshot ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+        - description: ETags of copies the client holds. When one matches, the response is 304 with no body.
+          in: header
+          name: If-None-Match
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoxSnapshotModel"
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+        "304":
+          description: "Not Modified: the copy If-None-Match names is current."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+        - apiKey: []
+      summary: Get API Box Snapshot model
+      tags:
+        - api-box-snapshots
+      x-speakeasy-name-override: get_model
+      x-speakeasy-retries:
+        backoff:
+          exponent: 1.5
+          initialInterval: 500
+          maxElapsedTime: 60000
+          maxInterval: 5000
+        retryConnectionErrors: true
+        statusCodes:
+          - "502"
+          - "503"
+          - "504"
+        strategy: backoff
   /v1/api-boxes:
     get:
       description: Returns the workspace's API Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the API Boxes deleted in the last 14 days instead, each with the status deleted.
@@ -3904,7 +4272,7 @@ paths:
         - cloud-box-snapshots
       x-speakeasy-name-override: delete
     get:
-      description: Returns a Snapshot.
+      description: Returns a Snapshot, including a replaced catalog revision that Cloud Boxes started from it still name in snapshot_id.
       operationId: get-cloud-box-snapshot
       parameters:
         - description: Snapshot ID.
@@ -4826,6 +5194,36 @@ paths:
         - mcp-box-builds
       x-speakeasy-name-override: create
   /v1/mcp-box-builds/{id}:
+    delete:
+      description: "Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead."
+      operationId: delete-mcp-box-build
+      parameters:
+        - description: Build ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^mbb_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+        - apiKey: []
+      summary: Delete MCP Box build
+      tags:
+        - mcp-box-builds
+      x-speakeasy-name-override: delete
     get:
       description: Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
       operationId: get-mcp-box-build
@@ -5791,6 +6189,36 @@ paths:
         - web-box-builds
       x-speakeasy-name-override: create
   /v1/web-box-builds/{id}:
+    delete:
+      description: "Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead."
+      operationId: delete-web-box-build
+      parameters:
+        - description: Build ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^wbb_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+        - apiKey: []
+      summary: Delete Web Box build
+      tags:
+        - web-box-builds
+      x-speakeasy-name-override: delete
     get:
       description: Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
       operationId: get-web-box-build
@@ -6220,6 +6648,67 @@ paths:
       tags:
         - web-box-snapshots
       x-speakeasy-name-override: clone
+  /v1/web-box-snapshots/{id}/model:
+    get:
+      description: "Returns the schema of the data a ready Snapshot's Web Boxes hold: its entities, each with its fields and key, and the relations between them. No Web Box needs to run. A Snapshot built before the data model returns 409 box_rebuild_required. The response carries an ETag; a request whose If-None-Match names it returns 304 with no body."
+      operationId: get-web-box-snapshot-model
+      parameters:
+        - description: Snapshot ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            pattern: ^wbs_[0-9A-HJKMNP-TV-Z]{26}$
+            type: string
+        - description: ETags of copies the client holds. When one matches, the response is 304 with no body.
+          in: header
+          name: If-None-Match
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoxSnapshotModel"
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+        "304":
+          description: "Not Modified: the copy If-None-Match names is current."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+        - apiKey: []
+      summary: Get Web Box Snapshot model
+      tags:
+        - web-box-snapshots
+      x-speakeasy-name-override: get_model
+      x-speakeasy-retries:
+        backoff:
+          exponent: 1.5
+          initialInterval: 500
+          maxElapsedTime: 60000
+          maxInterval: 5000
+        retryConnectionErrors: true
+        statusCodes:
+          - "502"
+          - "503"
+          - "504"
+        strategy: backoff
   /v1/web-boxes:
     get:
       description: Returns the workspace's Web Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead, each with the status deleted.

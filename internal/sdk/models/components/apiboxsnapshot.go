@@ -94,7 +94,7 @@ type APIBoxSnapshot struct {
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// API Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions its build followed. Null or empty when none were given.
+	// The instructions its build followed. Null when none were given.
 	Instructions *string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`

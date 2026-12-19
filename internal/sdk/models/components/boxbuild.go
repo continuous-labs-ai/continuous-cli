@@ -33,6 +33,54 @@ func (e *Phase) IsExact() bool {
 	return false
 }
 
+// BoxBuildReference - For a Web Box build, what it builds from; null otherwise.
+type BoxBuildReference string
+
+const (
+	BoxBuildReferenceLiveApp     BoxBuildReference = "live_app"
+	BoxBuildReferenceScreenshots BoxBuildReference = "screenshots"
+)
+
+func (e BoxBuildReference) ToPointer() *BoxBuildReference {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BoxBuildReference) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "live_app", "screenshots":
+			return true
+		}
+	}
+	return false
+}
+
+// BoxBuildSpecKind - The specification the build reads, or null until it has read one: recorded for a Web Box build on no API Box Snapshot.
+type BoxBuildSpecKind string
+
+const (
+	BoxBuildSpecKindOpenapi  BoxBuildSpecKind = "openapi"
+	BoxBuildSpecKindWsdl     BoxBuildSpecKind = "wsdl"
+	BoxBuildSpecKindGraphql  BoxBuildSpecKind = "graphql"
+	BoxBuildSpecKindRecorded BoxBuildSpecKind = "recorded"
+)
+
+func (e BoxBuildSpecKind) ToPointer() *BoxBuildSpecKind {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BoxBuildSpecKind) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "openapi", "wsdl", "graphql", "recorded":
+			return true
+		}
+	}
+	return false
+}
+
 // BoxBuildStatus - pending until the build starts; running while it builds; waiting while it waits for the requester, as waiting describes; succeeded, failed and canceled are final.
 type BoxBuildStatus string
 
@@ -61,6 +109,8 @@ func (e *BoxBuildStatus) IsExact() bool {
 }
 
 type BoxBuild struct {
+	// For a Web or MCP Box build, the API Box Snapshot it builds on; null otherwise.
+	APIBoxSnapshotID *string `json:"api_box_snapshot_id"`
 	// Build creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// The credentials the build uses.
@@ -68,6 +118,8 @@ type BoxBuild struct {
 	Error         *BuildError `json:"error"`
 	// Build ID.
 	ID string `json:"id"`
+	// The builder's instructions, or null when none were given.
+	Instructions *string `json:"instructions"`
 	// When the builder was last seen acting, or null. It tells a slow build from a stuck one.
 	LastActivityAt *time.Time `json:"last_activity_at"`
 	// Name of the Snapshot the build makes.
@@ -75,11 +127,18 @@ type BoxBuild struct {
 	// The Snapshot the build started from, or null for a build from a specification alone or once that Snapshot is deleted.
 	ParentSnapshotID *string `json:"parent_snapshot_id"`
 	// What the build is doing, for display only, or null. The values can change.
-	Phase *Phase `json:"phase"`
+	Phase    *Phase            `json:"phase"`
+	Progress *BoxBuildProgress `json:"progress"`
+	// For a Web Box build, what it builds from; null otherwise.
+	Reference *BoxBuildReference `json:"reference"`
 	// The build's research stage, or null for a build without one.
 	Research *BuildResearch `json:"research"`
 	// The Snapshot the build made, or null until it succeeds.
 	SnapshotID *string `json:"snapshot_id"`
+	// For an MCP Box build, the source MCP server whose tools it serves; null otherwise, or when it calls none.
+	SourceURL *string `json:"source_url"`
+	// The specification the build reads, or null until it has read one: recorded for a Web Box build on no API Box Snapshot.
+	SpecKind *BoxBuildSpecKind `json:"spec_kind"`
 	// pending until the build starts; running while it builds; waiting while it waits for the requester, as waiting describes; succeeded, failed and canceled are final.
 	Status  BoxBuildStatus `json:"status"`
 	Waiting *BuildWaiting  `json:"waiting"`
@@ -96,6 +155,13 @@ func (b *BoxBuild) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (b *BoxBuild) GetAPIBoxSnapshotID() *string {
+	if b == nil {
+		return nil
+	}
+	return b.APIBoxSnapshotID
 }
 
 func (b *BoxBuild) GetCreatedAt() time.Time {
@@ -126,6 +192,13 @@ func (b *BoxBuild) GetID() string {
 	return b.ID
 }
 
+func (b *BoxBuild) GetInstructions() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Instructions
+}
+
 func (b *BoxBuild) GetLastActivityAt() *time.Time {
 	if b == nil {
 		return nil
@@ -154,6 +227,20 @@ func (b *BoxBuild) GetPhase() *Phase {
 	return b.Phase
 }
 
+func (b *BoxBuild) GetProgress() *BoxBuildProgress {
+	if b == nil {
+		return nil
+	}
+	return b.Progress
+}
+
+func (b *BoxBuild) GetReference() *BoxBuildReference {
+	if b == nil {
+		return nil
+	}
+	return b.Reference
+}
+
 func (b *BoxBuild) GetResearch() *BuildResearch {
 	if b == nil {
 		return nil
@@ -166,6 +253,20 @@ func (b *BoxBuild) GetSnapshotID() *string {
 		return nil
 	}
 	return b.SnapshotID
+}
+
+func (b *BoxBuild) GetSourceURL() *string {
+	if b == nil {
+		return nil
+	}
+	return b.SourceURL
+}
+
+func (b *BoxBuild) GetSpecKind() *BoxBuildSpecKind {
+	if b == nil {
+		return nil
+	}
+	return b.SpecKind
 }
 
 func (b *BoxBuild) GetStatus() BoxBuildStatus {

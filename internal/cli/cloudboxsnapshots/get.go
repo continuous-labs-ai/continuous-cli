@@ -23,7 +23,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [id]",
 		Short:   "Get Cloud Box Snapshot",
-		Long:    "Returns a Snapshot.",
+		Long:    "Returns a Snapshot, including a replaced catalog revision that Cloud Boxes started from it still name in snapshot_id.",
 		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,

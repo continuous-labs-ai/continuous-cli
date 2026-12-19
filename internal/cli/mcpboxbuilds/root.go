@@ -31,6 +31,10 @@ func InitMcpBoxBuildsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initDeleteCmd(McpBoxBuildsCmd); err != nil {
+		return err
+	}
+
 	if err := initGetCmd(McpBoxBuildsCmd); err != nil {
 		return err
 	}
