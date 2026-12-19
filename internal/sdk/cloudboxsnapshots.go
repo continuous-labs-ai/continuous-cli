@@ -556,7 +556,7 @@ func (s *CloudBoxSnapshots) Delete(ctx context.Context, request operations.Delet
 }
 
 // Get Cloud Box Snapshot
-// Returns a Snapshot.
+// Returns a Snapshot, including a replaced catalog revision that Cloud Boxes started from it still name in snapshot_id.
 func (s *CloudBoxSnapshots) Get(ctx context.Context, request operations.GetCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.GetCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

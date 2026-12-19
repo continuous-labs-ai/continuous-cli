@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: b18e318f19e6bb38930239ce35879948
+  docChecksum: e4b01b08210f678d9d0415c10398c869
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.13.0
-  configChecksum: 30ef79ea6dd3bb8a02dc941db3a2d4ff
+  releaseVersion: 0.13.1
+  configChecksum: aca1e3912a2b56e320f6530b8bd8e269
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: 671b2dfb-76cd-4333-bf64-baac730f1e89
-  pristine_commit_hash: 4f43bc46934d44b4cfe1eff565ebfdb16aa53c72
-  pristine_tree_hash: 4ea84d1a6977509164c6b71948086b67056d4fe9
+  generation_id: 27b50eb4-e7cc-42d9-a138-45398a9c7393
+  pristine_commit_hash: d61b9a25f856213a94ef34e063ffb1dda14b0d20
+  pristine_tree_hash: 91bef0fc70194c00e714e7356199c7ea26e28350
 features:
   cli:
     cliCommands: 0.3.1
@@ -54,6 +54,10 @@ trackedFiles:
     id: 786d9f6cfb21
     last_write_checksum: sha1:81ced3d453569d8db73b27ccbb8f7ce41c4b2990
     pristine_git_object: 44d1f96a7c8da4949d2e0f9291bf3421a23bd5e3
+  internal/cli/apiboxbuilds/delete.go:
+    id: 043c2c3fa7da
+    last_write_checksum: sha1:cb78a767f74874fde06232c3e0986a4cb200483e
+    pristine_git_object: 3ff70eba7cd16cfc65fcfb4207eae7ef6c867bd5
   internal/cli/apiboxbuilds/get.go:
     id: 20439ec6a98e
     last_write_checksum: sha1:b1828c476c5e6233b33537e351c36662550566bb
@@ -72,8 +76,8 @@ trackedFiles:
     pristine_git_object: ebb940ef8c24192ed771cdfb57fadb72d8bd2e17
   internal/cli/apiboxbuilds/root.go:
     id: 6d20faa8bf72
-    last_write_checksum: sha1:3c65e485fddadab2c3100653dac8304af0c7ec89
-    pristine_git_object: 8685bfa78d30cc2d35efdb207ad70f2fe56108eb
+    last_write_checksum: sha1:80f8ff0fb54e69ec7b9de114697f595cf9efa229
+    pristine_git_object: 964cff380ed1825f54564545cbc5a610b56759e5
   internal/cli/apiboxes/create.go:
     id: e6489eef2fe8
     last_write_checksum: sha1:d22225c4b3e1f4bbd1b4495a3699ea8064b4c557
@@ -142,14 +146,18 @@ trackedFiles:
     id: fcc0626b3253
     last_write_checksum: sha1:e9de38adee993b3a47c25d1cdf4d0cd4acd7460b
     pristine_git_object: 603db8eb5d0f40b34e5bcdea3d2ab7a8c72f4a57
+  internal/cli/apiboxsnapshots/getmodel.go:
+    id: b6f70ea6a2ef
+    last_write_checksum: sha1:15294ba6c701e18667ef95504e69a8ac62fd651a
+    pristine_git_object: 0aa2d6f48f5c66d23ccb08cfc7840038eab90e4f
   internal/cli/apiboxsnapshots/list.go:
     id: eb75c13731ce
     last_write_checksum: sha1:c243d653ce79630f7dfc48f22fe54095ca4658d7
     pristine_git_object: effad6be348e690a872afedbd500c48e8d359a7f
   internal/cli/apiboxsnapshots/root.go:
     id: f02934704c8d
-    last_write_checksum: sha1:ac0217bc63fb3c04f2d7745f6bd10e6819fa3a54
-    pristine_git_object: fe18320f49526b6bfff92ff2255fa921d8527727
+    last_write_checksum: sha1:5144ecacdffbfd0701402a842b7d1b7d56cceb80
+    pristine_git_object: fdbe93e823d52a8fbe6bccd638e37f6851e61dc3
   internal/cli/apiboxsnapshots/update.go:
     id: a74b64df7541
     last_write_checksum: sha1:1098a448ef968383cc51c2a35d9fb2f69390be23
@@ -204,8 +212,8 @@ trackedFiles:
     pristine_git_object: ef0b6ea877d340a2f5848d2e73b764c58773ef1c
   internal/cli/cloudboxsnapshots/get.go:
     id: 9f4f4790c7cf
-    last_write_checksum: sha1:eaefaa2d95ed0fafb981568ff720c4af732e7c8f
-    pristine_git_object: 44320e565ca405019edc07be01a3e1bf5649d18a
+    last_write_checksum: sha1:552dfc64b57d82ab205ef92d2e996bc17bc3253d
+    pristine_git_object: f3006a817f760b08106c1a095adf5932059ff5cc
   internal/cli/cloudboxsnapshots/list.go:
     id: 277a3457adc1
     last_write_checksum: sha1:108c7b1911f8d15aee5241bdfc55597d1073588b
@@ -262,6 +270,10 @@ trackedFiles:
     id: b71e7726b4dc
     last_write_checksum: sha1:d6a06c3673884cc7c057bd0af249ae7ec17ff664
     pristine_git_object: a283edc598dbb292589cbbc80bad206839caea82
+  internal/cli/mcpboxbuilds/delete.go:
+    id: 77813095f13e
+    last_write_checksum: sha1:452f2037adc8b67be4658bbba8f427aca562221f
+    pristine_git_object: b013cc92966df9621317b2dc8ce95f76764d59be
   internal/cli/mcpboxbuilds/get.go:
     id: c0ee54eee7df
     last_write_checksum: sha1:2d2c214e2d0a9b6e30732adeb45f16c4fa666e4c
@@ -280,8 +292,8 @@ trackedFiles:
     pristine_git_object: 9dcbbd060e28b150bf03e9fc594f2b9be025123b
   internal/cli/mcpboxbuilds/root.go:
     id: fea8958b4a83
-    last_write_checksum: sha1:0e20762b248718b0a7b3cd96abeb70978ad15607
-    pristine_git_object: 412fb975497f86acaf6ec7426297c67f04f2a477
+    last_write_checksum: sha1:2b315b747e7c5940ef5ccf0304d191f259886f54
+    pristine_git_object: 20fde5aa22e8b4caa9e398923dcd3391bf2071a4
   internal/cli/mcpboxes/create.go:
     id: a01d7b38eb83
     last_write_checksum: sha1:160f0d2fa53e23d1ae4cfd1555fd366ed674290b
@@ -348,8 +360,8 @@ trackedFiles:
     pristine_git_object: 8b0373d39b29369495f15d6a012b29defb59acef
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:580b5876f57820d8467d77bd912a0af5fdb138f9
-    pristine_git_object: 1eb84eb4ec4f386f86807cdd86b1d1c486e4df21
+    last_write_checksum: sha1:32e4637a193cb1e935528c490bc1ef5eda1e3968
+    pristine_git_object: db00c69ad8b7a8d58564cf210e25ce1f011979c5
   internal/cli/webboxbuilds/cancel.go:
     id: 9940d5c3f574
     last_write_checksum: sha1:4fe76f08c86ddd68d1626a144bfe8520325249cf
@@ -358,6 +370,10 @@ trackedFiles:
     id: e2da3d897193
     last_write_checksum: sha1:4b9734eaf5b980756b021d549de0f0479b003d83
     pristine_git_object: 3edee8d1f44f3e56318bfb2c62d5589fa76080e9
+  internal/cli/webboxbuilds/delete.go:
+    id: cf55e8e603e4
+    last_write_checksum: sha1:78d973f8f848faa8e4a14578074df851f89494f4
+    pristine_git_object: d4d3fc209e1b28f0adf97ebf06978f58b487db32
   internal/cli/webboxbuilds/get.go:
     id: 3cbe2d719b33
     last_write_checksum: sha1:dde21404831f75cba771d3af7df966d0fd4ae8fd
@@ -376,8 +392,8 @@ trackedFiles:
     pristine_git_object: 359e4b894c0c299755928736e87b23c093bda237
   internal/cli/webboxbuilds/root.go:
     id: 90dee3c51a77
-    last_write_checksum: sha1:88a9eedaae67318bdc36db3f8f932c9d13d345bc
-    pristine_git_object: df840ed71b696f2cb790de7224a1e73395b0f758
+    last_write_checksum: sha1:6053b983779da9bc32dfd286ed74176e0948e38b
+    pristine_git_object: 2f8233ef8b87993db14d9f0ee15ada4fcaee0f22
   internal/cli/webboxes/create.go:
     id: a6bacfcea714
     last_write_checksum: sha1:8490c7a18e806e2f1265abfc88aaeb1f74ff759d
@@ -446,14 +462,18 @@ trackedFiles:
     id: fc6711197679
     last_write_checksum: sha1:203837a1e830c14ed16a89305369b33057eedcd5
     pristine_git_object: a76afc7951c53e38a054f9ee95b8b166d4406fbe
+  internal/cli/webboxsnapshots/getmodel.go:
+    id: 3dbeeb9442ad
+    last_write_checksum: sha1:ac0373f2f90194475cbd68afcef04593fb812f0e
+    pristine_git_object: 5af3df5416fbb025f2914b74c65c8abd0cc763fc
   internal/cli/webboxsnapshots/list.go:
     id: 9616261fea07
     last_write_checksum: sha1:ef26838cf96f5cf34d1f12894d6728bc5ff7ffc0
     pristine_git_object: 11fb7a1e193dae6b56c1ef879fb0e124bf408160
   internal/cli/webboxsnapshots/root.go:
     id: 717d0b82df33
-    last_write_checksum: sha1:79eee55710c6dff307dafd7490e3dc7a17b0c34e
-    pristine_git_object: d1c347bd0ef978745400345bba43a64d9f974714
+    last_write_checksum: sha1:4bf1ebabf20fa619e30f201d386bc7b8581f9af2
+    pristine_git_object: d4649fe1b1b046015217e82310339332e3b7d67b
   internal/cli/webboxsnapshots/update.go:
     id: 2a7843653a96
     last_write_checksum: sha1:aaeba1c9017e8ef0a2198ff94f115c8f58f3f30c
@@ -576,28 +596,28 @@ trackedFiles:
     pristine_git_object: 1063d175705b17533b9bd49c52e560edf3194277
   internal/sdk/apiboxbuilds.go:
     id: 9ca1d9e60d95
-    last_write_checksum: sha1:b16d00ec1869043c59a0d08be0cf4f56b5bfa867
-    pristine_git_object: e7e6d4b1b278c63d4f6291a9862d284bd2f91984
+    last_write_checksum: sha1:516d928c8b81cb5f527a59a87b2426ca96abf232
+    pristine_git_object: 80df82940ac6d763b0f30740cfaab6bbda0374bb
   internal/sdk/apiboxes.go:
     id: 42b4fa80e52c
     last_write_checksum: sha1:7967690b20099d88ec24e7e49a7d5fb1092e687d
     pristine_git_object: be1a3ac30abf24e99c2e43a8fe7a2ab0300865a4
   internal/sdk/apiboxsnapshots.go:
     id: 977378330b70
-    last_write_checksum: sha1:8beeaa4551cfd283a6d87f1d64e7c22df46037a2
-    pristine_git_object: 6002835e94fd330091aed0d6d72e253ec7ac15f9
+    last_write_checksum: sha1:b6a61253a857677ff3c4ca7a5ebc2478d3c3d235
+    pristine_git_object: 582c168c2cdb98d6f3d317883b3fcd712cbbe09f
   internal/sdk/cloudboxes.go:
     id: b04329fbd744
     last_write_checksum: sha1:e726c7a8290c555b3a208a0cb4529873b18ca64d
     pristine_git_object: 9c11e536a062d644596119ebe165b7c84b012b40
   internal/sdk/cloudboxsnapshots.go:
     id: 99324e4e5e78
-    last_write_checksum: sha1:81124e4360307c46314d1c16fc62798bda98187e
-    pristine_git_object: 58ef9800bc04867942a7c4fdf9764dfff5e67da0
+    last_write_checksum: sha1:2c52b39e212b94aa695f69fddb5b05a68cbe0b00
+    pristine_git_object: 2f40aa2881ca29ee297e12f33a92b391fd59d2fa
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:79994e81c87c32f3eaae3ca21a3b10518eab3f48
-    pristine_git_object: c053dfac972344b1feb468c333955e654fe722eb
+    last_write_checksum: sha1:9478c360b5a01f8e1acc135c33f0ee31f86a2aad
+    pristine_git_object: e042b07d1b63b4fc21ca0aea403bd32ca1a360d6
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
     last_write_checksum: sha1:1c6829af97f259b270fd5ae4f4d01612f02fdf7f
@@ -608,8 +628,8 @@ trackedFiles:
     pristine_git_object: 3261dbe5d014a86e2db7a224f16a0f8d97389448
   internal/sdk/mcpboxbuilds.go:
     id: 1cf63bef6b73
-    last_write_checksum: sha1:c4a10ff1efafbd81daca6bbe2d091f4d9fc5d612
-    pristine_git_object: c559be465ef14c5b2b7f9f39f3d0f62c50e1c6cf
+    last_write_checksum: sha1:1d0261655b9cd08673b0703306dc30b6862925cd
+    pristine_git_object: 21ba16b4ccb220366d46dbf0c4df8c7b56447778
   internal/sdk/mcpboxes.go:
     id: 69dea44b9d37
     last_write_checksum: sha1:ab5e1f573be54ff6462bd7c1c1f740958b0d95e8
@@ -628,24 +648,28 @@ trackedFiles:
     pristine_git_object: 4bb26006060da36cd1486d0101d25e88a24c4373
   internal/sdk/models/components/apiboxbuildrequest.go:
     id: d5adbb790c84
-    last_write_checksum: sha1:803b7bef380f141778f1bbea4051f010156a6612
-    pristine_git_object: 31f25eae036ba2ffae20fd520baffe8a7023becf
+    last_write_checksum: sha1:ef917f8873bc4d3d7e2c5002435de31f4e963c98
+    pristine_git_object: 496b95931033dbb2eabf1e86cfc81b285a0f7a4d
   internal/sdk/models/components/apiboxconnection.go:
     id: 977ac74262a3
     last_write_checksum: sha1:eed3ca9d819a9d6b8085b3de8781ff6cbc19a737
     pristine_git_object: c85ff2a56cf3938ed8145e6c82bd41fd2259c7ce
   internal/sdk/models/components/apiboxsnapshot.go:
     id: 49e692a277cc
-    last_write_checksum: sha1:5e3daab1d67bd7e727bc095dac825a323d3038d6
-    pristine_git_object: b9281db8063b900260b6b6cc9c367fbe9f49d00a
+    last_write_checksum: sha1:3e14047ee4f29f85730fbac718bc4d5d20ba2485
+    pristine_git_object: 07625b7a10f59881a2cd1636ef4964a9678d7ac5
   internal/sdk/models/components/apiboxsummary.go:
     id: 4f03293b6758
     last_write_checksum: sha1:74a76b83fd7dafbf919c3bd743e2c74c8d422cf7
     pristine_git_object: b27b048b220bd9737b4b11d891bdd3bf06f83917
   internal/sdk/models/components/boxbuild.go:
     id: 01a804edf4dc
-    last_write_checksum: sha1:17ee323a3bdda2c723514064c8635515ae7ed7b2
-    pristine_git_object: a8a62fe436e829a896bdf84c11e3b21bd8958fb4
+    last_write_checksum: sha1:892e092f18d7f925cc3b580bb2f284c503628a14
+    pristine_git_object: 20c21d923eab4fa334a38d991874bfe9c1ea8b78
+  internal/sdk/models/components/boxbuildprogress.go:
+    id: eb6c8181e7ef
+    last_write_checksum: sha1:473ab121a3ccdb2adf426ebcd94e64ab8e1a6613
+    pristine_git_object: 9c22ff5cca5eb0ca46395e881ea045979b9bc4cb
   internal/sdk/models/components/boxerror.go:
     id: f09bc625a581
     last_write_checksum: sha1:ad33408253408e41957cac47c4c6e451a65cd89b
@@ -674,6 +698,22 @@ trackedFiles:
     id: 61675191e34b
     last_write_checksum: sha1:8beaf00e50391140801918138cbe6439868a6a4d
     pristine_git_object: 7066e45021bfff0f5977431fee7edcc86983c126
+  internal/sdk/models/components/boxsnapshotmodel.go:
+    id: d612d4736e67
+    last_write_checksum: sha1:b4941de65ea2e9dfbaae246529814f08c3882f75
+    pristine_git_object: 92fe0d4b67f5314a0e025d0c37b6347a47031a02
+  internal/sdk/models/components/boxsnapshotmodelentity.go:
+    id: 148aa546c4a0
+    last_write_checksum: sha1:900fba34c420b71bfa733f35f3e71a0a6743aa22
+    pristine_git_object: db01620fe6d9507eb5467d19fd4bccf1d876ba27
+  internal/sdk/models/components/boxsnapshotmodelfield.go:
+    id: aade843e195f
+    last_write_checksum: sha1:9d847661807d6823da245b612221881e9f90860f
+    pristine_git_object: 34d63a857cee5a353b063aedebd4cf6f79afdc47
+  internal/sdk/models/components/boxsnapshotmodelrelation.go:
+    id: ca3798de560a
+    last_write_checksum: sha1:51751dcab99aba00eff12456969c449dfaeea3f9
+    pristine_git_object: dec9ad864cb9ab735b07b554c04cd289b9b0e3d0
   internal/sdk/models/components/boxstep.go:
     id: b2155de8e463
     last_write_checksum: sha1:cb7ce7d6d06c99f1884c3bc1329cbe737db07adf
@@ -712,8 +752,8 @@ trackedFiles:
     pristine_git_object: a65f50f5cca19126492a92ceb44237d6e2bf7a63
   internal/sdk/models/components/cloudboxsnapshot.go:
     id: 7dc5762eb758
-    last_write_checksum: sha1:5ab129505201addab639a526517bf623d96be350
-    pristine_git_object: abf14a23d0a1c20806a02745395df31c0a7d9b6a
+    last_write_checksum: sha1:8282960617f4ed80ab9e353fa2da51c84a6f42e9
+    pristine_git_object: 297403edb0b44314a0389114ce5d12effa52eb96
   internal/sdk/models/components/cloudboxsummary.go:
     id: 77d0505abb9f
     last_write_checksum: sha1:12bd5a9a274ebdcc123a023622562800d5527ddb
@@ -756,12 +796,12 @@ trackedFiles:
     pristine_git_object: 1bb4a935892736831098585b07e050a0a716ea5a
   internal/sdk/models/components/credentialoauth.go:
     id: 3a171e9a392a
-    last_write_checksum: sha1:adb478480e6ad15a6140299d38d11effcdabe7d9
-    pristine_git_object: 75f9adc74b9811d9255cb33cafc6a234af27cfaa
+    last_write_checksum: sha1:67a5765c4592b4ff72e95ee71c177b33325b865c
+    pristine_git_object: 7cf53c34be183897c0a10308d3438ddbf15d8e88
   internal/sdk/models/components/credentialoauthrequest.go:
     id: 5b8a2aa98f15
-    last_write_checksum: sha1:765c98ce065fc137d4c433c6a916734e8bbbc6e7
-    pristine_git_object: da6cd8622c3009509fa597b10c2f942ae6381c3c
+    last_write_checksum: sha1:f7d4fa2cb76c10d8b82496638c0955d2a1b63c92
+    pristine_git_object: 1931017c332c89626e750dbde374850a4286b16c
   internal/sdk/models/components/httpmetadata.go:
     id: 2e30cdb779b3
     last_write_checksum: sha1:01a20fcff33179809ff9920ee431c7adabbd98f1
@@ -840,16 +880,16 @@ trackedFiles:
     pristine_git_object: bd9f802c6ed2354c8ecd538ffa5cac92a5b672e7
   internal/sdk/models/components/mcpboxbuildrequest.go:
     id: 61f3eec28784
-    last_write_checksum: sha1:15f0916f0eab82cdd396a26e130bc213f01fd45e
-    pristine_git_object: 4091a0a32427591df065839a39f7fe947f9d36b8
+    last_write_checksum: sha1:2792e00495b0a7da91345c6fdb77d08ea0449020
+    pristine_git_object: f1fe9e33888fce6cff0c42896d82fbb3f6927fcf
   internal/sdk/models/components/mcpboxconnection.go:
     id: d0f6f096da66
     last_write_checksum: sha1:f5f83ad2930863b51e9db0164d0bf7f68c2bdb49
     pristine_git_object: 064f783e7243e9657874d27c3cb8b944969611ba
   internal/sdk/models/components/mcpboxsnapshot.go:
     id: 10e617259103
-    last_write_checksum: sha1:9c3714e453e267f162f913dc924ce9b6405a222d
-    pristine_git_object: 7773158ce874767e5f96f1497caf2e098d1c83d7
+    last_write_checksum: sha1:40eddf603ab87bc44b2dfd06f155b44caecccbde
+    pristine_git_object: aa3b1c021d1d280f1f08d3e89e23a2fe1fbd5f6e
   internal/sdk/models/components/mcpboxsummary.go:
     id: 070d3fa9a26a
     last_write_checksum: sha1:bac9fe77ecbd981949b0cdb2b4b2366ac63dae15
@@ -880,8 +920,8 @@ trackedFiles:
     pristine_git_object: ca2769218af307ef889db3c84ff6e092a8e7937b
   internal/sdk/models/components/specificationissue.go:
     id: ac5031dc5758
-    last_write_checksum: sha1:8f71e551b8bc4e1f1cba80a00300b13c8fba3a71
-    pristine_git_object: 61332f276fcbec30c4679b957f6e97ea3a3d4f12
+    last_write_checksum: sha1:a41996c58d97dbffc11c10bd2a94fbf7a6e4a903
+    pristine_git_object: 4d9a2800587781e88f2108fb7c1df34cdf98a600
   internal/sdk/models/components/specificationvalidation.go:
     id: cac50c09d542
     last_write_checksum: sha1:dbff6a5503115ed86356efb50d0965d5dec1ad67
@@ -920,16 +960,16 @@ trackedFiles:
     pristine_git_object: 18b0e4a81a1099698f5bc782e8afae90a95b1f8f
   internal/sdk/models/components/webboxbuildrequest.go:
     id: 3864b533613c
-    last_write_checksum: sha1:7eb38d10124de38a0d01ccf1a524df4ff67be333
-    pristine_git_object: 88417e45388174752922d56a40f98a08c69f01ce
+    last_write_checksum: sha1:5626141e8aec69675b1edc7318213153235db256
+    pristine_git_object: 196541f1188fe5d5d7669988c0005bad565b2db3
   internal/sdk/models/components/webboxconnection.go:
     id: e2e44c915950
     last_write_checksum: sha1:6131d63f3897885fab1519d740c66f0fdb9be49f
     pristine_git_object: 9b905609dddecf872d87446dcad1b67152694f1c
   internal/sdk/models/components/webboxsnapshot.go:
     id: dfda2795e816
-    last_write_checksum: sha1:d276430c35f6fbcce9208b027c1dd11554b6c6a4
-    pristine_git_object: bd722fcf05ba9102be2bb8f1624c39f51aaef6de
+    last_write_checksum: sha1:0428525c939fc2c9e86342edfb1fa0ee7ca96254
+    pristine_git_object: 6b47c33b656f24128a82795ee08f369bac6c6d72
   internal/sdk/models/components/webboxsummary.go:
     id: adc077d4af03
     last_write_checksum: sha1:8c2c2f13350a4921cd7616acfe55b8fc583cdaa4
@@ -994,6 +1034,10 @@ trackedFiles:
     id: 70f5d8909772
     last_write_checksum: sha1:603b6df66518e0f8df461fd9200a79e5656d8743
     pristine_git_object: d8c6f0d01d18b0f7e6543bdf527fed66b39ec50d
+  internal/sdk/models/operations/deleteapiboxbuild.go:
+    id: 46ebdf75c2fd
+    last_write_checksum: sha1:e2b0fe33171eeee9d7b8b844164d9fd944a70dfb
+    pristine_git_object: bc99d4b909ed20c34649b921d197ca0366dee108
   internal/sdk/models/operations/deleteapiboxsnapshot.go:
     id: 71c1689f26d1
     last_write_checksum: sha1:7dd156561bf3cce0455efa52c8431f5e4059982f
@@ -1014,6 +1058,10 @@ trackedFiles:
     id: d70af18fa7e8
     last_write_checksum: sha1:b4fb082dadfb45e4c3c00288ab95905930b7eeee
     pristine_git_object: a995f6aa9c43b4170de99985362df567d9ea9ecd
+  internal/sdk/models/operations/deletemcpboxbuild.go:
+    id: d97f13faa3ef
+    last_write_checksum: sha1:93f156c8fff5e991f8a112381190beab14b529bf
+    pristine_git_object: a839ad108b3bc8a97291f4cc3eb5d4cf5e06e6f2
   internal/sdk/models/operations/deletemcpboxsnapshot.go:
     id: c4be8b857f88
     last_write_checksum: sha1:ded0b89c20bc1cfe0b62b756400dd4a245a060ab
@@ -1022,6 +1070,10 @@ trackedFiles:
     id: 6b725f9438a9
     last_write_checksum: sha1:c9775dd71d0c52c15b58e3e3a49c7a0071c652ff
     pristine_git_object: 92b79a4ec258d66e5a1d57cf90b55a50e1bf2cb0
+  internal/sdk/models/operations/deletewebboxbuild.go:
+    id: b482b1655e65
+    last_write_checksum: sha1:0d54d5caa11e91fd4ea4ae64ef414584de22239f
+    pristine_git_object: 6e8e1dfee22fce0d1b627807b8708a2b957f63a3
   internal/sdk/models/operations/deletewebboxsnapshot.go:
     id: 04cafdf9455b
     last_write_checksum: sha1:4d0e5d94ec769f66b1e202468fef54973415e7b2
@@ -1038,6 +1090,10 @@ trackedFiles:
     id: b70e26b085ba
     last_write_checksum: sha1:7073828189c017857b01f966ee8dc48a2c0c0f15
     pristine_git_object: cbf02dc3f06e91bfda8e895d82fb0d75ee591159
+  internal/sdk/models/operations/getapiboxsnapshotmodel.go:
+    id: 0cd4b28c8bc3
+    last_write_checksum: sha1:592fc29da9318e11a3716528d8ca5a84b8b2dbc6
+    pristine_git_object: 47b213f4a20cd39c4ef9b83104cbfde67ae7c467
   internal/sdk/models/operations/getcloudbox.go:
     id: 2ecc6a8365cd
     last_write_checksum: sha1:c8cca0264ff26c6f5ff7af2e89eb3fcf15b9b693
@@ -1074,6 +1130,10 @@ trackedFiles:
     id: 0f8cac54cb8b
     last_write_checksum: sha1:ba60629b2b33a31d1c5068fe2a6b1390b69d15e8
     pristine_git_object: cc11217505b3be4aea6a27162a33b285879415f4
+  internal/sdk/models/operations/getwebboxsnapshotmodel.go:
+    id: c534ca2eb01e
+    last_write_checksum: sha1:d5ec9cdb091977fb8aabb61f5e68413fee8ed9ea
+    pristine_git_object: 754f4149f12946fa328f6378835c134b71f64406
   internal/sdk/models/operations/importapiboxfiles.go:
     id: d765b7b820be
     last_write_checksum: sha1:50216d0f04e9e2ac5ef5e97300c058c44f0fc0a2
@@ -1372,28 +1432,28 @@ trackedFiles:
     pristine_git_object: 35c439d2661e08fcb6a854096fd7b9a8561b3938
   internal/sdk/webboxbuilds.go:
     id: a24db5849384
-    last_write_checksum: sha1:9f4f5973b06148a31ae1b86c7f747ea72cea653f
-    pristine_git_object: d09ce2f34536a59f27ed72aba1c133389df6b184
+    last_write_checksum: sha1:3d87015d19145bf002cdcc2ef0735ec337c24f87
+    pristine_git_object: c29819d68164acf048af99a178eb98747c003d77
   internal/sdk/webboxes.go:
     id: 6f5255fc1777
     last_write_checksum: sha1:21ababbf9dbc1c9c6c2cfef5fd2d39dda4d70fa6
     pristine_git_object: e1824c6b3b455701dfbc42fea312e53e459e81d7
   internal/sdk/webboxsnapshots.go:
     id: 3a97e9be55d9
-    last_write_checksum: sha1:c99d6a0695b61ab3bb4b6bca7828b99c089a4b0b
-    pristine_git_object: c4189c94e79ae775a5c053f5e9c894440db94654
+    last_write_checksum: sha1:f12f9f912082da65831476f2f36d44bbe4ea9302
+    pristine_git_object: 564ef760ea73c488dd4ff05b7228557651086feb
   internal/testclient/testclient.go:
     id: 20fc511b8b00
     last_write_checksum: sha1:7107e59d336235c44af152c5a61ee3896a7841fa
     pristine_git_object: 159a87ec97aba99e4edd132f69652e123434303e
   internal/usage/bodyschemas.go:
     id: 4b0b56c39dfb
-    last_write_checksum: sha1:3b84157d265ddaedc232d0b249035b385893803e
-    pristine_git_object: 9001336e5706fdac21973fdfdbc104def5f601a4
+    last_write_checksum: sha1:fec795beeae2d6e9619c4c9fe8a576f585f6b3dd
+    pristine_git_object: 17474f5400f9c563d74a5163c5c034710c063534
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:f878640b85f3c730bfe2514f737ff1f15f6cd48e
-    pristine_git_object: 1c9cdfeb3a402a403a3363bbe9005bef0e307deb
+    last_write_checksum: sha1:9b90392d1606d8a16cced6e651bb1d1ae383e14b
+    pristine_git_object: 333af1d85704016d197b3cb2d48546115fb70253
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -3886,7 +3946,7 @@ examples:
     speakeasy-default-list-api-box-builds:
       responses:
         "200":
-          application/json: {"data": [{"created_at": "2024-03-14T07:58:04.652Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2024-06-02T22:27:58.042Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "review", "research": {"bytes": 504901, "pages": 744912, "status": "failed"}, "snapshot_id": "<id>", "status": "succeeded", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-12-01T01:15:58.878Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-12-01T13:06:34.095Z"}], "next_cursor": "<value>"}
+          application/json: {"data": [{"api_box_snapshot_id": "<id>", "created_at": "2024-03-14T07:58:04.652Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": null, "last_activity_at": "2024-06-02T22:27:58.042Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "review", "progress": {"agent_state": "<value>", "hidden_limitations": 758515, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": [], "reviewed": false}], "model": "claude-opus-5-5", "qa": false, "stage": "<value>", "submissions": 527986, "tool_calls": 504901, "waited_seconds": 744912, "warnings": [{"code": "spec.path_parameter_optional", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"]}]}, "reference": "live_app", "research": {"bytes": 504901, "pages": 744912, "status": "failed"}, "snapshot_id": "<id>", "source_url": "https://judicious-vol.net", "spec_kind": "openapi", "status": "succeeded", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-12-01T01:15:58.878Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-12-01T13:06:34.095Z"}], "next_cursor": "<value>"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -3897,7 +3957,7 @@ examples:
         multipart/form-data: {"request": {}}
       responses:
         "202":
-          application/json: {"created_at": "2025-12-18T19:03:45.576Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2024-04-29T12:15:16.895Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "research": {"bytes": 817851, "pages": 876197, "status": "provided"}, "snapshot_id": "<id>", "status": "waiting", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2026-01-21T02:25:39.021Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2026-11-30T00:02:46.939Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-12-18T19:03:45.576Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2024-04-29T12:15:16.895Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "progress": {"agent_state": "<value>", "hidden_limitations": 201295, "last_submission": "<value>", "last_tool": "<value>", "limitations": [], "model": "gpt-6.2-astra", "qa": false, "stage": "<value>", "submissions": 268098, "tool_calls": 300758, "waited_seconds": 817851, "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "reference": "screenshots", "research": {"bytes": 817851, "pages": 876197, "status": "provided"}, "snapshot_id": "<id>", "source_url": "https://unripe-insolence.org", "spec_kind": "openapi", "status": "waiting", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2026-01-21T02:25:39.021Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2026-11-30T00:02:46.939Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -3909,7 +3969,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2025-01-27T20:44:32.917Z", "credential_ids": [], "error": {"code": "specification_invalid", "detail": "<value>", "validation": null}, "id": "<id>", "last_activity_at": "2024-01-23T17:31:13.813Z", "name": "<value>", "parent_snapshot_id": null, "phase": "build", "research": {"bytes": 492353, "pages": 922811, "status": "failed"}, "snapshot_id": "<id>", "status": "pending", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-09-01T20:02:48.802Z", "detail": "<value>", "type": "live_credentials"}, "waiting_until": "2025-12-30T06:29:11.635Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-01-27T20:44:32.917Z", "credential_ids": [], "error": {"code": "specification_invalid", "detail": "<value>", "validation": null}, "id": "<id>", "instructions": null, "last_activity_at": "2024-01-23T17:31:13.813Z", "name": "<value>", "parent_snapshot_id": null, "phase": "build", "progress": {"agent_state": null, "hidden_limitations": 36085, "last_submission": "<value>", "last_tool": null, "limitations": [], "model": "claude-fable-5-2", "qa": true, "stage": "<value>", "submissions": 115784, "tool_calls": 492353, "waited_seconds": 922811, "warnings": [{"code": "spec.enum_duplicate", "location": "<value>", "message": "<value>", "operations": []}]}, "reference": "live_app", "research": {"bytes": 492353, "pages": 922811, "status": "failed"}, "snapshot_id": "<id>", "source_url": "https://noxious-pick.org/", "spec_kind": "openapi", "status": "pending", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2024-09-01T20:02:48.802Z", "detail": "<value>", "type": "live_credentials"}, "waiting_until": "2025-12-30T06:29:11.635Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -3921,7 +3981,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2025-09-13T11:48:18.635Z", "credential_ids": ["<value 1>"], "error": {"code": "live_rate_limited", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2025-08-17T00:08:32.803Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "research": {"bytes": 522423, "pages": 256158, "status": "running"}, "snapshot_id": null, "status": "running", "waiting": null, "waiting_until": "2024-10-01T02:48:18.289Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-09-13T11:48:18.635Z", "credential_ids": ["<value 1>"], "error": {"code": "live_rate_limited", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-08-17T00:08:32.803Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "progress": {"agent_state": "<value>", "hidden_limitations": 863007, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": false}], "model": "gpt-6.2-astra", "qa": true, "stage": "<value>", "submissions": 522423, "tool_calls": 256158, "waited_seconds": 306299, "warnings": []}, "reference": "live_app", "research": {"bytes": 522423, "pages": 256158, "status": "running"}, "snapshot_id": null, "source_url": "https://live-optimal.biz/", "spec_kind": "recorded", "status": "running", "waiting": null, "waiting_until": "2024-10-01T02:48:18.289Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -3933,7 +3993,7 @@ examples:
           id: "<id>"
       responses:
         "202":
-          application/json: {"created_at": "2026-10-02T08:42:46.954Z", "credential_ids": [], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2026-02-15T05:59:46.440Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "research": {"bytes": 610581, "pages": 873971, "status": "running"}, "snapshot_id": "<id>", "status": "succeeded", "waiting": {"credential_ids": [], "deadline": "2026-03-23T06:30:03.761Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2024-04-09T09:20:11.690Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-10-02T08:42:46.954Z", "credential_ids": [], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2026-02-15T05:59:46.440Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "progress": {"agent_state": "<value>", "hidden_limitations": 254172, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": false}], "model": "claude-fable-5-2", "qa": false, "stage": "<value>", "submissions": 610581, "tool_calls": 873971, "waited_seconds": 330115, "warnings": [{"code": "spec.response_untyped", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"]}]}, "reference": null, "research": {"bytes": 610581, "pages": 873971, "status": "running"}, "snapshot_id": "<id>", "source_url": "https://quiet-bookcase.net", "spec_kind": "wsdl", "status": "succeeded", "waiting": {"credential_ids": [], "deadline": "2026-03-23T06:30:03.761Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2024-04-09T09:20:11.690Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -3945,7 +4005,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2026-02-04T04:24:56.252Z", "credential_ids": [], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2026-06-07T02:40:13.603Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "research": {"bytes": 83888, "pages": 385891, "status": "provided"}, "snapshot_id": "<id>", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2025-03-12T10:50:18.043Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2025-09-25T07:47:36.049Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-02-04T04:24:56.252Z", "credential_ids": [], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": null, "last_activity_at": "2026-06-07T02:40:13.603Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "progress": {"agent_state": "<value>", "hidden_limitations": 114860, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "claude-opus-5-5", "qa": true, "stage": "<value>", "submissions": 385891, "tool_calls": 832462, "waited_seconds": 922081, "warnings": []}, "reference": "screenshots", "research": {"bytes": 83888, "pages": 385891, "status": "provided"}, "snapshot_id": "<id>", "source_url": "https://personal-minority.biz", "spec_kind": "graphql", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2025-03-12T10:50:18.043Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2025-09-25T07:47:36.049Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4320,7 +4380,7 @@ examples:
     speakeasy-default-list-mcp-box-builds:
       responses:
         "200":
-          application/json: {"data": [{"created_at": "2025-06-24T15:32:31.276Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2025-09-07T10:09:13.162Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "research": {"bytes": 617084, "pages": 195175, "status": "running"}, "snapshot_id": "<id>", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2026-05-20T06:40:26.681Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-09-01T04:05:16.374Z"}], "next_cursor": "<value>"}
+          application/json: {"data": [{"api_box_snapshot_id": "<id>", "created_at": "2025-06-24T15:32:31.276Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-09-07T10:09:13.162Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "progress": {"agent_state": "<value>", "hidden_limitations": 871163, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": false}], "model": "gpt-6.2-sol", "qa": true, "stage": "<value>", "submissions": 700593, "tool_calls": 530910, "waited_seconds": 617084, "warnings": []}, "reference": "screenshots", "research": {"bytes": 617084, "pages": 195175, "status": "running"}, "snapshot_id": "<id>", "source_url": "https://minty-seal.name", "spec_kind": "recorded", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2026-05-20T06:40:26.681Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-09-01T04:05:16.374Z"}], "next_cursor": "<value>"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4331,7 +4391,7 @@ examples:
         multipart/form-data: {"request": {}}
       responses:
         "202":
-          application/json: {"created_at": "2026-06-07T21:44:15.132Z", "credential_ids": ["<value 1>"], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": null, "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "research": {"bytes": 637961, "pages": 623534, "status": "pending"}, "snapshot_id": "<id>", "status": "succeeded", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2025-06-14T06:05:20.569Z", "detail": "<value>", "type": "paused"}, "waiting_until": "2024-12-23T13:06:37.382Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-06-07T21:44:15.132Z", "credential_ids": ["<value 1>"], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": null, "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "progress": {"agent_state": null, "hidden_limitations": 833229, "last_submission": "<value>", "last_tool": "<value>", "limitations": [], "model": "gpt-6.2-sol", "qa": true, "stage": "<value>", "submissions": 239949, "tool_calls": 233320, "waited_seconds": 637961, "warnings": [{"code": "spec.enum_duplicate", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "reference": "live_app", "research": {"bytes": 637961, "pages": 623534, "status": "pending"}, "snapshot_id": "<id>", "source_url": "https://back-certification.biz/", "spec_kind": "openapi", "status": "succeeded", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2025-06-14T06:05:20.569Z", "detail": "<value>", "type": "paused"}, "waiting_until": "2024-12-23T13:06:37.382Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4343,7 +4403,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2026-05-15T10:18:16.203Z", "credential_ids": ["<value 1>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2026-08-19T15:05:44.671Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "review", "research": null, "snapshot_id": "<id>", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2024-05-05T15:55:39.278Z", "detail": "<value>", "type": "paused"}, "waiting_until": "2024-07-08T13:49:39.929Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-05-15T10:18:16.203Z", "credential_ids": ["<value 1>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2026-08-19T15:05:44.671Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "review", "progress": {"agent_state": "<value>", "hidden_limitations": 792255, "last_submission": null, "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": false}], "model": "claude-opus-5-5", "qa": true, "stage": "<value>", "submissions": 412817, "tool_calls": 248879, "waited_seconds": 682316, "warnings": [{"code": "spec.enum_duplicate", "location": "<value>", "message": "<value>", "operations": []}]}, "reference": "live_app", "research": null, "snapshot_id": "<id>", "source_url": "https://glass-pear.com", "spec_kind": "openapi", "status": "running", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2024-05-05T15:55:39.278Z", "detail": "<value>", "type": "paused"}, "waiting_until": "2024-07-08T13:49:39.929Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4355,7 +4415,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2026-12-13T11:09:47.591Z", "credential_ids": [], "error": {"code": "time_limit", "detail": "<value>", "validation": null}, "id": "<id>", "last_activity_at": "2026-11-21T07:43:14.959Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "research": null, "snapshot_id": "<id>", "status": "waiting", "waiting": {"credential_ids": [], "deadline": "2026-09-28T21:53:24.986Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-10-02T23:00:38.922Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-12-13T11:09:47.591Z", "credential_ids": [], "error": {"code": "time_limit", "detail": "<value>", "validation": null}, "id": "<id>", "instructions": null, "last_activity_at": "2026-11-21T07:43:14.959Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "progress": {"agent_state": "<value>", "hidden_limitations": 55076, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": [], "reviewed": true}], "model": "gpt-6.2-astra", "qa": false, "stage": "<value>", "submissions": 428185, "tool_calls": 154915, "waited_seconds": 213393, "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "reference": "screenshots", "research": null, "snapshot_id": "<id>", "source_url": "https://regal-hello.org", "spec_kind": "recorded", "status": "waiting", "waiting": {"credential_ids": [], "deadline": "2026-09-28T21:53:24.986Z", "detail": "<value>", "type": "unavailable"}, "waiting_until": "2026-10-02T23:00:38.922Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4367,7 +4427,7 @@ examples:
           id: "<id>"
       responses:
         "202":
-          application/json: {"created_at": "2026-11-03T15:22:42.135Z", "credential_ids": [], "error": {"code": "live_rate_limited", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2025-05-16T06:03:23.817Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "repair", "research": {"bytes": 748373, "pages": 768792, "status": "running"}, "snapshot_id": "<id>", "status": "succeeded", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2026-10-10T11:11:56.407Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2024-04-18T06:40:57.162Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2026-11-03T15:22:42.135Z", "credential_ids": [], "error": {"code": "live_rate_limited", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-05-16T06:03:23.817Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "repair", "progress": {"agent_state": "<value>", "hidden_limitations": 739513, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>"], "reviewed": false}], "model": "gpt-6.2-sol", "qa": false, "stage": "<value>", "submissions": 826054, "tool_calls": 748373, "waited_seconds": 768792, "warnings": []}, "reference": "screenshots", "research": {"bytes": 748373, "pages": 768792, "status": "running"}, "snapshot_id": "<id>", "source_url": "https://vain-subexpression.org", "spec_kind": null, "status": "succeeded", "waiting": {"credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "deadline": "2026-10-10T11:11:56.407Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2024-04-18T06:40:57.162Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4379,7 +4439,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2024-12-28T18:32:57.640Z", "credential_ids": ["<value 1>"], "error": null, "id": "<id>", "last_activity_at": "2024-04-02T04:39:16.238Z", "name": "<value>", "parent_snapshot_id": null, "phase": null, "research": {"bytes": 365262, "pages": 100513, "status": "provided"}, "snapshot_id": "<id>", "status": "running", "waiting": {"credential_ids": [], "deadline": "2025-09-27T01:44:23.913Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2026-08-15T23:45:18.517Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2024-12-28T18:32:57.640Z", "credential_ids": ["<value 1>"], "error": null, "id": "<id>", "instructions": "<value>", "last_activity_at": "2024-04-02T04:39:16.238Z", "name": "<value>", "parent_snapshot_id": null, "phase": null, "progress": null, "reference": "live_app", "research": {"bytes": 365262, "pages": 100513, "status": "provided"}, "snapshot_id": "<id>", "source_url": null, "spec_kind": null, "status": "running", "waiting": {"credential_ids": [], "deadline": "2025-09-27T01:44:23.913Z", "detail": "<value>", "type": "time_limit"}, "waiting_until": "2026-08-15T23:45:18.517Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4550,7 +4610,7 @@ examples:
         multipart/form-data: {"request": {}}
       responses:
         "202":
-          application/json: {"created_at": "2025-11-30T18:14:20.550Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2026-09-10T00:16:22.656Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "research": {"bytes": 812695, "pages": 200462, "status": "pending"}, "snapshot_id": "<id>", "status": "canceled", "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2026-02-05T00:58:17.249Z", "detail": "<value>", "type": "live_rate_limit"}, "waiting_until": "2024-08-25T09:17:09.598Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-11-30T18:14:20.550Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "time_limit", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "limit", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2026-09-10T00:16:22.656Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "build", "progress": {"agent_state": "<value>", "hidden_limitations": 505405, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "gpt-6.2-sol", "qa": true, "stage": "<value>", "submissions": 410099, "tool_calls": 812695, "waited_seconds": 200462, "warnings": []}, "reference": "screenshots", "research": {"bytes": 812695, "pages": 200462, "status": "pending"}, "snapshot_id": "<id>", "source_url": "https://rundown-ignorance.org", "spec_kind": "openapi", "status": "canceled", "waiting": {"credential_ids": ["<value 1>", "<value 2>"], "deadline": "2026-02-05T00:58:17.249Z", "detail": "<value>", "type": "live_rate_limit"}, "waiting_until": "2024-08-25T09:17:09.598Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4562,7 +4622,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2025-04-21T14:20:18.715Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2025-10-26T05:09:00.627Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "research": {"bytes": 980826, "pages": 736983, "status": "failed"}, "snapshot_id": "<id>", "status": "canceled", "waiting": null, "waiting_until": "2025-05-20T21:44:35.995Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-04-21T14:20:18.715Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "invalid", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-10-26T05:09:00.627Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "qa", "progress": {"agent_state": "<value>", "hidden_limitations": 932643, "last_submission": "<value>", "last_tool": "<value>", "limitations": [], "model": "claude-fable-5-2", "qa": false, "stage": "<value>", "submissions": 541266, "tool_calls": 654430, "waited_seconds": 246070, "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"]}]}, "reference": "screenshots", "research": {"bytes": 980826, "pages": 736983, "status": "failed"}, "snapshot_id": "<id>", "source_url": null, "spec_kind": "wsdl", "status": "canceled", "waiting": null, "waiting_until": "2025-05-20T21:44:35.995Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4574,7 +4634,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2024-05-22T10:07:35.650Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "last_activity_at": "2025-09-16T03:05:55.415Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "research": {"bytes": 576845, "pages": 186560, "status": "provided"}, "snapshot_id": "<id>", "status": "failed", "waiting": null, "waiting_until": "2024-10-30T04:40:25.514Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2024-05-22T10:07:35.650Z", "credential_ids": ["<value 1>", "<value 2>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": []}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-09-16T03:05:55.415Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": null, "progress": {"agent_state": "<value>", "hidden_limitations": 617904, "last_submission": null, "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "claude-fable-5-2", "qa": false, "stage": "<value>", "submissions": 186560, "tool_calls": 949434, "waited_seconds": 753421, "warnings": [{"code": "spec.enum_duplicate", "location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"]}]}, "reference": "live_app", "research": {"bytes": 576845, "pages": 186560, "status": "provided"}, "snapshot_id": "<id>", "source_url": "https://impressionable-supplier.com", "spec_kind": "recorded", "status": "failed", "waiting": null, "waiting_until": "2024-10-30T04:40:25.514Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4586,7 +4646,7 @@ examples:
           id: "<id>"
       responses:
         "202":
-          application/json: {"created_at": "2024-07-29T10:53:12.860Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2026-10-14T11:40:08.535Z", "name": "<value>", "parent_snapshot_id": null, "phase": "research", "research": {"bytes": 824923, "pages": 51640, "status": "failed"}, "snapshot_id": "<id>", "status": "waiting", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2025-09-12T09:07:35.194Z", "detail": "<value>", "type": "live_rate_limit"}, "waiting_until": "2026-05-30T23:15:02.632Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2024-07-29T10:53:12.860Z", "credential_ids": ["<value 1>", "<value 2>", "<value 3>"], "error": {"code": "build_failed", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2026-10-14T11:40:08.535Z", "name": "<value>", "parent_snapshot_id": null, "phase": "research", "progress": {"agent_state": "<value>", "hidden_limitations": 685561, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>", "<value 3>"], "reviewed": true}], "model": "claude-fable-5-2", "qa": true, "stage": "<value>", "submissions": 668777, "tool_calls": 824923, "waited_seconds": 51640, "warnings": [{"code": "spec.operation_unservable", "location": "<value>", "message": "<value>", "operations": ["<value 1>"]}]}, "reference": "live_app", "research": {"bytes": 824923, "pages": 51640, "status": "failed"}, "snapshot_id": "<id>", "source_url": "https://witty-settler.info", "spec_kind": "recorded", "status": "waiting", "waiting": {"credential_ids": ["<value 1>"], "deadline": "2025-09-12T09:07:35.194Z", "detail": "<value>", "type": "live_rate_limit"}, "waiting_until": "2026-05-30T23:15:02.632Z"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4598,7 +4658,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2025-11-04T22:40:52.643Z", "credential_ids": ["<value 1>"], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "last_activity_at": "2025-07-08T09:21:33.881Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "research", "research": {"bytes": 317331, "pages": 942565, "status": "running"}, "snapshot_id": "<id>", "status": "pending", "waiting": null, "waiting_until": "2026-02-19T07:10:04.537Z"}
+          application/json: {"api_box_snapshot_id": "<id>", "created_at": "2025-11-04T22:40:52.643Z", "credential_ids": ["<value 1>"], "error": {"code": "specification_invalid", "detail": "<value>", "validation": {"issues": [{"code": "<value>", "kind": "unknown", "location": "<value>", "message": "<value>", "operation": "<value>", "suggestion": "<value>"}]}}, "id": "<id>", "instructions": "<value>", "last_activity_at": "2025-07-08T09:21:33.881Z", "name": "<value>", "parent_snapshot_id": "<id>", "phase": "research", "progress": {"agent_state": "<value>", "hidden_limitations": 788135, "last_submission": "<value>", "last_tool": "<value>", "limitations": [{"location": "<value>", "message": "<value>", "operations": ["<value 1>", "<value 2>"], "reviewed": false}], "model": "gpt-6.2-sol", "qa": true, "stage": "<value>", "submissions": 950498, "tool_calls": 317331, "waited_seconds": 942565, "warnings": []}, "reference": "live_app", "research": {"bytes": 317331, "pages": 942565, "status": "running"}, "snapshot_id": "<id>", "source_url": null, "spec_kind": "graphql", "status": "pending", "waiting": null, "waiting_until": "2026-02-19T07:10:04.537Z"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4820,5 +4880,59 @@ examples:
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
+  delete-api-box-build:
+    speakeasy-default-delete-api-box-build:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "401":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+  get-api-box-snapshot-model:
+    speakeasy-default-get-api-box-snapshot-model:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"entities": [], "relations": [{"from_entity": "<value>", "from_field": "<value>", "to_entity": "<value>"}]}
+        "401":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+  delete-mcp-box-build:
+    speakeasy-default-delete-mcp-box-build:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "401":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+  delete-web-box-build:
+    speakeasy-default-delete-web-box-build:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "401":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+  get-web-box-snapshot-model:
+    speakeasy-default-get-web-box-snapshot-model:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"entities": [{"description": "scorn spanish aside enthusiastically mean", "fields": [{"allowed_values": [], "computed": false, "description": "incidentally optimal phooey beyond including darling opposite bah mathematics", "format": "<value>", "name": "<value>", "nullable": false, "repeated": null, "type": "<value>"}], "injectable": false, "key": [], "name": "<value>"}], "relations": [{"from_entity": "<value>", "from_field": "<value>", "to_entity": "<value>"}]}
+        "401":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
+        "500":
+          application/problem+json: {"code": "<value>", "detail": "<value>"}
 examplesVersion: 1.0.2
-releaseNotes: "## Cli SDK Changes:\n* `Continuous.ApiBoxBuilds.List()`: \n  *  `response.Data[].Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxBuilds.Create()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxBuilds.Get()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxBuilds.Cancel()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxBuilds.Pause()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxBuilds.Resume()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxSnapshots.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxSnapshots.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxSnapshots.Get()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxSnapshots.Update()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxSnapshots.Clone()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Create()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Get()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Update()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.ImportFiles()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.ListRecords()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.ImportRecords()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.ListRecordCounts()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Save()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Start()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.ListSteps()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.ApiBoxes.Stop()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxSnapshots.List()`: \n  *  `response.Data[].Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxSnapshots.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxSnapshots.Get()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxSnapshots.Update()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Create()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Get()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Update()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.ListPublicAddresses()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Save()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Start()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.CloudBoxes.Stop()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.List()`: \n  *  `response.Data[].Oauth` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.Create()`: \n  *  `response.Oauth` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.Get()`: \n  *  `response.Oauth` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.Credentials.Update()`: \n  *  `response.Oauth` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.List()`: \n  *  `response.Data[].Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.Create()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.Get()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.Cancel()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.Pause()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxBuilds.Resume()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxSnapshots.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxSnapshots.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxSnapshots.Get()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxSnapshots.Update()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxSnapshots.Clone()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Create()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Get()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Update()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Save()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Start()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.McpBoxes.Stop()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.List()`: \n  *  `response.Data[].Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.Create()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.Get()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.Cancel()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.Pause()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxBuilds.Resume()`: \n  *  `response.Error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxSnapshots.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxSnapshots.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxSnapshots.Get()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxSnapshots.Update()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxSnapshots.Clone()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.List()`: \n  *  `response.Data[]` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Create()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Delete()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Get()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Update()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.ImportFiles()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.ListRecords()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.ImportRecords()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.ListRecordCounts()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Save()`: \n  *  `response` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Start()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.ListSteps()`:  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n* `Continuous.WebBoxes.Stop()`: \n  *  `response.Metadata` **Changed** (Breaking ⚠️)\n  *  `error.Validation.Issues[].Operation` **Changed** (Breaking ⚠️)\n"
+releaseNotes: "## Cli SDK Changes:\n* `Continuous.ApiBoxBuilds.Delete()`: **Added**\n* `Continuous.ApiBoxSnapshots.GetModel()`: **Added**\n* `Continuous.McpBoxBuilds.Delete()`: **Added**\n* `Continuous.WebBoxBuilds.Delete()`: **Added**\n* `Continuous.WebBoxSnapshots.GetModel()`: **Added**\n* `Continuous.ApiBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.ApiBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Resume()`:  `response` **Changed**\n* `Continuous.CloudBoxSnapshots.List()`:  `response.Data[].Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxSnapshots.Get()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxSnapshots.Update()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxes.Save()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.Credentials.Create()`: \n  *  `request.Request.Body.Oauth` **Changed**\n* `Continuous.Credentials.Update()`: \n  *  `request.Request.Body.Oauth` **Changed**\n* `Continuous.McpBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.McpBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.McpBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Resume()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.WebBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.WebBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Resume()`:  `response` **Changed**\n"

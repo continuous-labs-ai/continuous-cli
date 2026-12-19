@@ -7,20 +7,20 @@ import (
 	"time"
 )
 
-// Reference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents.
-type Reference string
+// WebBoxSnapshotReference - What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents.
+type WebBoxSnapshotReference string
 
 const (
-	ReferenceLiveApp     Reference = "live_app"
-	ReferenceScreenshots Reference = "screenshots"
+	WebBoxSnapshotReferenceLiveApp     WebBoxSnapshotReference = "live_app"
+	WebBoxSnapshotReferenceScreenshots WebBoxSnapshotReference = "screenshots"
 )
 
-func (e Reference) ToPointer() *Reference {
+func (e WebBoxSnapshotReference) ToPointer() *WebBoxSnapshotReference {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Reference) IsExact() bool {
+func (e *WebBoxSnapshotReference) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "live_app", "screenshots":
@@ -118,7 +118,7 @@ type WebBoxSnapshot struct {
 	HiddenLimitations int64 `json:"hidden_limitations"`
 	// Web Box Snapshot ID.
 	ID string `json:"id"`
-	// The instructions its build followed. Null or empty when none were given.
+	// The instructions its build followed. Null when none were given.
 	Instructions *string `json:"instructions"`
 	// Behavior the Snapshot does not serve like the real system, most important first. Empty when none.
 	Limitations []Limitation `json:"limitations"`
@@ -129,7 +129,7 @@ type WebBoxSnapshot struct {
 	// The Snapshot its build started from, or null for any other Snapshot or once that Snapshot is deleted.
 	ParentSnapshotID *string `json:"parent_snapshot_id"`
 	// What the Snapshot was built from: live_app, the vendor's live web app through a login, or screenshots, those in its documents.
-	Reference Reference `json:"reference"`
+	Reference WebBoxSnapshotReference `json:"reference"`
 	// catalog for a Snapshot Continuous publishes, build for one a build made in the workspace, box for one saved from a Box. A clone keeps the source of the Snapshot it copies.
 	Source WebBoxSnapshotSource `json:"source"`
 	// The Box the Snapshot was saved from, or null.
@@ -246,9 +246,9 @@ func (w *WebBoxSnapshot) GetParentSnapshotID() *string {
 	return w.ParentSnapshotID
 }
 
-func (w *WebBoxSnapshot) GetReference() Reference {
+func (w *WebBoxSnapshot) GetReference() WebBoxSnapshotReference {
 	if w == nil {
-		return Reference("")
+		return WebBoxSnapshotReference("")
 	}
 	return w.Reference
 }

@@ -31,6 +31,10 @@ func InitWebBoxBuildsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initDeleteCmd(WebBoxBuildsCmd); err != nil {
+		return err
+	}
+
 	if err := initGetCmd(WebBoxBuildsCmd); err != nil {
 		return err
 	}

@@ -43,6 +43,10 @@ func InitApiBoxSnapshotsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initGetModelCmd(ApiBoxSnapshotsCmd); err != nil {
+		return err
+	}
+
 	parent.AddCommand(ApiBoxSnapshotsCmd)
 	return nil
 }

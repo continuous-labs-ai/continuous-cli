@@ -49,7 +49,7 @@ func (e *GrantType) IsExact() bool {
 }
 
 type CredentialOAuth struct {
-	// The JWS algorithm of a private_key_jwt client's assertion. Null or empty for any other client.
+	// The JWS algorithm of a private_key_jwt client's assertion. Null for any other client.
 	Algorithm *string `json:"algorithm"`
 	// How the client authenticates: client_secret, or private_key_jwt, a JWT assertion signed with its private key.
 	AuthMethod AuthMethod `json:"auth_method"`
@@ -57,9 +57,9 @@ type CredentialOAuth struct {
 	ClientID string `json:"client_id"`
 	// How the API gets each access token: client_credentials, or refresh_token, with the refresh token a person's consent gave.
 	GrantType GrantType `json:"grant_type"`
-	// The kid of a private_key_jwt client's key, such as a NetSuite certificate ID. Null or empty for any other client.
+	// The kid of a private_key_jwt client's key, such as a NetSuite certificate ID. Null for any other client, or when none was given.
 	KeyID *string `json:"key_id"`
-	// The space-separated scopes the token is requested with. Null or empty for the client's default, and with refresh_token, whose token carries the scopes the person granted.
+	// The space-separated scopes the token is requested with. Null for the client's default, and with refresh_token, whose token carries the scopes the person granted.
 	Scope *string `json:"scope"`
 	// The https URL of the OAuth 2.0 token endpoint.
 	TokenURL string `json:"token_url"`

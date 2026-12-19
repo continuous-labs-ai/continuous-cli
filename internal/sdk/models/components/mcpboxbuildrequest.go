@@ -6,13 +6,41 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
+// MCPBoxBuildRequestModel - Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+type MCPBoxBuildRequestModel string
+
+const (
+	MCPBoxBuildRequestModelGpt62Astra    MCPBoxBuildRequestModel = "gpt-6.2-astra"
+	MCPBoxBuildRequestModelGpt62Sol      MCPBoxBuildRequestModel = "gpt-6.2-sol"
+	MCPBoxBuildRequestModelClaudeOpus55  MCPBoxBuildRequestModel = "claude-opus-5-5"
+	MCPBoxBuildRequestModelClaudeFable52 MCPBoxBuildRequestModel = "claude-fable-5-2"
+	MCPBoxBuildRequestModelCombined      MCPBoxBuildRequestModel = "combined"
+)
+
+func (e MCPBoxBuildRequestModel) ToPointer() *MCPBoxBuildRequestModel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *MCPBoxBuildRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
+	}
+	return false
+}
+
 type MCPBoxBuildRequest struct {
 	// The API Box Snapshot of the workspace or the catalog whose API the MCP Box calls. Its spec is the build's, and must be OpenAPI or GraphQL. Required without parent_snapshot_id; with it, omission takes the parent's.
 	APIBoxSnapshotID *string `json:"api_box_snapshot_id,omitzero"`
-	// At most one workspace credential of the source MCP server: its base_url is the server's endpoint. With it, the build captures the live server's tools and QA compares the MCP Box with it. It must belong to the workspace. QA calls only tools the source marks read-only. Use a sandbox or test account.
+	// At most one workspace credential of the source MCP server: its base_url is the server's endpoint. With it, the build captures the live server's tools and QA compares the MCP Box with it. It must belong to the workspace. QA may call any of its tools, those that write included; the builder calls only tools the source marks read-only. Use a sandbox or test account.
 	CredentialIds []string `json:"credential_ids,omitzero"`
 	// Instructions for the builder, such as the open-source MCP server to copy. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
 	Instructions *string `json:"instructions,omitzero"`
+	// Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+	Model *MCPBoxBuildRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
 	// An MCP Box Snapshot of the workspace or the catalog to build on. The build starts from its handlers, tests and documents, with the parent's folder for reference. Without a credential it serves the parent's capture, so its tools stay the parent's; send a credential to capture them again. Research runs again unless the build keeps the parent's index, its API Box Snapshot has the parent's spec, and its capture matches the parent's. What the request does not set comes from the parent: its API Box Snapshot and its documents, which an upload of the same name replaces. The build's credential is only one credential_ids names. timeout_seconds keeps its default.
@@ -51,6 +79,13 @@ func (m *MCPBoxBuildRequest) GetInstructions() *string {
 		return nil
 	}
 	return m.Instructions
+}
+
+func (m *MCPBoxBuildRequest) GetModel() *MCPBoxBuildRequestModel {
+	if m == nil {
+		return nil
+	}
+	return m.Model
 }
 
 func (m *MCPBoxBuildRequest) GetName() *string {

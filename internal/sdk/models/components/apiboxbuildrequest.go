@@ -6,6 +6,32 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk/sdkinternal/utils"
 )
 
+// APIBoxBuildRequestModel - Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+type APIBoxBuildRequestModel string
+
+const (
+	APIBoxBuildRequestModelGpt62Astra    APIBoxBuildRequestModel = "gpt-6.2-astra"
+	APIBoxBuildRequestModelGpt62Sol      APIBoxBuildRequestModel = "gpt-6.2-sol"
+	APIBoxBuildRequestModelClaudeOpus55  APIBoxBuildRequestModel = "claude-opus-5-5"
+	APIBoxBuildRequestModelClaudeFable52 APIBoxBuildRequestModel = "claude-fable-5-2"
+	APIBoxBuildRequestModelCombined      APIBoxBuildRequestModel = "combined"
+)
+
+func (e APIBoxBuildRequestModel) ToPointer() *APIBoxBuildRequestModel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *APIBoxBuildRequestModel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+			return true
+		}
+	}
+	return false
+}
+
 // APIBoxBuildRequestSpecKind - Source specification format. Omission detects the format; GraphQL SDL needs graphql, and a GraphQL introspection result is stored as SDL.
 type APIBoxBuildRequestSpecKind string
 
@@ -37,6 +63,8 @@ type APIBoxBuildRequest struct {
 	Filter []string `json:"filter,omitzero"`
 	// Instructions for the builder. At most 16,384 characters and 65,536 UTF-8 bytes; must not be blank or contain U+0000.
 	Instructions *string `json:"instructions,omitzero"`
+	// Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
+	Model *APIBoxBuildRequestModel `json:"model,omitzero"`
 	// Name for the Snapshot the build makes. Omission generates a name. Names must not contain U+0000. The ID stays its identity, and names need not be unique.
 	Name *string `json:"name,omitzero"`
 	// An API Box Snapshot of the workspace or the catalog to build on. The build starts from its source, documents and tests. What the request does not set comes from the parent: its spec and its documents, which an upload of the same name replaces; timeout_seconds keeps its default. The build's credential is only one credential_ids names. Without a spec part, filter narrows the parent's operations; to widen them, send the full spec with a filter that selects them. Research runs again only when the spec the build selects differs from the parent's.
@@ -77,6 +105,13 @@ func (a *APIBoxBuildRequest) GetInstructions() *string {
 		return nil
 	}
 	return a.Instructions
+}
+
+func (a *APIBoxBuildRequest) GetModel() *APIBoxBuildRequestModel {
+	if a == nil {
+		return nil
+	}
+	return a.Model
 }
 
 func (a *APIBoxBuildRequest) GetName() *string {

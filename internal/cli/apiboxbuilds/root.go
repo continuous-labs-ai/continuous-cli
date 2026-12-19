@@ -31,6 +31,10 @@ func InitApiBoxBuildsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initDeleteCmd(ApiBoxBuildsCmd); err != nil {
+		return err
+	}
+
 	if err := initGetCmd(ApiBoxBuildsCmd); err != nil {
 		return err
 	}
