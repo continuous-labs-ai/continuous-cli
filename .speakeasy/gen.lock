@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: e4b01b08210f678d9d0415c10398c869
+  docChecksum: 2a738954a62f7dce811d53e446507a49
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.13.1
-  configChecksum: aca1e3912a2b56e320f6530b8bd8e269
+  releaseVersion: 0.13.2
+  configChecksum: d63ba8262b396e4dd410289574617cb2
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: 27b50eb4-e7cc-42d9-a138-45398a9c7393
-  pristine_commit_hash: d61b9a25f856213a94ef34e063ffb1dda14b0d20
-  pristine_tree_hash: 91bef0fc70194c00e714e7356199c7ea26e28350
+  generation_id: f0bf7abf-8e61-4406-849d-92c770c4b265
+  pristine_commit_hash: 252e231381f9988fd14829bc4482fcdfa2ac1d1f
+  pristine_tree_hash: 74e6ff91dfc4c3cc87c2acb29cb67a8bc09bb74d
 features:
   cli:
     cliCommands: 0.3.1
@@ -360,8 +360,8 @@ trackedFiles:
     pristine_git_object: 8b0373d39b29369495f15d6a012b29defb59acef
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:32e4637a193cb1e935528c490bc1ef5eda1e3968
-    pristine_git_object: db00c69ad8b7a8d58564cf210e25ce1f011979c5
+    last_write_checksum: sha1:f5ec5fd4b283a90d2e0432cdb9e35759833e250b
+    pristine_git_object: bd7b8631bd297995daf1e83220450ac257dadf13
   internal/cli/webboxbuilds/cancel.go:
     id: 9940d5c3f574
     last_write_checksum: sha1:4fe76f08c86ddd68d1626a144bfe8520325249cf
@@ -616,12 +616,12 @@ trackedFiles:
     pristine_git_object: 2f40aa2881ca29ee297e12f33a92b391fd59d2fa
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:9478c360b5a01f8e1acc135c33f0ee31f86a2aad
-    pristine_git_object: e042b07d1b63b4fc21ca0aea403bd32ca1a360d6
+    last_write_checksum: sha1:3808b06ae3f629a1588f9088e7561fd5b8cfe470
+    pristine_git_object: 7dc87697281b36a83ff55ab4370e70cbfa92e875
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
-    last_write_checksum: sha1:1c6829af97f259b270fd5ae4f4d01612f02fdf7f
-    pristine_git_object: 8f9383d1f2bf0a00039f1e1b5095ef5520921d64
+    last_write_checksum: sha1:807174430193e5c3bfe0fe6359b7c62fded1b9d9
+    pristine_git_object: 393ebb0e92fc274eb338b7f0272b21bc65f8a9be
   internal/sdk/docs/models/operations/option.md:
     id: a35737eb2e35
     last_write_checksum: sha1:f45321582662c187a12e797364a9b5c9f187311d
@@ -1452,8 +1452,8 @@ trackedFiles:
     pristine_git_object: 17474f5400f9c563d74a5163c5c034710c063534
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:9b90392d1606d8a16cced6e651bb1d1ae383e14b
-    pristine_git_object: 333af1d85704016d197b3cb2d48546115fb70253
+    last_write_checksum: sha1:5809f84209fc4a767f31b20eba923b41a109dd1f
+    pristine_git_object: b82ffb9faad657589525e1aa586d9eb1ad3484e6
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -4935,4 +4935,8 @@ examples:
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
 examplesVersion: 1.0.2
-releaseNotes: "## Cli SDK Changes:\n* `Continuous.ApiBoxBuilds.Delete()`: **Added**\n* `Continuous.ApiBoxSnapshots.GetModel()`: **Added**\n* `Continuous.McpBoxBuilds.Delete()`: **Added**\n* `Continuous.WebBoxBuilds.Delete()`: **Added**\n* `Continuous.WebBoxSnapshots.GetModel()`: **Added**\n* `Continuous.ApiBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.ApiBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.ApiBoxBuilds.Resume()`:  `response` **Changed**\n* `Continuous.CloudBoxSnapshots.List()`:  `response.Data[].Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxSnapshots.Get()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxSnapshots.Update()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.CloudBoxes.Save()`:  `response.Status.Enum(unavailable)` **Added**\n* `Continuous.Credentials.Create()`: \n  *  `request.Request.Body.Oauth` **Changed**\n* `Continuous.Credentials.Update()`: \n  *  `request.Request.Body.Oauth` **Changed**\n* `Continuous.McpBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.McpBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.McpBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.McpBoxBuilds.Resume()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.List()`:  `response.Data[]` **Changed**\n* `Continuous.WebBoxBuilds.Create()`: \n  *  `request.Request.Body.Request` **Changed**\n  *  `response` **Changed**\n* `Continuous.WebBoxBuilds.Get()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Cancel()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Pause()`:  `response` **Changed**\n* `Continuous.WebBoxBuilds.Resume()`:  `response` **Changed**\n"
+releaseNotes: |
+  ## Cli SDK Changes:
+  * `Continuous.Credentials.Delete()`:  `error.status[403]` **Removed** (Breaking ⚠️)
+  * `Continuous.Credentials.Get()`:  `error.status[403]` **Removed** (Breaking ⚠️)
+  * `Continuous.Credentials.Update()`:  `error.status[403]` **Removed** (Breaking ⚠️)
