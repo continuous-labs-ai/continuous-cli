@@ -2,8 +2,9 @@
 # at v15 (68f3bfef): its CLI job pins a goreleaser-action commit that does not
 # exist. Deliberate differences: the corrected pin, the setup-go version comment
 # corrected to the tag its SHA carries, the action called directly instead of
-# checked out into _speakeasy, no upstream Slack steps, the reusable inputs
-# inlined, and the owned slack-alert job.
+# checked out into _speakeasy, no GH_ACTION_VERSION (it only labels telemetry and
+# would go stale), no upstream Slack steps, the reusable inputs inlined, and the
+# owned slack-alert job.
 # Return to the reusable workflow call once upstream fixes the pin.
 name: Publish
 permissions:
@@ -31,7 +32,7 @@ jobs:
       cli_goreleaser_previous_tag: ${{ steps.release.outputs.cli_goreleaser_previous_tag }}
     steps:
       - id: release
-        uses: speakeasy-api/sdk-generation-action@fa50f4813201c6f919c74c25196b17c070ec4ac1
+        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           action: "release"
@@ -39,7 +40,7 @@ jobs:
           target: continuous-cli
           enable_sdk_changelog: true
       - id: log-result
-        uses: speakeasy-api/sdk-generation-action@fa50f4813201c6f919c74c25196b17c070ec4ac1
+        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -47,7 +48,6 @@ jobs:
           speakeasy_api_key: ${{ secrets.SPEAKEASY_API_KEY }}
         env:
           GH_ACTION_RESULT: ${{ job.status }}
-          GH_ACTION_VERSION: fa50f4813201c6f919c74c25196b17c070ec4ac1
           GH_ACTION_STEP: ${{ github.job }}
           TARGET_TYPE: "sdk"
   publish-cli:
@@ -89,7 +89,7 @@ jobs:
           fi
           goreleaser release --clean
       - id: publish-event
-        uses: speakeasy-api/sdk-generation-action@fa50f4813201c6f919c74c25196b17c070ec4ac1
+        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -99,9 +99,8 @@ jobs:
           registry_name: "go"
         env:
           GH_ACTION_RESULT: ${{ job.status }}
-          GH_ACTION_VERSION: fa50f4813201c6f919c74c25196b17c070ec4ac1
       - id: log-result
-        uses: speakeasy-api/sdk-generation-action@fa50f4813201c6f919c74c25196b17c070ec4ac1
+        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -109,7 +108,6 @@ jobs:
           speakeasy_api_key: ${{ secrets.SPEAKEASY_API_KEY }}
         env:
           GH_ACTION_RESULT: ${{ job.status }}
-          GH_ACTION_VERSION: fa50f4813201c6f919c74c25196b17c070ec4ac1
           GH_ACTION_STEP: ${{ github.job }}
           TARGET_TYPE: "sdk"
 
