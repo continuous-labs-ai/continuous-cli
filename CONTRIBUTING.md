@@ -26,7 +26,7 @@ CLI test suites are disabled. Keep generated test files excluded through `.genig
 
 ## Generation workflow
 
-The `Generate` workflow is the standard Speakeasy workflow that `speakeasy configure github` writes. It runs nightly, on manual dispatch, and when a pull request label changes. It opens a pull request when generation changes files; review those changes before merging them.
+The `Generate` workflow is the standard Speakeasy workflow that `speakeasy configure github` writes. It runs daily, on manual dispatch, and when a pull request label changes. It opens a pull request when generation changes files; review those changes before merging them.
 
 Store `SPEAKEASY_API_KEY` as a repository secret. Store `SPEAKEASY_GITHUB_TOKEN` too; the workflow pushes and opens generation pull requests with it, so that checks run on them and generation can update `.github/workflows/release.yaml`. Use a fine-grained token limited to this repository with read and write access to contents, pull requests and workflows.
 
@@ -36,7 +36,7 @@ Speakeasy generates the release infrastructure. Keep `cli.generateRelease: true`
 
 `.goreleaser.yaml` sets `project_name: continuous` so that archives keep the `continuous_<OS>_<arch>` names the installers download. It gives the Homebrew formula a fixed description, sets `directory: Formula` and `skip_upload: true`, drops the tap token, and adds the formula to the release assets. Owned changes to the generated release files live in `.speakeasy/patches/`. The installer patches add archive checksum verification and release tag validation. Speakeasy applies the patches after generation. After changing a patch, regenerate twice and confirm that the second run leaves no diff.
 
-The `Publish` workflow (`sdk_publish.yaml`) runs when a `.speakeasy/gen.lock` change reaches `main`. Its `release` job runs Speakeasy's action, which tags `v<cli.version>` at that commit. Its `publish-cli` job runs GoReleaser with `CLI_GPG_SECRET_KEY` and `CLI_GPG_PASSPHRASE`, publishes the GitHub release with the archives, the signed `checksums.txt`, and the `continuous.rb` formula, and reports the release to the Speakeasy dashboard. Its `dispatch-reference` job then sends a `cli-release` dispatch with the tag to `continuous-labs-ai/continuous`, which regenerates the CLI reference. The job mints a contents token from the `continuous-pins` GitHub App with the `PINS_APP_CLIENT_ID` variable and the `PINS_APP_PRIVATE_KEY` secret.
+The `Publish` workflow (`sdk_publish.yaml`) runs when a `.speakeasy/gen.lock` change reaches `main`. Its `release` job runs Speakeasy's action, which tags `v<cli.version>` at that commit. Its `publish-cli` job runs GoReleaser with `CLI_GPG_SECRET_KEY` and `CLI_GPG_PASSPHRASE`, publishes the GitHub release with the archives, the signed `checksums.txt`, and the `continuous.rb` formula, and reports the release to the Speakeasy dashboard.
 
 `sdk_publish.yaml` is a vendored copy of the two CLI jobs of Speakeasy's reusable `sdk-publish.yaml@v15`. The upstream job pins a `goreleaser-action` commit that does not exist; the copy pins the real `v6.3.0` commit. Do not run `speakeasy configure publishing`: it would overwrite the file, and it adds the two CLI GPG secrets to the `Generate` workflow, which `workflow-executor.yaml` does not declare, so GitHub refuses the run. Restore the reusable workflow call once upstream fixes the pin.
 
