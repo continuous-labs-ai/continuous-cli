@@ -166,9 +166,10 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
           enum:
-            - gpt-6.2-astra
+            - gpt-6.3-astra
             - gpt-6.2-sol
             - claude-opus-5-5
+            - claude-opus-5-6
             - claude-fable-5-2
             - combined
           type: string
@@ -624,9 +625,10 @@ components:
         model:
           description: The model the builder and reviewer run on, or combined. The values can change.
           enum:
-            - gpt-6.2-astra
+            - gpt-6.3-astra
             - gpt-6.2-sol
             - claude-opus-5-5
+            - claude-opus-5-6
             - claude-fable-5-2
             - combined
           type: string
@@ -1894,9 +1896,10 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
           enum:
-            - gpt-6.2-astra
+            - gpt-6.3-astra
             - gpt-6.2-sol
             - claude-opus-5-5
+            - claude-opus-5-6
             - claude-fable-5-2
             - combined
           type: string
@@ -2501,9 +2504,10 @@ components:
         model:
           description: Model that builds and reviews the Snapshot. Omission means combined without parent_snapshot_id and the parent's model with it.
           enum:
-            - gpt-6.2-astra
+            - gpt-6.3-astra
             - gpt-6.2-sol
             - claude-opus-5-5
+            - claude-opus-5-6
             - claude-fable-5-2
             - combined
           type: string

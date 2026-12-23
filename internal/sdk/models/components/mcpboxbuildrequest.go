@@ -10,9 +10,10 @@ import (
 type MCPBoxBuildRequestModel string
 
 const (
-	MCPBoxBuildRequestModelGpt62Astra    MCPBoxBuildRequestModel = "gpt-6.2-astra"
+	MCPBoxBuildRequestModelGpt63Astra    MCPBoxBuildRequestModel = "gpt-6.3-astra"
 	MCPBoxBuildRequestModelGpt62Sol      MCPBoxBuildRequestModel = "gpt-6.2-sol"
 	MCPBoxBuildRequestModelClaudeOpus55  MCPBoxBuildRequestModel = "claude-opus-5-5"
+	MCPBoxBuildRequestModelClaudeOpus56  MCPBoxBuildRequestModel = "claude-opus-5-6"
 	MCPBoxBuildRequestModelClaudeFable52 MCPBoxBuildRequestModel = "claude-fable-5-2"
 	MCPBoxBuildRequestModelCombined      MCPBoxBuildRequestModel = "combined"
 )
@@ -25,7 +26,7 @@ func (e MCPBoxBuildRequestModel) ToPointer() *MCPBoxBuildRequestModel {
 func (e *MCPBoxBuildRequestModel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+		case "gpt-6.3-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-opus-5-6", "claude-fable-5-2", "combined":
 			return true
 		}
 	}
