@@ -10,9 +10,10 @@ import (
 type APIBoxBuildRequestModel string
 
 const (
-	APIBoxBuildRequestModelGpt62Astra    APIBoxBuildRequestModel = "gpt-6.2-astra"
+	APIBoxBuildRequestModelGpt63Astra    APIBoxBuildRequestModel = "gpt-6.3-astra"
 	APIBoxBuildRequestModelGpt62Sol      APIBoxBuildRequestModel = "gpt-6.2-sol"
 	APIBoxBuildRequestModelClaudeOpus55  APIBoxBuildRequestModel = "claude-opus-5-5"
+	APIBoxBuildRequestModelClaudeOpus56  APIBoxBuildRequestModel = "claude-opus-5-6"
 	APIBoxBuildRequestModelClaudeFable52 APIBoxBuildRequestModel = "claude-fable-5-2"
 	APIBoxBuildRequestModelCombined      APIBoxBuildRequestModel = "combined"
 )
@@ -25,7 +26,7 @@ func (e APIBoxBuildRequestModel) ToPointer() *APIBoxBuildRequestModel {
 func (e *APIBoxBuildRequestModel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+		case "gpt-6.3-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-opus-5-6", "claude-fable-5-2", "combined":
 			return true
 		}
 	}

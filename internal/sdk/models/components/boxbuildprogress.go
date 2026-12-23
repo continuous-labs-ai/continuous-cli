@@ -6,9 +6,10 @@ package components
 type BoxBuildProgressModel string
 
 const (
-	BoxBuildProgressModelGpt62Astra    BoxBuildProgressModel = "gpt-6.2-astra"
+	BoxBuildProgressModelGpt63Astra    BoxBuildProgressModel = "gpt-6.3-astra"
 	BoxBuildProgressModelGpt62Sol      BoxBuildProgressModel = "gpt-6.2-sol"
 	BoxBuildProgressModelClaudeOpus55  BoxBuildProgressModel = "claude-opus-5-5"
+	BoxBuildProgressModelClaudeOpus56  BoxBuildProgressModel = "claude-opus-5-6"
 	BoxBuildProgressModelClaudeFable52 BoxBuildProgressModel = "claude-fable-5-2"
 	BoxBuildProgressModelCombined      BoxBuildProgressModel = "combined"
 )
@@ -21,7 +22,7 @@ func (e BoxBuildProgressModel) ToPointer() *BoxBuildProgressModel {
 func (e *BoxBuildProgressModel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "gpt-6.2-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-fable-5-2", "combined":
+		case "gpt-6.3-astra", "gpt-6.2-sol", "claude-opus-5-5", "claude-opus-5-6", "claude-fable-5-2", "combined":
 			return true
 		}
 	}
