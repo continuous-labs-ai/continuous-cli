@@ -32,7 +32,7 @@ jobs:
       cli_goreleaser_previous_tag: ${{ steps.release.outputs.cli_goreleaser_previous_tag }}
     steps:
       - id: release
-        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
+        uses: speakeasy-api/sdk-generation-action@df23d258ff635034e785e20576302ebf581b4c95 # v15.62.1
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           action: "release"
@@ -40,7 +40,7 @@ jobs:
           target: continuous-cli
           enable_sdk_changelog: true
       - id: log-result
-        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
+        uses: speakeasy-api/sdk-generation-action@df23d258ff635034e785e20576302ebf581b4c95 # v15.62.1
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -64,16 +64,16 @@ jobs:
         with:
           fetch-depth: 0
       - name: Setup Go
-        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: ${{ needs.release.outputs.cli_directory }}/go.mod
           cache: true
       - name: Install GoReleaser
-        uses: goreleaser/goreleaser-action@9c156ee8a17a598857849441385a2041ef570552 # v6.3.0
+        uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6.4.0
         with:
           install-only: true
       - name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@111c56156bcc6918c056dbef52164cfa583dc549 # v5.2.0
+        uses: crazy-max/ghaction-import-gpg@d6f3f49f3345e29369fe57596a3ca8f94c4d2ca7 # v5.4.0
         id: import_gpg
         with:
           gpg_private_key: ${{ secrets.CLI_GPG_SECRET_KEY }}
@@ -89,7 +89,7 @@ jobs:
           fi
           goreleaser release --clean
       - id: publish-event
-        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
+        uses: speakeasy-api/sdk-generation-action@df23d258ff635034e785e20576302ebf581b4c95 # v15.62.1
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -100,7 +100,7 @@ jobs:
         env:
           GH_ACTION_RESULT: ${{ job.status }}
       - id: log-result
-        uses: speakeasy-api/sdk-generation-action@68f3bfefb79354d39358bf4699863dabd2cea0f6 # v15.60.11
+        uses: speakeasy-api/sdk-generation-action@df23d258ff635034e785e20576302ebf581b4c95 # v15.62.1
         if: always()
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
