@@ -30,12 +30,13 @@ func (e *CloudBoxSnapshotSource) IsExact() bool {
 	return false
 }
 
-// CloudBoxSnapshotStatus - ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. Lists return ready Snapshots only.
+// CloudBoxSnapshotStatus - ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. coming_soon: a catalog Snapshot of a cloud that is not available yet; no Cloud Box can start from it. Lists return ready Snapshots unless status asks for coming_soon.
 type CloudBoxSnapshotStatus string
 
 const (
 	CloudBoxSnapshotStatusReady       CloudBoxSnapshotStatus = "ready"
 	CloudBoxSnapshotStatusUnavailable CloudBoxSnapshotStatus = "unavailable"
+	CloudBoxSnapshotStatusComingSoon  CloudBoxSnapshotStatus = "coming_soon"
 )
 
 func (e CloudBoxSnapshotStatus) ToPointer() *CloudBoxSnapshotStatus {
@@ -46,7 +47,7 @@ func (e CloudBoxSnapshotStatus) ToPointer() *CloudBoxSnapshotStatus {
 func (e *CloudBoxSnapshotStatus) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ready", "unavailable":
+		case "ready", "unavailable", "coming_soon":
 			return true
 		}
 	}
@@ -57,7 +58,9 @@ func (e *CloudBoxSnapshotStatus) IsExact() bool {
 type CloudBoxSnapshotType string
 
 const (
-	CloudBoxSnapshotTypeAws CloudBoxSnapshotType = "aws"
+	CloudBoxSnapshotTypeAws   CloudBoxSnapshotType = "aws"
+	CloudBoxSnapshotTypeGcp   CloudBoxSnapshotType = "gcp"
+	CloudBoxSnapshotTypeAzure CloudBoxSnapshotType = "azure"
 )
 
 func (e CloudBoxSnapshotType) ToPointer() *CloudBoxSnapshotType {
@@ -68,7 +71,7 @@ func (e CloudBoxSnapshotType) ToPointer() *CloudBoxSnapshotType {
 func (e *CloudBoxSnapshotType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "aws":
+		case "aws", "gcp", "azure":
 			return true
 		}
 	}
@@ -88,7 +91,7 @@ type CloudBoxSnapshot struct {
 	Source CloudBoxSnapshotSource `json:"source"`
 	// The Cloud Box the Snapshot was saved from, which it keeps after that Cloud Box is deleted, or null for the catalog.
 	SourceBoxID *string `json:"source_box_id"`
-	// ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. Lists return ready Snapshots only.
+	// ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. coming_soon: a catalog Snapshot of a cloud that is not available yet; no Cloud Box can start from it. Lists return ready Snapshots unless status asks for coming_soon.
 	Status CloudBoxSnapshotStatus `json:"status"`
 	// The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
 	Type CloudBoxSnapshotType `json:"type"`
