@@ -69,7 +69,7 @@ jobs:
           go-version-file: ${{ needs.release.outputs.cli_directory }}/go.mod
           cache: true
       - name: Install GoReleaser
-        uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6.4.0
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           install-only: true
       - name: Import GPG key
