@@ -41,6 +41,8 @@ type ListCloudBoxSnapshotsRequest struct {
 	Limit *int64 `queryParam:"style=form,explode=false,name=limit"`
 	// Opaque next_cursor value from a previous page.
 	Cursor *string `queryParam:"style=form,explode=false,name=cursor"`
+	// coming_soon lists the catalog's Snapshots of clouds that are not available yet. Without it, or with any other value, the list is of ready Snapshots.
+	Status *string `queryParam:"style=form,explode=false,name=status"`
 }
 
 func (l ListCloudBoxSnapshotsRequest) MarshalJSON() ([]byte, error) {
@@ -87,6 +89,13 @@ func (l *ListCloudBoxSnapshotsRequest) GetCursor() *string {
 		return nil
 	}
 	return l.Cursor
+}
+
+func (l *ListCloudBoxSnapshotsRequest) GetStatus() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Status
 }
 
 type ListCloudBoxSnapshotsResponse struct {

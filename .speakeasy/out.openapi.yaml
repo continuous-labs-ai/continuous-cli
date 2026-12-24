@@ -1163,16 +1163,19 @@ components:
             - string
             - "null"
         status:
-          description: "ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. Lists return ready Snapshots only."
+          description: "ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. coming_soon: a catalog Snapshot of a cloud that is not available yet; no Cloud Box can start from it. Lists return ready Snapshots unless status asks for coming_soon."
           enum:
             - ready
             - unavailable
+            - coming_soon
           type: string
           x-speakeasy-unknown-values: allow
         type:
           description: The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
           enum:
             - aws
+            - gcp
+            - azure
           type: string
           x-speakeasy-unknown-values: allow
       required:
@@ -4199,6 +4202,12 @@ paths:
           explode: false
           in: query
           name: cursor
+          schema:
+            type: string
+        - description: coming_soon lists the catalog's Snapshots of clouds that are not available yet. Without it, or with any other value, the list is of ready Snapshots.
+          explode: false
+          in: query
+          name: status
           schema:
             type: string
       responses:
