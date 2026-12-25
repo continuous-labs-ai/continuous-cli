@@ -513,6 +513,8 @@ func (s *CloudBoxes) Create(ctx context.Context, request operations.CreateCloudB
 		fallthrough
 	case httpRes.StatusCode == 401:
 		fallthrough
+	case httpRes.StatusCode == 402:
+		fallthrough
 	case httpRes.StatusCode == 404:
 		fallthrough
 	case httpRes.StatusCode == 408:
@@ -1774,6 +1776,8 @@ func (s *CloudBoxes) Save(ctx context.Context, request operations.SaveCloudBoxRe
 	case httpRes.StatusCode == 413:
 		fallthrough
 	case httpRes.StatusCode == 415:
+		fallthrough
+	case httpRes.StatusCode == 429:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/problem+json`):
 			rawBody, err := utils.ConsumeRawBody(httpRes)
@@ -1982,6 +1986,8 @@ func (s *CloudBoxes) Start(ctx context.Context, request operations.StartCloudBox
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
 	case httpRes.StatusCode == 401:
+		fallthrough
+	case httpRes.StatusCode == 402:
 		fallthrough
 	case httpRes.StatusCode == 404:
 		fallthrough

@@ -36,6 +36,12 @@ components:
           schema:
             $ref: "#/components/schemas/APIError"
       description: Request Entity Too Large
+    PaymentRequired:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/APIError"
+      description: Payment Required
     RequestTimeout:
       content:
         application/problem+json:
@@ -4496,6 +4502,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
         "404":
           $ref: "#/components/responses/NotFound"
         "408":
@@ -4749,6 +4757,8 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalServerError"
         "503":
@@ -4780,6 +4790,8 @@ paths:
           description: OK
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
