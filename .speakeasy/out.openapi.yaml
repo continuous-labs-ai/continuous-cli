@@ -1127,14 +1127,20 @@ components:
         route:
           description: Name inside the Cloud Box the address reaches.
           type: string
+        sources:
+          description: IPv4 CIDR blocks of the callers the address answers. 0.0.0.0/0 is anyone.
+          items:
+            type: string
+          type: array
         url:
-          description: Address anyone can call, as an internet-facing load balancer's.
+          description: Address the callers in sources can call, as an internet-facing load balancer's.
           format: uri
           type: string
       required:
         - name
         - url
         - route
+        - sources
       type: object
     CloudBoxSnapshot:
       properties:

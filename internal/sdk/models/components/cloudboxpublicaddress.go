@@ -7,7 +7,9 @@ type CloudBoxPublicAddress struct {
 	Name string `json:"name"`
 	// Name inside the Cloud Box the address reaches.
 	Route string `json:"route"`
-	// Address anyone can call, as an internet-facing load balancer's.
+	// IPv4 CIDR blocks of the callers the address answers. 0.0.0.0/0 is anyone.
+	Sources []string `json:"sources"`
+	// Address the callers in sources can call, as an internet-facing load balancer's.
 	URL string `json:"url"`
 }
 
@@ -23,6 +25,13 @@ func (c *CloudBoxPublicAddress) GetRoute() string {
 		return ""
 	}
 	return c.Route
+}
+
+func (c *CloudBoxPublicAddress) GetSources() []string {
+	if c == nil {
+		return []string{}
+	}
+	return c.Sources
 }
 
 func (c *CloudBoxPublicAddress) GetURL() string {
