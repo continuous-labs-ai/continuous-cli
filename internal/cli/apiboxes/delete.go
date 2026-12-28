@@ -23,7 +23,7 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [id]",
 		Short:   "Delete API Box",
-		Long:    "Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box front returns 409 box_in_use; delete them first.",
+		Long:    "Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box are in front of returns 409 box_in_use; delete them first.",
 		Example: "",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
@@ -59,7 +59,7 @@ func runDeleteCmd(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
-	s, err := client.NewClient(cmd)
+	s, err := client.NewClient(cmd, "APIKey")
 	if err != nil {
 		return err
 	}

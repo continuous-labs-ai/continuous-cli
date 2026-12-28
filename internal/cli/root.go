@@ -47,7 +47,7 @@ func NewRootCommand() (*cobra.Command, error) {
 	rootCmd := &cobra.Command{
 		Use:           "continuous",
 		Short:         "Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots",
-		Long:          "Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.",
+		Long:          "Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate with an API key sent as a Bearer token; only the operations that connect an agent need none.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {

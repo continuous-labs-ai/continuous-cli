@@ -37,6 +37,8 @@ func newCredentials(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hook
 
 // List credentials
 // Returns the workspace's credentials, newest first. Credential values are never returned.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *Credentials) List(ctx context.Context, request *operations.ListCredentialsRequest, opts ...operations.Option) (*operations.ListCredentialsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *Credentials) List(ctx context.Context, request *operations.ListCredenti
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -369,7 +371,9 @@ func (s *Credentials) List(ctx context.Context, request *operations.ListCredenti
 }
 
 // Create credential
-// Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a Web App login with its sign-in URL, which a person then signs in to by hand in the console. Returns the credential without its value.
+// Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a web app login with its sign-in URL, which a person then signs in to by hand in the Continuous app. Returns the credential without its value.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *Credentials) Create(ctx context.Context, request operations.CreateCredentialRequest, opts ...operations.Option) (*operations.CreateCredentialResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *Credentials) Create(ctx context.Context, request operations.CreateCrede
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -595,6 +599,8 @@ func (s *Credentials) Create(ctx context.Context, request operations.CreateCrede
 
 // Delete credential
 // Deletes a credential and its stored value.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *Credentials) Delete(ctx context.Context, request operations.DeleteCredentialRequest, opts ...operations.Option) (*operations.DeleteCredentialResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -647,7 +653,7 @@ func (s *Credentials) Delete(ctx context.Context, request operations.DeleteCrede
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -778,6 +784,8 @@ func (s *Credentials) Delete(ctx context.Context, request operations.DeleteCrede
 
 // Get credential
 // Returns a credential without its value.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *Credentials) Get(ctx context.Context, request operations.GetCredentialRequest, opts ...operations.Option) (*operations.GetCredentialResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -838,7 +846,7 @@ func (s *Credentials) Get(ctx context.Context, request operations.GetCredentialR
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1059,6 +1067,8 @@ func (s *Credentials) Get(ctx context.Context, request operations.GetCredentialR
 
 // Update credential
 // Renames a credential, changes its base URL and header or its login, or replaces its value or its OAuth 2.0 client. An API credential can move between a value and an OAuth client; a login stays a login. Omitted fields keep their current values.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *Credentials) Update(ctx context.Context, request operations.UpdateCredentialRequest, opts ...operations.Option) (*operations.UpdateCredentialResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1125,7 +1135,7 @@ func (s *Credentials) Update(ctx context.Context, request operations.UpdateCrede
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

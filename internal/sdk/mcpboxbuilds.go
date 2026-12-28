@@ -37,6 +37,8 @@ func newMcpBoxBuilds(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hoo
 
 // List MCP Box builds
 // Returns the workspace's MCP Box builds, newest first. Results can be filtered by status and by the Snapshot a build started from.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) List(ctx context.Context, request *operations.ListMcpBoxBuildsRequest, opts ...operations.Option) (*operations.ListMcpBoxBuildsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *McpBoxBuilds) List(ctx context.Context, request *operations.ListMcpBoxB
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *McpBoxBuilds) List(ctx context.Context, request *operations.ListMcpBoxB
 
 // Create MCP Box build
 // Starts a build and returns it; a request repeated with its Idempotency-Key returns the same build. Get the build until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made. The build makes an MCP server that answers from the API Box Snapshot it names: with a credential, it copies the live MCP server at the credential's base_url; without one, the server its instructions or research name. Send multipart/form-data with a JSON part named request and optional file parts named document with vendor documentation. To build on an MCP Box Snapshot, set parent_snapshot_id. Builds of every kind share one queue and the daily quota.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Create(ctx context.Context, request operations.CreateMcpBoxBuildRequest, opts ...operations.Option) (*operations.CreateMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *McpBoxBuilds) Create(ctx context.Context, request operations.CreateMcpB
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -601,6 +605,8 @@ func (s *McpBoxBuilds) Create(ctx context.Context, request operations.CreateMcpB
 
 // Delete MCP Box build
 // Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Delete(ctx context.Context, request operations.DeleteMcpBoxBuildRequest, opts ...operations.Option) (*operations.DeleteMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -653,7 +659,7 @@ func (s *McpBoxBuilds) Delete(ctx context.Context, request operations.DeleteMcpB
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *McpBoxBuilds) Delete(ctx context.Context, request operations.DeleteMcpB
 
 // Get MCP Box build
 // Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Get(ctx context.Context, request operations.GetMcpBoxBuildRequest, opts ...operations.Option) (*operations.GetMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *McpBoxBuilds) Get(ctx context.Context, request operations.GetMcpBoxBuil
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *McpBoxBuilds) Get(ctx context.Context, request operations.GetMcpBoxBuil
 
 // Cancel MCP Box build
 // Cancels a build and returns it once it is canceled. A canceled build is returned unchanged. A build that succeeded or failed, including one that ended before the cancel took effect, returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Cancel(ctx context.Context, request operations.CancelMcpBoxBuildRequest, opts ...operations.Option) (*operations.CancelMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1126,7 +1136,7 @@ func (s *McpBoxBuilds) Cancel(ctx context.Context, request operations.CancelMcpB
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1279,6 +1289,8 @@ func (s *McpBoxBuilds) Cancel(ctx context.Context, request operations.CancelMcpB
 
 // Pause MCP Box build
 // Asks a build to pause and returns it at once. The build pauses once the tool it runs returns; poll it until its status is waiting, then resume it. A build that already waits is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Pause(ctx context.Context, request operations.PauseMcpBoxBuildRequest, opts ...operations.Option) (*operations.PauseMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1338,7 +1350,7 @@ func (s *McpBoxBuilds) Pause(ctx context.Context, request operations.PauseMcpBox
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1491,6 +1503,8 @@ func (s *McpBoxBuilds) Pause(ctx context.Context, request operations.PauseMcpBox
 
 // Resume MCP Box build
 // Ends a build's wait, or a pause it has not yet taken, and returns the build once it runs again. A build that waits for more time needs add_seconds. A build that runs is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxBuilds) Resume(ctx context.Context, request operations.ResumeMcpBoxBuildRequest, opts ...operations.Option) (*operations.ResumeMcpBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1557,7 +1571,7 @@ func (s *McpBoxBuilds) Resume(ctx context.Context, request operations.ResumeMcpB
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

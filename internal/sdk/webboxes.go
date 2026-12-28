@@ -37,6 +37,8 @@ func newWebBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *
 
 // List Web Boxes
 // Returns the workspace's Web Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Web Boxes deleted in the last 14 days instead, each with the status deleted.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) List(ctx context.Context, request *operations.ListWebBoxesRequest, opts ...operations.Option) (*operations.ListWebBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *WebBoxes) List(ctx context.Context, request *operations.ListWebBoxesReq
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -369,7 +371,9 @@ func (s *WebBoxes) List(ctx context.Context, request *operations.ListWebBoxesReq
 }
 
 // Create Web Box
-// Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+// Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box is in front of it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Create(ctx context.Context, request operations.CreateWebBoxRequest, opts ...operations.Option) (*operations.CreateWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *WebBoxes) Create(ctx context.Context, request operations.CreateWebBoxRe
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -600,7 +604,9 @@ func (s *WebBoxes) Create(ctx context.Context, request operations.CreateWebBoxRe
 }
 
 // Delete Web Box
-// Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box that fronts an API Box its create made is deleted with that API Box and its state. While an MCP Box fronts the API Box, the delete removes the Web Box and returns 409 box_in_use: delete the MCP Box, then send the delete again.
+// Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box in front of an API Box its create made is deleted with that API Box and its state. While an MCP Box is in front of the API Box, the delete removes the Web Box and returns 409 box_in_use: delete the MCP Box, then send the delete again.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Delete(ctx context.Context, request operations.DeleteWebBoxRequest, opts ...operations.Option) (*operations.DeleteWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -653,7 +659,7 @@ func (s *WebBoxes) Delete(ctx context.Context, request operations.DeleteWebBoxRe
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *WebBoxes) Delete(ctx context.Context, request operations.DeleteWebBoxRe
 
 // Get Web Box
 // Returns a Web Box with its connection, whether it is running or stopped. Its app answers only while it is running.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Get(ctx context.Context, request operations.GetWebBoxRequest, opts ...operations.Option) (*operations.GetWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *WebBoxes) Get(ctx context.Context, request operations.GetWebBoxRequest,
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *WebBoxes) Get(ctx context.Context, request operations.GetWebBoxRequest,
 
 // Update Web Box
 // Renames a Web Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Update(ctx context.Context, request operations.UpdateWebBoxRequest, opts ...operations.Option) (*operations.UpdateWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1133,7 +1143,7 @@ func (s *WebBoxes) Update(ctx context.Context, request operations.UpdateWebBoxRe
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1292,6 +1302,8 @@ func (s *WebBoxes) Update(ctx context.Context, request operations.UpdateWebBoxRe
 
 // ImportFiles - Import Web Box files
 // Stores files on a running Web Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the Web Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 box_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the Web Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the Web Box's limits, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for a request over 16 MiB.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) ImportFiles(ctx context.Context, request operations.ImportWebBoxFilesRequest, opts ...operations.Option) (*operations.ImportWebBoxFilesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1360,7 +1372,7 @@ func (s *WebBoxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1521,6 +1533,8 @@ func (s *WebBoxes) ImportFiles(ctx context.Context, request operations.ImportWeb
 
 // ListRecords - List Web Box records
 // Lists the records of one entity of a running Web Box's model, in key order. Each record has the entity's fields. It returns 409 box_stopped or box_starting while the Web Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) ListRecords(ctx context.Context, request operations.ListWebBoxRecordsRequest, opts ...operations.Option) (*operations.ListWebBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1586,7 +1600,7 @@ func (s *WebBoxes) ListRecords(ctx context.Context, request operations.ListWebBo
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1854,7 +1868,9 @@ func (s *WebBoxes) ListRecords(ctx context.Context, request operations.ListWebBo
 }
 
 // ImportRecords - Import Web Box records
-// Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge.
+// Imports records into a running Web Box's model, as one step labeled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) ImportRecords(ctx context.Context, request operations.ImportWebBoxRecordsRequest, opts ...operations.Option) (*operations.ImportWebBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1923,7 +1939,7 @@ func (s *WebBoxes) ImportRecords(ctx context.Context, request operations.ImportW
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2084,6 +2100,8 @@ func (s *WebBoxes) ImportRecords(ctx context.Context, request operations.ImportW
 
 // ListRecordCounts - List Web Box record counts
 // Lists how many records of each entity of its model a running Web Box holds, in its model's order. Its Snapshot's model gives the entities' fields and relations. It returns 409 box_stopped or box_starting while the Web Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) ListRecordCounts(ctx context.Context, request operations.ListWebBoxRecordCountsRequest, opts ...operations.Option) (*operations.ListWebBoxRecordCountsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2149,7 +2167,7 @@ func (s *WebBoxes) ListRecordCounts(ctx context.Context, request operations.List
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2417,7 +2435,9 @@ func (s *WebBoxes) ListRecordCounts(ctx context.Context, request operations.List
 }
 
 // Save Web Box as Snapshot
-// Saves a running Web Box, and its state when the save starts, as a Web Box Snapshot, and returns the Snapshot once it is ready. The Web Box keeps running and serving while its state freezes, and a paused one is woken. A Web Box that fronts an API Box saves both, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting Web Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+// Saves a running Web Box, and its state when the save starts, as a Web Box Snapshot, and returns the Snapshot once it is ready. The Web Box keeps running and serving while its state freezes, and a paused one is woken. A Web Box in front of an API Box saves both, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting Web Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Save(ctx context.Context, request operations.SaveWebBoxRequest, opts ...operations.Option) (*operations.SaveWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2486,7 +2506,7 @@ func (s *WebBoxes) Save(ctx context.Context, request operations.SaveWebBoxReques
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2646,7 +2666,9 @@ func (s *WebBoxes) Save(ctx context.Context, request operations.SaveWebBoxReques
 }
 
 // Start Web Box
-// Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box that fronts an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
+// Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box in front of an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Start(ctx context.Context, request operations.StartWebBoxRequest, opts ...operations.Option) (*operations.StartWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2706,7 +2728,7 @@ func (s *WebBoxes) Start(ctx context.Context, request operations.StartWebBoxRequ
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2861,6 +2883,8 @@ func (s *WebBoxes) Start(ctx context.Context, request operations.StartWebBoxRequ
 
 // ListSteps - List Web Box steps
 // Lists the Web Box's steps in order. Each request that changed state is one step; a request that only reads registers none. It returns 409 box_stopped or box_starting while the Web Box is not running.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) ListSteps(ctx context.Context, request operations.ListWebBoxStepsRequest, opts ...operations.Option) (*operations.ListWebBoxStepsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2926,7 +2950,7 @@ func (s *WebBoxes) ListSteps(ctx context.Context, request operations.ListWebBoxS
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -3194,7 +3218,9 @@ func (s *WebBoxes) ListSteps(ctx context.Context, request operations.ListWebBoxS
 }
 
 // Stop Web Box
-// Stops a running Web Box and returns it stopped, with its connection: its state is saved and its runtime released. A stopped or stopping Web Box is returned once it is stopped. A Web Box that fronts an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting Web Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it.
+// Stops a running Web Box and returns it stopped, with its connection: its state is saved and its runtime released. A stopped or stopping Web Box is returned once it is stopped. A Web Box in front of an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting Web Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxes) Stop(ctx context.Context, request operations.StopWebBoxRequest, opts ...operations.Option) (*operations.StopWebBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3254,7 +3280,7 @@ func (s *WebBoxes) Stop(ctx context.Context, request operations.StopWebBoxReques
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

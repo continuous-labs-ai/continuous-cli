@@ -20,7 +20,7 @@ import (
 	"strings"
 )
 
-// CloudBoxes - Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
+// CloudBoxes - Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is a cloud with its own state, reached with standard AWS tools. Stop, start and delete them.
 type CloudBoxes struct {
 	rootSDK          *Continuous
 	sdkConfiguration config.SDKConfiguration
@@ -37,6 +37,8 @@ func newCloudBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks
 
 // List Cloud Boxes
 // Returns the workspace's Cloud Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the Cloud Boxes deleted in the last 14 days instead, each with the status deleted.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) List(ctx context.Context, request *operations.ListCloudBoxesRequest, opts ...operations.Option) (*operations.ListCloudBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *CloudBoxes) List(ctx context.Context, request *operations.ListCloudBoxe
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *CloudBoxes) List(ctx context.Context, request *operations.ListCloudBoxe
 
 // Create Cloud Box
 // Creates a Cloud Box from a ready Cloud Box Snapshot of the workspace or the catalog, and returns it running, with its connection. From a saved Snapshot it restores what the Snapshot captured. A Cloud Box that fails to start returns 500 box_start_failed and is deleted. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Create(ctx context.Context, request operations.CreateCloudBoxRequest, opts ...operations.Option) (*operations.CreateCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *CloudBoxes) Create(ctx context.Context, request operations.CreateCloudB
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -603,6 +607,8 @@ func (s *CloudBoxes) Create(ctx context.Context, request operations.CreateCloudB
 
 // Delete Cloud Box
 // Deletes a Cloud Box in any status, with its credential, and returns once the Cloud Box is gone; what it ran is removed afterwards. Its Snapshots outlive it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Delete(ctx context.Context, request operations.DeleteCloudBoxRequest, opts ...operations.Option) (*operations.DeleteCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -655,7 +661,7 @@ func (s *CloudBoxes) Delete(ctx context.Context, request operations.DeleteCloudB
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *CloudBoxes) Delete(ctx context.Context, request operations.DeleteCloudB
 
 // Get Cloud Box
 // Returns a Cloud Box with its connection: how to reach it with its credential, as environment variables ready to export.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Get(ctx context.Context, request operations.GetCloudBoxRequest, opts ...operations.Option) (*operations.GetCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *CloudBoxes) Get(ctx context.Context, request operations.GetCloudBoxRequ
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *CloudBoxes) Get(ctx context.Context, request operations.GetCloudBoxRequ
 
 // Update Cloud Box
 // Renames a Cloud Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Update(ctx context.Context, request operations.UpdateCloudBoxRequest, opts ...operations.Option) (*operations.UpdateCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1133,7 +1143,7 @@ func (s *CloudBoxes) Update(ctx context.Context, request operations.UpdateCloudB
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1292,6 +1302,8 @@ func (s *CloudBoxes) Update(ctx context.Context, request operations.UpdateCloudB
 
 // ListPublicAddresses - List Cloud Box public addresses
 // Returns the public address of each of the Cloud Box's internet-facing resources, such as an internet-facing load balancer, sorted by route. A stopped Cloud Box lists those it had when it stopped; they answer once it is started.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) ListPublicAddresses(ctx context.Context, request operations.ListCloudBoxPublicAddressesRequest, opts ...operations.Option) (*operations.ListCloudBoxPublicAddressesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1357,7 +1369,7 @@ func (s *CloudBoxes) ListPublicAddresses(ctx context.Context, request operations
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1624,6 +1636,8 @@ func (s *CloudBoxes) ListPublicAddresses(ctx context.Context, request operations
 
 // Save Cloud Box as Snapshot
 // Saves a Cloud Box as a Cloud Box Snapshot, and returns the Snapshot once it is ready. The Snapshot outlives the Cloud Box. A running Cloud Box keeps running. A stopped Cloud Box's Snapshot keeps the state its stop saved, and a stopping one's is ready once the stop ends. A stopped Cloud Box with no saved state returns 409 box_state_lost, a starting one 409 box_starting, and one whose stop cannot be saved yet 409 box_stopped. A Snapshot deleted while it is being saved returns 404 snapshot_not_found. A save that fails returns 500 save_failed; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Save(ctx context.Context, request operations.SaveCloudBoxRequest, opts ...operations.Option) (*operations.SaveCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1692,7 +1706,7 @@ func (s *CloudBoxes) Save(ctx context.Context, request operations.SaveCloudBoxRe
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1855,6 +1869,8 @@ func (s *CloudBoxes) Save(ctx context.Context, request operations.SaveCloudBoxRe
 
 // Start Cloud Box
 // Starts a stopped Cloud Box from the state its stop saved, and returns it running, with its connection. A running Cloud Box is returned as it is, and a starting one once it runs. A stopping Cloud Box returns 409 box_stopping. A Cloud Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Start(ctx context.Context, request operations.StartCloudBoxRequest, opts ...operations.Option) (*operations.StartCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1914,7 +1930,7 @@ func (s *CloudBoxes) Start(ctx context.Context, request operations.StartCloudBox
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2071,6 +2087,8 @@ func (s *CloudBoxes) Start(ctx context.Context, request operations.StartCloudBox
 
 // Stop Cloud Box
 // Stops a running Cloud Box and returns it stopped, with its connection: its state is saved and its runtime released, after which it no longer counts toward the workspace's limit of running Cloud Boxes. A stopped Cloud Box is returned as it is, and a stopping one once it is stopped. A starting Cloud Box returns 409 box_starting. One that is still stopping after about 60 seconds returns 409 box_stopping; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxes) Stop(ctx context.Context, request operations.StopCloudBoxRequest, opts ...operations.Option) (*operations.StopCloudBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2130,7 +2148,7 @@ func (s *CloudBoxes) Stop(ctx context.Context, request operations.StopCloudBoxRe
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

@@ -3,12 +3,12 @@
 package components
 
 type Security struct {
-	APIKey string `security:"scheme,type=http,subtype=bearer,name=Authorization"`
+	APIKey *string `security:"scheme,type=http,subtype=bearer,name=Authorization"`
 }
 
-func (s *Security) GetAPIKey() string {
+func (s *Security) GetAPIKey() *string {
 	if s == nil {
-		return ""
+		return nil
 	}
 	return s.APIKey
 }

@@ -5,7 +5,7 @@ package components
 type BoxError struct {
 	// Stable error code, such as box_start_failed when its runtime did not start and box_runtime_lost when its runtime was lost.
 	Code string `json:"code"`
-	// Safe human-readable error detail.
+	// Human-readable error detail.
 	Detail string `json:"detail"`
 }
 

@@ -43,7 +43,7 @@ type APIBoxSummary struct {
 	ID string `json:"id"`
 	// Whether the API Box started with the Snapshot's sample data.
 	IncludeSampleData bool `json:"include_sample_data"`
-	// Time of the API Box's last data-plane activity.
+	// When the API Box was last used or started.
 	LastActiveAt time.Time `json:"last_active_at"`
 	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`

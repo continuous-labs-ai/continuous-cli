@@ -48,7 +48,7 @@ func Float64(f float64) *float64 { return &f }
 // Pointer provides a helper function to return a pointer to a type
 func Pointer[T any](v T) *T { return &v }
 
-// Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.
+// Continuous API: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate with an API key sent as a Bearer token; only the operations that connect an agent need none.
 type Continuous struct {
 	SDKVersion string
 	// Build API Box Snapshots from an OpenAPI, WSDL or GraphQL document. Pause, resume and cancel builds.
@@ -59,7 +59,7 @@ type Continuous struct {
 	APIBoxes *APIBoxes
 	// Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.
 	CloudBoxSnapshots *CloudBoxSnapshots
-	// Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
+	// Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is a cloud with its own state, reached with standard AWS tools. Stop, start and delete them.
 	CloudBoxes *CloudBoxes
 	// Store connections to real systems: a base URL, the header that carries the credential, and its value. The API never returns a value.
 	Credentials *Credentials
@@ -150,10 +150,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Continuous {
 	sdk := &Continuous{
-		SDKVersion: "0.13.6",
+		SDKVersion: "0.14.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.13.6 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
-			SDKVersion:        "0.13.6",
+			UserAgent:         "speakeasy-sdk/go 0.14.0 2.956.1 v1 github.com/continuous-labs-ai/continuous-cli/internal/sdk",
+			SDKVersion:        "0.14.0",
 			GenVersion:        "2.956.1",
 			OpenAPIDocVersion: "v1",
 			ServerList:        ServerList,

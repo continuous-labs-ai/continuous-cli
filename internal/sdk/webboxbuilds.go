@@ -37,6 +37,8 @@ func newWebBoxBuilds(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hoo
 
 // List Web Box builds
 // Returns the workspace's Web Box builds, newest first. Results can be filtered by status and by the Snapshot a build started from.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) List(ctx context.Context, request *operations.ListWebBoxBuildsRequest, opts ...operations.Option) (*operations.ListWebBoxBuildsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *WebBoxBuilds) List(ctx context.Context, request *operations.ListWebBoxB
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *WebBoxBuilds) List(ctx context.Context, request *operations.ListWebBoxB
 
 // Create Web Box build
 // Starts a build and returns it; a request repeated with its Idempotency-Key returns the same build. Get the build until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made. The builder and QA use the vendor's live web app through its login credential. For a product with no website, send no login and upload screenshots of each screen as documents: the build copies the app from them, and QA tests the built app only. Send multipart/form-data with a JSON part named request and optional file parts named document with vendor documentation. To build on a Snapshot, set parent_snapshot_id. To build the app on an API Box Snapshot's API and state, set api_box_snapshot_id. Builds of every kind share one queue and the daily quota.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Create(ctx context.Context, request operations.CreateWebBoxBuildRequest, opts ...operations.Option) (*operations.CreateWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *WebBoxBuilds) Create(ctx context.Context, request operations.CreateWebB
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -601,6 +605,8 @@ func (s *WebBoxBuilds) Create(ctx context.Context, request operations.CreateWebB
 
 // Delete Web Box build
 // Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Delete(ctx context.Context, request operations.DeleteWebBoxBuildRequest, opts ...operations.Option) (*operations.DeleteWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -653,7 +659,7 @@ func (s *WebBoxBuilds) Delete(ctx context.Context, request operations.DeleteWebB
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *WebBoxBuilds) Delete(ctx context.Context, request operations.DeleteWebB
 
 // Get Web Box build
 // Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Get(ctx context.Context, request operations.GetWebBoxBuildRequest, opts ...operations.Option) (*operations.GetWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *WebBoxBuilds) Get(ctx context.Context, request operations.GetWebBoxBuil
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *WebBoxBuilds) Get(ctx context.Context, request operations.GetWebBoxBuil
 
 // Cancel Web Box build
 // Cancels a build and returns it once it is canceled. A canceled build is returned unchanged. A build that succeeded or failed, including one that ended before the cancel took effect, returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Cancel(ctx context.Context, request operations.CancelWebBoxBuildRequest, opts ...operations.Option) (*operations.CancelWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1126,7 +1136,7 @@ func (s *WebBoxBuilds) Cancel(ctx context.Context, request operations.CancelWebB
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1279,6 +1289,8 @@ func (s *WebBoxBuilds) Cancel(ctx context.Context, request operations.CancelWebB
 
 // Pause Web Box build
 // Asks a build to pause and returns it at once. The build pauses once the tool it runs returns; poll it until its status is waiting, then resume it. A build that already waits is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Pause(ctx context.Context, request operations.PauseWebBoxBuildRequest, opts ...operations.Option) (*operations.PauseWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1338,7 +1350,7 @@ func (s *WebBoxBuilds) Pause(ctx context.Context, request operations.PauseWebBox
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1491,6 +1503,8 @@ func (s *WebBoxBuilds) Pause(ctx context.Context, request operations.PauseWebBox
 
 // Resume Web Box build
 // Ends a build's wait, or a pause it has not yet taken, and returns the build once it runs again. A build that waits for more time needs add_seconds. A build that runs is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxBuilds) Resume(ctx context.Context, request operations.ResumeWebBoxBuildRequest, opts ...operations.Option) (*operations.ResumeWebBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1557,7 +1571,7 @@ func (s *WebBoxBuilds) Resume(ctx context.Context, request operations.ResumeWebB
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

@@ -32,7 +32,7 @@ func (e *BuildErrorCode) IsExact() bool {
 type BuildError struct {
 	// Stable failure code. live_credential_rejected and live_rate_limited are builds that waited for their live system and were not resumed within 7 days.
 	Code BuildErrorCode `json:"code"`
-	// Safe human-readable error detail.
+	// Human-readable error detail.
 	Detail     string                   `json:"detail"`
 	Validation *SpecificationValidation `json:"validation"`
 }

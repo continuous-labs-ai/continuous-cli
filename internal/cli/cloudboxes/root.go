@@ -11,7 +11,7 @@ func InitCloudBoxesRoot(parent *cobra.Command) error {
 	var CloudBoxesCmd = &cobra.Command{
 		Use:         "cloud-boxes",
 		Short:       "Create Cloud Boxes from Cloud Box Snapshots",
-		Long:        "Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.",
+		Long:        "Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is a cloud with its own state, reached with standard AWS tools. Stop, start and delete them.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"speakeasy_cli_group": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
