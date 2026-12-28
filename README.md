@@ -146,7 +146,9 @@ continuous auth login
 continuous auth whoami
 ```
 
-Enter your API key at the prompt. This command stores credentials locally. It does not open a browser login.
+`login` shows a link and a code. Open the link, check that the page shows the same code and press **Allow**. The CLI then gets an API key for your workspace and stores it locally, without printing it.
+
+To store a key that you already have, run `continuous configure`, or pass `--no-interactive --api-key` to `login`.
 
 The CLI uses the OS keychain when available. It falls back to its configuration file if keychain storage fails.
 
@@ -159,6 +161,10 @@ continuous api-box-snapshots list --output-format json
 ```
 
 Run `continuous auth logout` to remove stored credentials. Environment variables can still supply credentials after logout.
+
+### Coding agents
+
+In a coding agent, `continuous auth login` prints the link and the code on stderr and waits for the answer. An agent whose shell shows output only after a command ends runs `continuous auth login --no-wait` first, shows the person the link and the code, then runs `continuous auth login` to wait.
 
 ### Automation
 

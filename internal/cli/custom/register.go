@@ -11,6 +11,9 @@ func Register(root *cobra.Command) {
 			initWaitCmd(cmd, kind)
 		}
 	}
+	if cmd := findCommand(root, "auth", "login"); cmd != nil && cmd.RunE != nil {
+		initLoginCmd(cmd)
+	}
 	if cmd := findCommand(root, "auth", "logout"); cmd != nil && cmd.RunE != nil {
 		initLogoutCmd(cmd)
 	}
