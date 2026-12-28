@@ -14,7 +14,7 @@ actions:
     remove: true
   - target: $.paths.*.get.parameters[?(@.name == 'limit')].schema.default
     remove: true
-  # auth login calls these from internal/cli/custom. A generated command would
+  # Agents and auth login call these themselves. A generated command would
   # print the device code and the API key.
   - target: $.paths['/v1/connect'].post
     update:
