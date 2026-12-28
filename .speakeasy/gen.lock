@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: 12d7a2a5c448a69d1808bef7d51ac9d8
+  docChecksum: e3322e83f8da911a275c72e1b4f027ae
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.14.0
-  configChecksum: 71e5f94587c9f8ba869b3c5e4fd29b22
+  releaseVersion: 0.14.1
+  configChecksum: c8cc8d64476a063dca007cacd99e561c
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: e5edca59-f320-4bd7-b9df-f85dcfa7ae98
-  pristine_commit_hash: 359ef0e82403b82a208058328cc2750e874e2cfe
-  pristine_tree_hash: a97001f5a4b9a8c357dceeba476e68953588ee4d
+  generation_id: dab04b7c-d530-444f-a8d7-d4461ddfde81
+  pristine_commit_hash: d8cc8a431e1659768c7567bc7b67d5f36650db27
+  pristine_tree_hash: 7343013ee0113550ceaa2751c1999c6b23f067f9
 features:
   cli:
     cliCommands: 0.3.1
@@ -169,8 +169,8 @@ trackedFiles:
     pristine_git_object: 0536568612f61767ddc36451f12595356dfbefee
   internal/cli/cloudboxes/create.go:
     id: 52fd056cdf7e
-    last_write_checksum: sha1:6da22a9cf376e1032b695aec8923779d12c1d972
-    pristine_git_object: d70521ab36cfaf7fdcf4723719ad9ba97ac5c840
+    last_write_checksum: sha1:5a553ab9d635e583ecb7f1488cb91a056826bf90
+    pristine_git_object: d481156ce5ed069c5a899b1344fca3157c40e470
   internal/cli/cloudboxes/delete.go:
     id: e16c159d2c4a
     last_write_checksum: sha1:1493994709d88e56ddfcc54dba371b1bef256aa3
@@ -361,8 +361,8 @@ trackedFiles:
     pristine_git_object: f6d620f8dda4b13ac555fd1d3ecf8b4007e694ef
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:5ce283485eec91fb82583b82b6b441b5cfed3f22
-    pristine_git_object: cdd79b12740fad46b70c88a66b02ac2e546b2886
+    last_write_checksum: sha1:ee1deb75c5f708ba9a07531f433ea38c884c33c5
+    pristine_git_object: 739c61b4c4b0da5f8010e26be3c834d80c57a58f
   internal/cli/webboxbuilds/cancel.go:
     id: 9940d5c3f574
     last_write_checksum: sha1:44ea62e082c47fa4b0c7a556bec522093141dd48
@@ -617,8 +617,8 @@ trackedFiles:
     pristine_git_object: cf655454851b9eb8faec0884a4e3f85ddb9ef5fb
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:f00eac81ce1dea43a5ee8cdacb9ae480db144482
-    pristine_git_object: 1c2c4d3cc8b5e03d3bebc9177d28691a15f16030
+    last_write_checksum: sha1:9318a04d784c0b1816f9281d1a02a4cf86e86379
+    pristine_git_object: 77e2afc3260f8bd92ca8daa56f25a26dd823aab7
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
     last_write_checksum: sha1:ef93fc0173a92f093eda9cfb21eda27465067c4b
@@ -741,8 +741,8 @@ trackedFiles:
     pristine_git_object: 561b4ff7b46d5ede2dd6a2b2f89bf6dd9d2c667e
   internal/sdk/models/components/cloudbox.go:
     id: 4ea5ea7fe655
-    last_write_checksum: sha1:b6e63d68c694e9a932eb87676586755b27a3b34c
-    pristine_git_object: 9d19fbe35173aceb04678e569d04650276cbbeb2
+    last_write_checksum: sha1:fbce9ad170981baab181ea79185fde6bd66d9652
+    pristine_git_object: db039fe840b0f2c949dafc1a1dd632d17804baea
   internal/sdk/models/components/cloudboxconnection.go:
     id: 4e81014e6cb1
     last_write_checksum: sha1:946ce5035a9b0d3f74b0e4a563c13959df08ba13
@@ -753,20 +753,20 @@ trackedFiles:
     pristine_git_object: 53b872db11e01801c7d9db25a426420ad268154c
   internal/sdk/models/components/cloudboxsnapshot.go:
     id: 7dc5762eb758
-    last_write_checksum: sha1:1d34db9ac118811f2b28ef18306f4d73135bcb99
-    pristine_git_object: da40f024d8a908cf7ae278f8b4ccee5429afca2f
+    last_write_checksum: sha1:e7cec16081affa808c50971e71166055d4ed0ec3
+    pristine_git_object: 65db5c96401ac023f66ca12dcfdf59d0037b5c2f
   internal/sdk/models/components/cloudboxsummary.go:
     id: 77d0505abb9f
-    last_write_checksum: sha1:d9a112661e977fa1ec74f1408368cff8e445ce1d
-    pristine_git_object: f8873aecd482496078e21535e4a39237be94d0ff
+    last_write_checksum: sha1:424e65ef110149be7ecccfed02ffcf0efc11bfc6
+    pristine_git_object: d0ace3b31cca63c5e297669423f7e462c5cedaf4
   internal/sdk/models/components/createapiboxrequest.go:
     id: 0bd40fcd53cc
     last_write_checksum: sha1:5a465c47aa3b745dc1bd2b6c99c61db935924c1b
     pristine_git_object: 12631579fff77eeabc9f0d3330c155fe642fb9e0
   internal/sdk/models/components/createcloudboxrequest.go:
     id: 58feee60268f
-    last_write_checksum: sha1:158482e1990f453253ff47212e471e4351887a63
-    pristine_git_object: 0883747f7cbd0f0a2ee24877e0e2beb350f23047
+    last_write_checksum: sha1:915060e9574268b8e18a6cbf9f1fe5fb38608a32
+    pristine_git_object: 2c30b525caaa63c1bd69b0b28e5d4e0a7bf5003f
   internal/sdk/models/components/createcredentialrequest.go:
     id: c27566dfb25f
     last_write_checksum: sha1:e789545980d217b2c78f6f7dec5dbebb2a8c8683
@@ -1449,12 +1449,12 @@ trackedFiles:
     pristine_git_object: 159a87ec97aba99e4edd132f69652e123434303e
   internal/usage/bodyschemas.go:
     id: 4b0b56c39dfb
-    last_write_checksum: sha1:daa5d27a8b24d6081f1d3e466d983e5b1ab18d1a
-    pristine_git_object: 59072b3ab9c0a80d6318b79401036491e4999ec6
+    last_write_checksum: sha1:607092c26628439f96f607133a77065654c8aa20
+    pristine_git_object: a6d9ad0621db8f14ca0a9bbd2aef588e4af32241
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:a7ae128a91e5c6f1f96185d58ce53fb2817da042
-    pristine_git_object: eddc80e2d2974ec01c6c9c4c01e9c6ce2d5f6a48
+    last_write_checksum: sha1:abb405fd310cd79831b3c94b02f859894aeaf7ef
+    pristine_git_object: d6c837c7fdd6ddc68f876f2d4c5c3827b20ee38f
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -4232,7 +4232,7 @@ examples:
     speakeasy-default-list-cloud-box-snapshots:
       responses:
         "200":
-          application/json: {"data": [{"created_at": "2025-07-25T08:29:08.997Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": "<id>", "status": "ready", "type": "aws"}], "next_cursor": "<value>"}
+          application/json: {"data": [{"allowed_hosts": ["<value 1>", "<value 2>", "<value 3>"], "created_at": "2025-07-25T08:29:08.997Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": "<id>", "status": "ready", "type": "aws"}], "next_cursor": "<value>"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4254,7 +4254,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"created_at": "2024-01-23T11:02:35.542Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "source": "box", "source_box_id": "<id>", "status": "ready", "type": "aws"}
+          application/json: {"allowed_hosts": [], "created_at": "2024-01-23T11:02:35.542Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "source": "box", "source_box_id": "<id>", "status": "ready", "type": "aws"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4268,7 +4268,7 @@ examples:
         application/json: {}
       responses:
         "200":
-          application/json: {"created_at": "2025-06-10T22:55:51.250Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": null, "status": "ready", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>"], "created_at": "2025-06-10T22:55:51.250Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": null, "status": "ready", "type": "aws"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4277,7 +4277,7 @@ examples:
     speakeasy-default-list-cloud-boxes:
       responses:
         "200":
-          application/json: {"data": [{"created_at": "2026-03-04T13:42:46.634Z", "deleted_at": "2025-11-23T10:26:03.229Z", "error": null, "id": "<id>", "last_active_at": "2024-03-02T07:15:13.092Z", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "deleted", "status_changed_at": "2026-07-16T07:20:53.719Z", "type": "aws"}], "next_cursor": "<value>"}
+          application/json: {"data": [{"allowed_hosts": ["<value 1>", "<value 2>"], "created_at": "2026-03-04T13:42:46.634Z", "deleted_at": "2025-11-23T10:26:03.229Z", "error": null, "id": "<id>", "last_active_at": "2024-03-02T07:15:13.092Z", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "deleted", "status_changed_at": "2026-07-16T07:20:53.719Z", "type": "aws"}], "next_cursor": "<value>"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4288,7 +4288,7 @@ examples:
         application/json: {"snapshot_id": "<id>"}
       responses:
         "201":
-          application/json: {"connection": {"console_url": "https://shallow-farmer.info/", "env": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "type": "aws"}, "created_at": "2025-01-01T22:07:45.516Z", "deleted_at": null, "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2024-05-15T00:11:28.432Z", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "paused": true, "snapshot_id": "<id>", "status": "stopping", "status_changed_at": "2024-01-13T03:55:47.746Z", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>"], "connection": {"console_url": "https://shallow-farmer.info/", "env": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "type": "aws"}, "created_at": "2025-01-01T22:07:45.516Z", "deleted_at": null, "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2024-05-15T00:11:28.432Z", "metadata": {"key": "<value>", "key1": "<value>"}, "name": "<value>", "paused": true, "snapshot_id": "<id>", "status": "stopping", "status_changed_at": "2024-01-13T03:55:47.746Z", "type": "aws"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4310,7 +4310,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"connection": {"console_url": "https://scientific-councilman.com", "env": {"key": "<value>", "key1": "<value>"}, "type": "aws"}, "created_at": "2026-05-18T09:43:46.959Z", "deleted_at": "2025-09-17T14:48:05.546Z", "error": null, "id": "<id>", "last_active_at": "2024-04-09T04:07:11.997Z", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2025-10-15T10:08:53.143Z", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>", "<value 2>", "<value 3>"], "connection": {"console_url": "https://scientific-councilman.com", "env": {"key": "<value>", "key1": "<value>"}, "type": "aws"}, "created_at": "2026-05-18T09:43:46.959Z", "deleted_at": "2025-09-17T14:48:05.546Z", "error": null, "id": "<id>", "last_active_at": "2024-04-09T04:07:11.997Z", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2025-10-15T10:08:53.143Z", "type": "aws"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4324,7 +4324,7 @@ examples:
         application/json: {}
       responses:
         "200":
-          application/json: {"connection": null, "created_at": "2026-08-04T19:43:48.814Z", "deleted_at": "2026-05-13T18:59:13.351Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-12-19T21:38:15.958Z", "metadata": {}, "name": "<value>", "paused": true, "snapshot_id": null, "status": "stopped", "status_changed_at": "2025-08-26T09:32:39.328Z", "type": "aws"}
+          application/json: {"allowed_hosts": [], "connection": null, "created_at": "2026-08-04T19:43:48.814Z", "deleted_at": "2026-05-13T18:59:13.351Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-12-19T21:38:15.958Z", "metadata": {}, "name": "<value>", "paused": true, "snapshot_id": null, "status": "stopped", "status_changed_at": "2025-08-26T09:32:39.328Z", "type": "aws"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4348,7 +4348,7 @@ examples:
           id: "<id>"
       responses:
         "201":
-          application/json: {"created_at": "2026-01-13T04:58:12.695Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": "<id>", "status": "ready", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>", "<value 2>"], "created_at": "2026-01-13T04:58:12.695Z", "id": "<id>", "metadata": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "name": "<value>", "source": "catalog", "source_box_id": "<id>", "status": "ready", "type": "aws"}
         "400":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4360,7 +4360,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"connection": {"console_url": "https://candid-fax.net", "env": {"key": "<value>"}, "type": "aws"}, "created_at": "2024-11-17T21:43:56.992Z", "deleted_at": "2025-04-21T23:01:39.667Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-06-10T12:44:00.120Z", "metadata": {"key": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2024-06-20T00:27:58.902Z", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>", "<value 2>", "<value 3>"], "connection": {"console_url": "https://candid-fax.net", "env": {"key": "<value>"}, "type": "aws"}, "created_at": "2024-11-17T21:43:56.992Z", "deleted_at": "2025-04-21T23:01:39.667Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2025-06-10T12:44:00.120Z", "metadata": {"key": "<value>"}, "name": "<value>", "paused": false, "snapshot_id": "<id>", "status": "starting", "status_changed_at": "2024-06-20T00:27:58.902Z", "type": "aws"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4372,7 +4372,7 @@ examples:
           id: "<id>"
       responses:
         "200":
-          application/json: {"connection": {"console_url": "https://suburban-going.org", "env": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "type": "aws"}, "created_at": "2025-01-25T13:21:51.089Z", "deleted_at": "2026-02-06T13:43:55.756Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2024-08-30T05:53:06.428Z", "metadata": {"key": "<value>"}, "name": "<value>", "paused": true, "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2026-03-25T22:45:14.488Z", "type": "aws"}
+          application/json: {"allowed_hosts": ["<value 1>"], "connection": {"console_url": "https://suburban-going.org", "env": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "type": "aws"}, "created_at": "2025-01-25T13:21:51.089Z", "deleted_at": "2026-02-06T13:43:55.756Z", "error": {"code": "<value>", "detail": "<value>"}, "id": "<id>", "last_active_at": "2024-08-30T05:53:06.428Z", "metadata": {"key": "<value>"}, "name": "<value>", "paused": true, "snapshot_id": "<id>", "status": "stopped", "status_changed_at": "2026-03-25T22:45:14.488Z", "type": "aws"}
         "401":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
         "500":
@@ -4936,11 +4936,4 @@ examples:
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
 examplesVersion: 1.0.2
-releaseNotes: |
-  ## Cli SDK Changes:
-  * `Continuous.CloudBoxes.List()`:  `response.Data[].Paused` **Added**
-  * `Continuous.CloudBoxes.Create()`:  `response.Paused` **Added**
-  * `Continuous.CloudBoxes.Get()`:  `response.Paused` **Added**
-  * `Continuous.CloudBoxes.Update()`:  `response.Paused` **Added**
-  * `Continuous.CloudBoxes.Start()`:  `response.Paused` **Added**
-  * `Continuous.CloudBoxes.Stop()`:  `response.Paused` **Added**
+releaseNotes: "## Cli SDK Changes:\n* `Continuous.CloudBoxSnapshots.List()`:  `response.Data[].AllowedHosts` **Added**\n* `Continuous.CloudBoxSnapshots.Get()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxSnapshots.Update()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.List()`:  `response.Data[].AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Create()`: \n  *  `request.Request.Body.AllowedHosts` **Added**\n  *  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Get()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Update()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Save()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Start()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Stop()`:  `response.AllowedHosts` **Added**\n"

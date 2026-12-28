@@ -1025,6 +1025,11 @@ components:
       type: object
     CloudBox:
       properties:
+        allowed_hosts:
+          description: The only websites the Cloud Box may connect to, besides Continuous, or ["*"] when it was given no limit.
+          items:
+            type: string
+          type: array
         connection:
           description: How to reach the Cloud Box, or null while it has no credential.
           oneOf:
@@ -1096,6 +1101,7 @@ components:
         - status
         - paused
         - error
+        - allowed_hosts
         - metadata
         - last_active_at
         - status_changed_at
@@ -1148,6 +1154,11 @@ components:
       type: object
     CloudBoxSnapshot:
       properties:
+        allowed_hosts:
+          description: The only websites a Cloud Box started from the Snapshot may connect to, besides Continuous, unless its create says otherwise, or ["*"] for no limit.
+          items:
+            type: string
+          type: array
         created_at:
           description: Snapshot creation time.
           format: date-time
@@ -1201,11 +1212,17 @@ components:
         - source
         - status
         - source_box_id
+        - allowed_hosts
         - metadata
         - created_at
       type: object
     CloudBoxSummary:
       properties:
+        allowed_hosts:
+          description: The only websites the Cloud Box may connect to, besides Continuous, or ["*"] when it was given no limit.
+          items:
+            type: string
+          type: array
         created_at:
           description: Cloud Box creation time.
           format: date-time
@@ -1271,6 +1288,7 @@ components:
         - status
         - paused
         - error
+        - allowed_hosts
         - metadata
         - last_active_at
         - status_changed_at
@@ -1317,6 +1335,12 @@ components:
     CreateCloudBoxRequest:
       additionalProperties: false
       properties:
+        allowed_hosts:
+          description: "The only websites the Cloud Box may connect to, besides Continuous: hostnames such as api.example.com, or *.example.com for every name one label below it. An empty list allows none. Omission keeps the limit of the Cloud Box a saved Snapshot was saved from, and is no limit for a catalog Snapshot. [\"*\"] is any public website, also from a Snapshot with a limit. Fixed once the Cloud Box is created."
+          items:
+            type: string
+          maxItems: 100
+          type: array
         metadata:
           additionalProperties:
             type: string

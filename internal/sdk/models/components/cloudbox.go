@@ -56,6 +56,8 @@ func (e *CloudBoxType) IsExact() bool {
 }
 
 type CloudBox struct {
+	// The only websites the Cloud Box may connect to, besides Continuous, or ["*"] when it was given no limit.
+	AllowedHosts []string `json:"allowed_hosts"`
 	// How to reach the Cloud Box, or null while it has no credential.
 	Connection *CloudBoxConnection `json:"connection"`
 	// Cloud Box creation time.
@@ -92,6 +94,13 @@ func (c *CloudBox) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (c *CloudBox) GetAllowedHosts() []string {
+	if c == nil {
+		return []string{}
+	}
+	return c.AllowedHosts
 }
 
 func (c *CloudBox) GetConnection() *CloudBoxConnection {

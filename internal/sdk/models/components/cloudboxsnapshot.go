@@ -79,6 +79,8 @@ func (e *CloudBoxSnapshotType) IsExact() bool {
 }
 
 type CloudBoxSnapshot struct {
+	// The only websites a Cloud Box started from the Snapshot may connect to, besides Continuous, unless its create says otherwise, or ["*"] for no limit.
+	AllowedHosts []string `json:"allowed_hosts"`
 	// Snapshot creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// Cloud Box Snapshot ID.
@@ -106,6 +108,13 @@ func (c *CloudBoxSnapshot) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (c *CloudBoxSnapshot) GetAllowedHosts() []string {
+	if c == nil {
+		return []string{}
+	}
+	return c.AllowedHosts
 }
 
 func (c *CloudBoxSnapshot) GetCreatedAt() time.Time {
