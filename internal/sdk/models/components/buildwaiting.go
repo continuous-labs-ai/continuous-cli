@@ -38,7 +38,7 @@ type BuildWaiting struct {
 	CredentialIds []string `json:"credential_ids"`
 	// When the build fails unless it is resumed or canceled first.
 	Deadline time.Time `json:"deadline"`
-	// Safe human-readable detail on the wait and what to do.
+	// Human-readable detail on the wait and what to do.
 	Detail string `json:"detail"`
 	// paused after a pause; live_credentials until the credentials credential_ids names are refreshed; live_rate_limit until the live system's rate limit resets; unavailable until a service the build could not reach is back; time_limit until a resume adds time with add_seconds.
 	Type BuildWaitingType `json:"type"`

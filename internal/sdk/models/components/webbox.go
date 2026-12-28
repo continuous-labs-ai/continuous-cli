@@ -34,7 +34,7 @@ func (e *WebBoxStatus) IsExact() bool {
 }
 
 type WebBox struct {
-	// The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
+	// The API Box it is in front of, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
 	APIBoxID *string `json:"api_box_id"`
 	// How to reach the Web Box, or null where the API serves no Web Box hosts.
 	Connection *WebBoxConnection `json:"connection"`
@@ -47,7 +47,7 @@ type WebBox struct {
 	ID string `json:"id"`
 	// Whether the Web Box started with the Snapshot's sample data.
 	IncludeSampleData bool `json:"include_sample_data"`
-	// Time of the Web Box's last data-plane activity.
+	// When the Web Box was last used or started.
 	LastActiveAt time.Time `json:"last_active_at"`
 	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`

@@ -8,7 +8,7 @@ import (
 )
 
 type CredentialLogin struct {
-	// When a person last signed in by hand in the console, or null. A build cannot use a login before its first sign-in.
+	// When a person last signed in by hand in the Continuous app, or null. A build cannot use a login before its first sign-in.
 	SignedInAt *time.Time `json:"signed_in_at"`
 	// The https URL of the app's sign-in page.
 	URL string `json:"url"`

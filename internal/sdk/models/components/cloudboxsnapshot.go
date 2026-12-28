@@ -54,7 +54,7 @@ func (e *CloudBoxSnapshotStatus) IsExact() bool {
 	return false
 }
 
-// CloudBoxSnapshotType - The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
+// CloudBoxSnapshotType - The cloud the Snapshot provides. Cloud Boxes take their Snapshot's type.
 type CloudBoxSnapshotType string
 
 const (
@@ -93,7 +93,7 @@ type CloudBoxSnapshot struct {
 	SourceBoxID *string `json:"source_box_id"`
 	// ready: Cloud Boxes can start from it. unavailable: a newer revision replaced this catalog Snapshot; Cloud Boxes started from it still name it in snapshot_id, but new ones cannot start from it. coming_soon: a catalog Snapshot of a cloud that is not available yet; no Cloud Box can start from it. Lists return ready Snapshots unless status asks for coming_soon.
 	Status CloudBoxSnapshotStatus `json:"status"`
-	// The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
+	// The cloud the Snapshot provides. Cloud Boxes take their Snapshot's type.
 	Type CloudBoxSnapshotType `json:"type"`
 }
 

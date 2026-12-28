@@ -37,6 +37,8 @@ func newAPIBoxBuilds(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hoo
 
 // List API Box builds
 // Returns the workspace's API Box builds, newest first. Results can be filtered by status and by the Snapshot a build started from.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) List(ctx context.Context, request *operations.ListAPIBoxBuildsRequest, opts ...operations.Option) (*operations.ListAPIBoxBuildsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *APIBoxBuilds) List(ctx context.Context, request *operations.ListAPIBoxB
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *APIBoxBuilds) List(ctx context.Context, request *operations.ListAPIBoxB
 
 // Create API Box build
 // Starts a build and returns it; a request repeated with its Idempotency-Key returns the same build. Get the build until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made. Send multipart/form-data with a JSON part named request, a file part named spec with the OpenAPI, WSDL or GraphQL document, and optional file parts named document with vendor documentation. To build on a Snapshot, set parent_snapshot_id; the spec part is then optional. The built service has no simulated clock: its scheduled work runs at the first request at or after its time. Builds of every kind share one queue and the daily quota.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Create(ctx context.Context, request operations.CreateAPIBoxBuildRequest, opts ...operations.Option) (*operations.CreateAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *APIBoxBuilds) Create(ctx context.Context, request operations.CreateAPIB
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -601,6 +605,8 @@ func (s *APIBoxBuilds) Create(ctx context.Context, request operations.CreateAPIB
 
 // Delete API Box build
 // Deletes a build that did not succeed. One that has not ended is canceled, then deleted. A build that succeeded returns 409 build_succeeded: delete its Snapshot instead.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Delete(ctx context.Context, request operations.DeleteAPIBoxBuildRequest, opts ...operations.Option) (*operations.DeleteAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -653,7 +659,7 @@ func (s *APIBoxBuilds) Delete(ctx context.Context, request operations.DeleteAPIB
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *APIBoxBuilds) Delete(ctx context.Context, request operations.DeleteAPIB
 
 // Get API Box build
 // Returns a build. Poll it until its status is succeeded, failed or canceled; snapshot_id then names the Snapshot a succeeded build made.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Get(ctx context.Context, request operations.GetAPIBoxBuildRequest, opts ...operations.Option) (*operations.GetAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *APIBoxBuilds) Get(ctx context.Context, request operations.GetAPIBoxBuil
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *APIBoxBuilds) Get(ctx context.Context, request operations.GetAPIBoxBuil
 
 // Cancel API Box build
 // Cancels a build and returns it once it is canceled. A canceled build is returned unchanged. A build that succeeded or failed, including one that ended before the cancel took effect, returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Cancel(ctx context.Context, request operations.CancelAPIBoxBuildRequest, opts ...operations.Option) (*operations.CancelAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1126,7 +1136,7 @@ func (s *APIBoxBuilds) Cancel(ctx context.Context, request operations.CancelAPIB
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1279,6 +1289,8 @@ func (s *APIBoxBuilds) Cancel(ctx context.Context, request operations.CancelAPIB
 
 // Pause API Box build
 // Asks a build to pause and returns it at once. The build pauses once the tool it runs returns; poll it until its status is waiting, then resume it. A build that already waits is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Pause(ctx context.Context, request operations.PauseAPIBoxBuildRequest, opts ...operations.Option) (*operations.PauseAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1338,7 +1350,7 @@ func (s *APIBoxBuilds) Pause(ctx context.Context, request operations.PauseAPIBox
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1491,6 +1503,8 @@ func (s *APIBoxBuilds) Pause(ctx context.Context, request operations.PauseAPIBox
 
 // Resume API Box build
 // Ends a build's wait, or a pause it has not yet taken, and returns the build once it runs again. A build that waits for more time needs add_seconds. A build that runs is returned unchanged. A build that has ended returns 409 build_ended.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxBuilds) Resume(ctx context.Context, request operations.ResumeAPIBoxBuildRequest, opts ...operations.Option) (*operations.ResumeAPIBoxBuildResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1557,7 +1571,7 @@ func (s *APIBoxBuilds) Resume(ctx context.Context, request operations.ResumeAPIB
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

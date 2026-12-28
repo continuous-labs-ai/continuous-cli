@@ -101,7 +101,7 @@ components:
           description: Whether the API Box started with the Snapshot's sample data.
           type: boolean
         last_active_at:
-          description: Time of the API Box's last data-plane activity.
+          description: When the API Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -378,7 +378,7 @@ components:
           description: Whether the API Box started with the Snapshot's sample data.
           type: boolean
         last_active_at:
-          description: Time of the API Box's last data-plane activity.
+          description: When the API Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -426,11 +426,11 @@ components:
     APIError:
       properties:
         code:
-          description: Stable machine-readable error code. It names the condition, not the Box family.
+          description: Stable machine-readable error code. It names the condition, not the kind of Box.
           minLength: 1
           type: string
         detail:
-          description: Safe human-readable error detail.
+          description: Human-readable error detail.
           minLength: 1
           type: string
         records:
@@ -687,7 +687,7 @@ components:
           description: Stable error code, such as box_start_failed when its runtime did not start and box_runtime_lost when its runtime was lost.
           type: string
         detail:
-          description: Safe human-readable error detail.
+          description: Human-readable error detail.
           type: string
       required:
         - code
@@ -938,7 +938,7 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         detail:
-          description: Safe human-readable error detail.
+          description: Human-readable error detail.
           type: string
         validation:
           $ref: "#/components/schemas/SpecificationValidation"
@@ -989,7 +989,7 @@ components:
           format: date-time
           type: string
         detail:
-          description: Safe human-readable detail on the wait and what to do.
+          description: Human-readable detail on the wait and what to do.
           type: string
         type:
           description: paused after a pause; live_credentials until the credentials credential_ids names are refreshed; live_rate_limit until the live system's rate limit resets; unavailable until a service the build could not reach is back; time_limit until a resume adds time with add_seconds.
@@ -1047,7 +1047,7 @@ components:
           description: Cloud Box ID.
           type: string
         last_active_at:
-          description: Time of the Cloud Box's last data-plane activity.
+          description: When the Cloud Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -1059,6 +1059,9 @@ components:
           description: Cloud Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
           type: string
+        paused:
+          description: Whether a running Cloud Box is paused because nothing uses it. The next request to it wakes it.
+          type: boolean
         snapshot_id:
           description: The Cloud Box Snapshot it started from, or null once that Snapshot is deleted.
           type:
@@ -1079,7 +1082,7 @@ components:
           format: date-time
           type: string
         type:
-          description: "Cloud Box type: the cloud it emulates."
+          description: "Cloud Box type: the cloud it provides."
           enum:
             - aws
           type: string
@@ -1091,6 +1094,7 @@ components:
         - type
         - snapshot_id
         - status
+        - paused
         - error
         - metadata
         - last_active_at
@@ -1183,7 +1187,7 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         type:
-          description: The cloud the Snapshot emulates. Cloud Boxes take their Snapshot's type.
+          description: The cloud the Snapshot provides. Cloud Boxes take their Snapshot's type.
           enum:
             - aws
             - gcp
@@ -1219,7 +1223,7 @@ components:
           description: Cloud Box ID.
           type: string
         last_active_at:
-          description: Time of the Cloud Box's last data-plane activity.
+          description: When the Cloud Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -1231,6 +1235,9 @@ components:
           description: Cloud Box name. The ID is its identity, and names need not be unique.
           maxLength: 128
           type: string
+        paused:
+          description: Whether a running Cloud Box is paused because nothing uses it. The next request to it wakes it.
+          type: boolean
         snapshot_id:
           description: The Cloud Box Snapshot it started from, or null once that Snapshot is deleted.
           type:
@@ -1251,7 +1258,7 @@ components:
           format: date-time
           type: string
         type:
-          description: "Cloud Box type: the cloud it emulates."
+          description: "Cloud Box type: the cloud it provides."
           enum:
             - aws
           type: string
@@ -1262,12 +1269,29 @@ components:
         - type
         - snapshot_id
         - status
+        - paused
         - error
         - metadata
         - last_active_at
         - status_changed_at
         - deleted_at
         - created_at
+      type: object
+    ConnectedAgent:
+      properties:
+        api_key:
+          description: The API key, returned once. It works until someone revokes it in the workspace's settings.
+          type: string
+        workspace_id:
+          description: ID of the workspace the key belongs to.
+          type: string
+        workspace_name:
+          description: Name of the workspace the key belongs to.
+          type: string
+      required:
+        - api_key
+        - workspace_id
+        - workspace_name
       type: object
     CreateAPIBoxRequest:
       additionalProperties: false
@@ -1308,6 +1332,18 @@ components:
       required:
         - snapshot_id
       type: object
+    CreateConnectTokenRequest:
+      additionalProperties: false
+      properties:
+        device_code:
+          description: The device_code of the request.
+          maxLength: 100
+          minLength: 1
+          type: string
+          writeOnly: true
+      required:
+        - device_code
+      type: object
     CreateCredentialRequest:
       additionalProperties: false
       properties:
@@ -1319,7 +1355,7 @@ components:
           type: string
         login:
           $ref: "#/components/schemas/CredentialLoginRequest"
-          description: A Web App login. Send exactly one of base_url and login.
+          description: A web app login. Send exactly one of base_url and login.
         name:
           description: Credential name.
           minLength: 1
@@ -1399,7 +1435,7 @@ components:
           type: string
         login:
           $ref: "#/components/schemas/CredentialLogin"
-          description: The Web App login of a login credential, or null. Only a Web App build uses a login credential, and it takes at most one.
+          description: The web app login of a login credential, or null. Only a Web Box build uses a login credential, and it takes at most one.
         name:
           description: Credential name. Names need not be unique.
           type: string
@@ -1418,7 +1454,7 @@ components:
     CredentialLogin:
       properties:
         signed_in_at:
-          description: When a person last signed in by hand in the console, or null. A build cannot use a login before its first sign-in.
+          description: When a person last signed in by hand in the Continuous app, or null. A build cannot use a login before its first sign-in.
           format: date-time
           type:
             - string
@@ -1814,7 +1850,7 @@ components:
     MCPBox:
       properties:
         api_box_id:
-          description: The API Box it fronts, whose state its tools read and change, or null for a deleted MCP Box.
+          description: The API Box it is in front of, whose state its tools read and change, or null for a deleted MCP Box.
           pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
           type:
             - string
@@ -1842,7 +1878,7 @@ components:
           pattern: ^mbx_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         last_active_at:
-          description: Time of the MCP Box's last data-plane activity.
+          description: When the MCP Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -2089,7 +2125,7 @@ components:
     MCPBoxSummary:
       properties:
         api_box_id:
-          description: The API Box it fronts, whose state its tools read and change, or null for a deleted MCP Box.
+          description: The API Box it is in front of, whose state its tools read and change, or null for a deleted MCP Box.
           pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
           type:
             - string
@@ -2112,7 +2148,7 @@ components:
           pattern: ^mbx_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
         last_active_at:
-          description: Time of the MCP Box's last data-plane activity.
+          description: When the MCP Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -2310,6 +2346,43 @@ components:
         - message
         - operations
       type: object
+    StartConnectRequest:
+      additionalProperties: false
+      properties:
+        name:
+          description: What the person should know the agent by, for example Claude Code on my-laptop. It also names the API key.
+          maxLength: 60
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    StartedConnect:
+      properties:
+        device_code:
+          description: The secret to poll with. Do not show it.
+          type: string
+        expires_in:
+          description: Seconds until the request ends.
+          format: int64
+          type: integer
+        interval:
+          description: Seconds to wait between polls.
+          format: int64
+          type: integer
+        user_code:
+          description: The code to show the person, who compares it with the one in the Continuous app.
+          type: string
+        verification_uri_complete:
+          description: The link where the person allows the request. It holds the user code.
+          type: string
+      required:
+        - device_code
+        - user_code
+        - verification_uri_complete
+        - expires_in
+        - interval
+      type: object
     UpdateAPIBoxRequest:
       additionalProperties: false
       properties:
@@ -2418,7 +2491,7 @@ components:
     WebBox:
       properties:
         api_box_id:
-          description: The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
+          description: The API Box it is in front of, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
           pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
           type:
             - string
@@ -2449,7 +2522,7 @@ components:
           description: Whether the Web Box started with the Snapshot's sample data.
           type: boolean
         last_active_at:
-          description: Time of the Web Box's last data-plane activity.
+          description: When the Web Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -2500,7 +2573,7 @@ components:
       additionalProperties: false
       properties:
         api_box_snapshot_id:
-          description: "An API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes started from the result front an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_snapshot_id, it moves the parent onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs this Snapshot's tests again, and research too unless this Snapshot's spec is the parent's. A parent built on no API Box Snapshot gains this one, and its own API moves onto this Snapshot's. Without it, a build on a parent keeps the parent's, which must still be one this field takes, or none."
+          description: "An API Box Snapshot of the workspace or the catalog to build the web app on, with an OpenAPI or GraphQL spec. The build starts from its source and spec, keeps its API, and adds the app on the same state. Web Boxes started from the result are in front of an API Box that serves that API. For one saved from a Web Box pair, its API is its source without the app and the Web tests. With parent_snapshot_id, it moves the parent onto this one: the build keeps the parent's app, docs and Web tests, replaces every file of the API with this Snapshot's, and runs this Snapshot's tests again, and research too unless this Snapshot's spec is the parent's. A parent built on no API Box Snapshot gains this one, and its own API moves onto this Snapshot's. Without it, a build on a parent keeps the parent's, which must still be one this field takes, or none."
           maxLength: 30
           pattern: ^abs_[0-9A-HJKMNP-TV-Z]{26}$
           type: string
@@ -2697,7 +2770,7 @@ components:
     WebBoxSummary:
       properties:
         api_box_id:
-          description: The API Box it fronts, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
+          description: The API Box it is in front of, which owns its state and runtime and serves the same data over the API. Null for a Web Box with a runtime of its own, and for a deleted Web Box. While that API Box is stopped, the Web Box's URL answers 409.
           pattern: ^abx_[0-9A-HJKMNP-TV-Z]{26}$
           type:
             - string
@@ -2723,7 +2796,7 @@ components:
           description: Whether the Web Box started with the Snapshot's sample data.
           type: boolean
         last_active_at:
-          description: Time of the Web Box's last data-plane activity.
+          description: When the Web Box was last used or started.
           format: date-time
           type: string
         metadata:
@@ -2776,7 +2849,7 @@ components:
       scheme: bearer
       type: http
 info:
-  description: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate every request with an API key sent as a Bearer token.
+  description: Start API Boxes, Web Boxes, MCP Boxes and Cloud Boxes from Snapshots. Authenticate with an API key sent as a Bearer token; only the operations that connect an agent need none.
   title: Continuous API
   version: v1
 openapi: 3.1.0
@@ -3602,7 +3675,7 @@ paths:
       x-speakeasy-name-override: create
   /v1/api-boxes/{id}:
     delete:
-      description: Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box front returns 409 box_in_use; delete them first.
+      description: Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box are in front of returns 409 box_in_use; delete them first.
       operationId: delete-api-box
       parameters:
         - description: API Box ID.
@@ -3854,7 +3927,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge."
+      description: "Imports records into a running API Box's model, as one step labeled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge."
       operationId: import-api-box-records
       parameters:
         - description: Box ID.
@@ -4849,6 +4922,78 @@ paths:
       tags:
         - cloud-boxes
       x-speakeasy-name-override: stop
+  /v1/connect:
+    post:
+      description: Starts a request for an API key, which a person then allows in the Continuous app. Show the person `verification_uri_complete` and `user_code`, and poll `POST /v1/connect/token` with `device_code`. The request lasts 10 minutes. Needs no API key.
+      operationId: start-connect
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartConnectRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartedConnect"
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "408":
+          $ref: "#/components/responses/RequestTimeout"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security: []
+      summary: Start connecting an agent
+      tags:
+        - connect
+      x-speakeasy-name-override: start
+      x-speakeasy-ignore: true
+  /v1/connect/token:
+    post:
+      description: "Returns the API key of a request that a person allowed, once. Until then it returns 400 with a code from RFC 8628: `authorization_pending` while the person has not answered, so ask again after `interval` seconds; `slow_down` when you ask too often, so wait 5 seconds longer; `access_denied` when the person did not allow it; and `expired_token` when the request is over. A code that is unknown or was already used returns `invalid_grant`. After a 503, ask again with the same code. Needs no API key."
+      operationId: create-connect-token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConnectTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectedAgent"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "408":
+          $ref: "#/components/responses/RequestTimeout"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security: []
+      summary: Get the agent's API key
+      tags:
+        - connect
+      x-speakeasy-name-override: create_token
+      x-speakeasy-ignore: true
   /v1/credentials:
     get:
       description: Returns the workspace's credentials, newest first. Credential values are never returned.
@@ -4909,7 +5054,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a Web App login with its sign-in URL, which a person then signs in to by hand in the console. Returns the credential without its value."
+      description: "Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a web app login with its sign-in URL, which a person then signs in to by hand in the Continuous app. Returns the credential without its value."
       operationId: create-credential
       parameters:
         - description: Optional key for retrying this create safely. A retry with the same key and request returns the original result with its status, even with other secrets; the same key with a different request returns 409 idempotency_conflict. Without a key, each request creates a new resource.
@@ -5941,7 +6086,7 @@ paths:
       x-speakeasy-name-override: update
   /v1/mcp-boxes/{id}/snapshot:
     post:
-      description: "Saves a running MCP Box, and its state when the save starts, as an MCP Box Snapshot, and returns the Snapshot once it is ready. The MCP Box keeps running and serving while its state freezes, and a paused one is woken. It saves the API Box it fronts too, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting MCP Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it."
+      description: "Saves a running MCP Box, and its state when the save starts, as an MCP Box Snapshot, and returns the Snapshot once it is ready. The MCP Box keeps running and serving while its state freezes, and a paused one is woken. It saves the API Box it is in front of too, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting MCP Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it."
       operationId: save-mcp-box
       parameters:
         - description: ID of the Box to save.
@@ -6828,7 +6973,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box fronts it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it."
+      description: "Creates a Web Box from a ready Web Box Snapshot of the workspace or the catalog, and returns it running, with its connection. Open the connection's url in a browser: the app is served at a host of its own, open to anyone with the URL. From a Snapshot built on an API Box Snapshot, it also creates a new API Box, named in api_box_id, and the Web Box is in front of it: the API Box owns the state and the runtime, and the web app and the API read and write the same data. Each of the two Boxes counts toward the Box quota. A Web Box that fails to start returns 500 box_start_failed and is deleted, with the API Box the create made. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it."
       operationId: create-web-box
       parameters:
         - description: Optional key for retrying this create safely. A retry with the same key and request returns the same Web Box. The same key with a different request returns 409 idempotency_conflict.
@@ -6878,7 +7023,7 @@ paths:
       x-speakeasy-name-override: create
   /v1/web-boxes/{id}:
     delete:
-      description: "Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box that fronts an API Box its create made is deleted with that API Box and its state. While an MCP Box fronts the API Box, the delete removes the Web Box and returns 409 box_in_use: delete the MCP Box, then send the delete again."
+      description: "Deletes a Web Box, running or stopped, with its state. Its runtime is released after the response. A Web Box in front of an API Box its create made is deleted with that API Box and its state. While an MCP Box is in front of the API Box, the delete removes the Web Box and returns 409 box_in_use: delete the MCP Box, then send the delete again."
       operationId: delete-web-box
       parameters:
         - description: Web Box ID.
@@ -7130,7 +7275,7 @@ paths:
           - "504"
         strategy: backoff
     post:
-      description: "Imports records into a running Web Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge."
+      description: "Imports records into a running Web Box's model, as one step labeled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the Web Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the Web Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the Web Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the Web Box is served at its environment's edge."
       operationId: import-web-box-records
       parameters:
         - description: Box ID.
@@ -7255,7 +7400,7 @@ paths:
         strategy: backoff
   /v1/web-boxes/{id}/snapshot:
     post:
-      description: "Saves a running Web Box, and its state when the save starts, as a Web Box Snapshot, and returns the Snapshot once it is ready. The Web Box keeps running and serving while its state freezes, and a paused one is woken. A Web Box that fronts an API Box saves both, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting Web Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it."
+      description: "Saves a running Web Box, and its state when the save starts, as a Web Box Snapshot, and returns the Snapshot once it is ready. The Web Box keeps running and serving while its state freezes, and a paused one is woken. A Web Box in front of an API Box saves both, both ready or neither: the Snapshot's api_box_snapshot_id names the API Box Snapshot of the API Box's state, and that API Box must be running. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting Web Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it."
       operationId: save-web-box
       parameters:
         - description: ID of the Box to save.
@@ -7309,7 +7454,7 @@ paths:
       x-speakeasy-name-override: save
   /v1/web-boxes/{id}/start:
     post:
-      description: Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box that fronts an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
+      description: Starts a stopped Web Box from the state its stop saved, and returns it running, with its connection. A running or starting Web Box is returned once it runs and its API Box is not starting. A Web Box in front of an API Box also starts that API Box when it is stopped, and the response waits until both run; one whose API Box is stopped after it failed to start returns 500 box_start_failed. A stopping Web Box, or one whose API Box is stopping, returns 409 box_stopping. A Web Box, or an API Box it started, that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds, or whose API Box is, returns 409 box_starting; send the request again to wait for it.
       operationId: start-web-box
       parameters:
         - description: Web Box ID.
@@ -7416,7 +7561,7 @@ paths:
         strategy: backoff
   /v1/web-boxes/{id}/stop:
     post:
-      description: "Stops a running Web Box and returns it stopped, with its connection: its state is saved and its runtime released. A stopped or stopping Web Box is returned once it is stopped. A Web Box that fronts an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting Web Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it."
+      description: "Stops a running Web Box and returns it stopped, with its connection: its state is saved and its runtime released. A stopped or stopping Web Box is returned once it is stopped. A Web Box in front of an API Box also stops that API Box, which saves the state, unless another Web Box or MCP Box in front of it is starting or running; the response then waits until the API Box is stopped. A starting Web Box returns 409 box_starting. One that is still stopping after about 60 seconds, or whose API Box is, returns 409 box_stopping; send the request again to wait for it."
       operationId: stop-web-box
       parameters:
         - description: Web Box ID.
@@ -7480,7 +7625,7 @@ tags:
   - description: Build MCP Box Snapshots of an MCP server's tools against a ready API Box Snapshot. Pause, resume and cancel builds.
     name: mcp-box-builds
     x-group: MCP Box Builds
-  - description: Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is an AWS-compatible environment with its own state, reached with standard AWS tools. Stop, start and delete them.
+  - description: Create Cloud Boxes from Cloud Box Snapshots. Each Cloud Box is a cloud with its own state, reached with standard AWS tools. Stop, start and delete them.
     name: cloud-boxes
     x-group: Cloud Boxes
   - description: Save a Cloud Box's state as a Cloud Box Snapshot, or use the catalog's. Cloud Boxes start from a ready Snapshot.
@@ -7489,6 +7634,9 @@ tags:
   - description: "Store connections to real systems: a base URL, the header that carries the credential, and its value. The API never returns a value."
     name: credentials
     x-group: Credentials
+  - description: "Let an agent get its own API key: it starts a request, a person allows it in the Continuous app, and the agent gets the key. These operations need no API key."
+    name: connect
+    x-group: Connect an agent
 x-speakeasy-cli-commands:
   version: 1
   commands:

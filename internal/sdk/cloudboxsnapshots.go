@@ -37,6 +37,8 @@ func newCloudBoxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration
 
 // List Cloud Box Snapshots
 // Returns the Snapshots a Cloud Box can start from, the catalog's and the workspace's, newest first. A Snapshot appears once its save has finished.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxSnapshots) List(ctx context.Context, request *operations.ListCloudBoxSnapshotsRequest, opts ...operations.Option) (*operations.ListCloudBoxSnapshotsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *CloudBoxSnapshots) List(ctx context.Context, request *operations.ListCl
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *CloudBoxSnapshots) List(ctx context.Context, request *operations.ListCl
 
 // Delete Cloud Box Snapshot
 // Deletes a saved Snapshot. While a Cloud Box started from it exists, in any status, the response is 409 snapshot_in_use; delete those Cloud Boxes first. A catalog Snapshot cannot be deleted and returns 403 auth_forbidden.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxSnapshots) Delete(ctx context.Context, request operations.DeleteCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.DeleteCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -422,7 +426,7 @@ func (s *CloudBoxSnapshots) Delete(ctx context.Context, request operations.Delet
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -557,6 +561,8 @@ func (s *CloudBoxSnapshots) Delete(ctx context.Context, request operations.Delet
 
 // Get Cloud Box Snapshot
 // Returns a Snapshot, including a replaced catalog revision that Cloud Boxes started from it still name in snapshot_id.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxSnapshots) Get(ctx context.Context, request operations.GetCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.GetCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -617,7 +623,7 @@ func (s *CloudBoxSnapshots) Get(ctx context.Context, request operations.GetCloud
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -838,6 +844,8 @@ func (s *CloudBoxSnapshots) Get(ctx context.Context, request operations.GetCloud
 
 // Update Cloud Box Snapshot
 // Renames a saved Snapshot or replaces its metadata. Omitted fields keep their current values. A catalog Snapshot cannot be updated and returns 403 auth_forbidden.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *CloudBoxSnapshots) Update(ctx context.Context, request operations.UpdateCloudBoxSnapshotRequest, opts ...operations.Option) (*operations.UpdateCloudBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -904,7 +912,7 @@ func (s *CloudBoxSnapshots) Update(ctx context.Context, request operations.Updat
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

@@ -33,7 +33,7 @@ func (e *CloudBoxSummaryStatus) IsExact() bool {
 	return false
 }
 
-// CloudBoxSummaryType - Cloud Box type: the cloud it emulates.
+// CloudBoxSummaryType - Cloud Box type: the cloud it provides.
 type CloudBoxSummaryType string
 
 const (
@@ -63,19 +63,21 @@ type CloudBoxSummary struct {
 	Error     *BoxError  `json:"error"`
 	// Cloud Box ID.
 	ID string `json:"id"`
-	// Time of the Cloud Box's last data-plane activity.
+	// When the Cloud Box was last used or started.
 	LastActiveAt time.Time `json:"last_active_at"`
 	// Customer metadata, empty when none.
 	Metadata map[string]string `json:"metadata"`
 	// Cloud Box name. The ID is its identity, and names need not be unique.
 	Name string `json:"name"`
+	// Whether a running Cloud Box is paused because nothing uses it. The next request to it wakes it.
+	Paused bool `json:"paused"`
 	// The Cloud Box Snapshot it started from, or null once that Snapshot is deleted.
 	SnapshotID *string `json:"snapshot_id"`
 	// starting while its runtime boots; running while it serves requests; stopping while it saves its state; stopped when it holds no runtime; deleted in a list of deleted Cloud Boxes. A start restores the saved state.
 	Status CloudBoxSummaryStatus `json:"status"`
 	// When the Cloud Box entered its current status.
 	StatusChangedAt time.Time `json:"status_changed_at"`
-	// Cloud Box type: the cloud it emulates.
+	// Cloud Box type: the cloud it provides.
 	Type CloudBoxSummaryType `json:"type"`
 }
 
@@ -137,6 +139,13 @@ func (c *CloudBoxSummary) GetName() string {
 		return ""
 	}
 	return c.Name
+}
+
+func (c *CloudBoxSummary) GetPaused() bool {
+	if c == nil {
+		return false
+	}
+	return c.Paused
 }
 
 func (c *CloudBoxSummary) GetSnapshotID() *string {

@@ -61,7 +61,7 @@ func runGetModelCmd(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
-	s, err := client.NewClient(cmd)
+	s, err := client.NewClient(cmd, "APIKey")
 	if err != nil {
 		return err
 	}

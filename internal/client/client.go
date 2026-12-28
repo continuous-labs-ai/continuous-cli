@@ -199,7 +199,7 @@ func BuildGlobalSecurity(cmd *cobra.Command, allowedSecurityFields []string) com
 	apiKey, _ := config.ResolveRequestSecurityCredential(cmd, "api-key")
 	globalSecurity := components.Security{}
 	if apiKey != "" {
-		globalSecurity.APIKey = apiKey
+		globalSecurity.APIKey = &apiKey
 	}
 	flagutil.RecordRequestSecurity(cmd, globalSecurity, "")
 	return globalSecurity

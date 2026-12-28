@@ -37,6 +37,8 @@ func newAPIBoxes(rootSDK *Continuous, sdkConfig config.SDKConfiguration, hooks *
 
 // List API Boxes
 // Returns the workspace's API Boxes, newest first, without their connections. Results can be filtered by status, Snapshot and metadata. With deleted=true, it returns the API Boxes deleted in the last 14 days instead, each with the status deleted.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) List(ctx context.Context, request *operations.ListAPIBoxesRequest, opts ...operations.Option) (*operations.ListAPIBoxesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *APIBoxes) List(ctx context.Context, request *operations.ListAPIBoxesReq
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *APIBoxes) List(ctx context.Context, request *operations.ListAPIBoxesReq
 
 // Create API Box
 // Creates an API Box from a ready API Box Snapshot of the workspace or the catalog, and returns it running, with its connection. An API Box that fails to start returns 500 box_start_failed and is deleted. One that is still starting after about 60 seconds returns 409 box_starting and keeps starting; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Create(ctx context.Context, request operations.CreateAPIBoxRequest, opts ...operations.Option) (*operations.CreateAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -438,7 +442,7 @@ func (s *APIBoxes) Create(ctx context.Context, request operations.CreateAPIBoxRe
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -600,7 +604,9 @@ func (s *APIBoxes) Create(ctx context.Context, request operations.CreateAPIBoxRe
 }
 
 // Delete API Box
-// Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box front returns 409 box_in_use; delete them first.
+// Deletes an API Box, running or stopped, with its state. Its runtime is released after the response. An API Box that MCP Boxes or a Web Box are in front of returns 409 box_in_use; delete them first.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Delete(ctx context.Context, request operations.DeleteAPIBoxRequest, opts ...operations.Option) (*operations.DeleteAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -653,7 +659,7 @@ func (s *APIBoxes) Delete(ctx context.Context, request operations.DeleteAPIBoxRe
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -786,6 +792,8 @@ func (s *APIBoxes) Delete(ctx context.Context, request operations.DeleteAPIBoxRe
 
 // Get API Box
 // Returns an API Box with its connection, whether it is running or stopped. Requests reach it only while it is running.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Get(ctx context.Context, request operations.GetAPIBoxRequest, opts ...operations.Option) (*operations.GetAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -846,7 +854,7 @@ func (s *APIBoxes) Get(ctx context.Context, request operations.GetAPIBoxRequest,
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1067,6 +1075,8 @@ func (s *APIBoxes) Get(ctx context.Context, request operations.GetAPIBoxRequest,
 
 // Update API Box
 // Renames an API Box or replaces its metadata, and returns it with its connection. Omitted fields keep their current values.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Update(ctx context.Context, request operations.UpdateAPIBoxRequest, opts ...operations.Option) (*operations.UpdateAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1133,7 +1143,7 @@ func (s *APIBoxes) Update(ctx context.Context, request operations.UpdateAPIBoxRe
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1292,6 +1302,8 @@ func (s *APIBoxes) Update(ctx context.Context, request operations.UpdateAPIBoxRe
 
 // ImportFiles - Import API Box files
 // Stores files on a running API Box's disk, outside its records, all or none. Import the files first, then records whose file fields name them by ref; an import of records that names a file the API Box does not hold is refused at that record. A file whose content does not have its sha256 writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import files, 409 box_customer_hosted when it is served at an edge that cannot import files yet, 409 files_unavailable when the API Box keeps no files, such as one started before its environment could keep them, 409 files_limit when the files are over the API Box's limits, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for a request over 16 MiB.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) ImportFiles(ctx context.Context, request operations.ImportAPIBoxFilesRequest, opts ...operations.Option) (*operations.ImportAPIBoxFilesResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1360,7 +1372,7 @@ func (s *APIBoxes) ImportFiles(ctx context.Context, request operations.ImportAPI
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1521,6 +1533,8 @@ func (s *APIBoxes) ImportFiles(ctx context.Context, request operations.ImportAPI
 
 // ListRecords - List API Box records
 // Lists the records of one entity of a running API Box's model, in key order. Each record has the entity's fields. It returns 409 box_stopped or box_starting while the API Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) ListRecords(ctx context.Context, request operations.ListAPIBoxRecordsRequest, opts ...operations.Option) (*operations.ListAPIBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1586,7 +1600,7 @@ func (s *APIBoxes) ListRecords(ctx context.Context, request operations.ListAPIBo
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1854,7 +1868,9 @@ func (s *APIBoxes) ListRecords(ctx context.Context, request operations.ListAPIBo
 }
 
 // ImportRecords - Import API Box records
-// Imports records into a running API Box's model, as one step labelled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.
+// Imports records into a running API Box's model, as one step labeled Import records. Every record is checked against its Snapshot's model first: its fields and their types and allowed values, its key, and each relation, which names a record of the import or of the API Box. A refused record writes nothing and returns 400 validation with each problem by JSON pointer in records.issues. An entity whose model marks it injectable false cannot be imported. With actor, the API Box acts as that record from this step on, and an actor that names no record, or one no actor can be, is refused at /actor. It returns 409 box_stopped or box_starting while the API Box is not running, 409 box_rebuild_required when its Snapshot was built before the data model or its runtime cannot import or cannot take actor, 409 box_customer_hosted when it is served at an edge that cannot import yet, such as one in its workspace's own cloud, 409 clock_conflict while its clock is advancing, and 413 payload_too_large for an import over 16 MiB while the API Box is served at its environment's edge.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) ImportRecords(ctx context.Context, request operations.ImportAPIBoxRecordsRequest, opts ...operations.Option) (*operations.ImportAPIBoxRecordsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1923,7 +1939,7 @@ func (s *APIBoxes) ImportRecords(ctx context.Context, request operations.ImportA
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2084,6 +2100,8 @@ func (s *APIBoxes) ImportRecords(ctx context.Context, request operations.ImportA
 
 // ListRecordCounts - List API Box record counts
 // Lists how many records of each entity of its model a running API Box holds, in its model's order. Its Snapshot's model gives the entities' fields and relations. It returns 409 box_stopped or box_starting while the API Box is not running, and 409 box_rebuild_required when its Snapshot was built before the data model.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) ListRecordCounts(ctx context.Context, request operations.ListAPIBoxRecordCountsRequest, opts ...operations.Option) (*operations.ListAPIBoxRecordCountsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2149,7 +2167,7 @@ func (s *APIBoxes) ListRecordCounts(ctx context.Context, request operations.List
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2418,6 +2436,8 @@ func (s *APIBoxes) ListRecordCounts(ctx context.Context, request operations.List
 
 // Save API Box as Snapshot
 // Saves a running API Box, and its state when the save starts, as an API Box Snapshot, and returns the Snapshot once it is ready. The API Box keeps running and serving while its state freezes, and a paused one is woken. API Boxes created from the Snapshot start with the saved state. A save that fails returns 500 save_failed, and one whose state is over the 1 GiB state limit 413 state_too_large; to save again, send a new Idempotency-Key, because the same key keeps returning that failure. A starting API Box returns 409 box_starting, and a stopping or stopped one 409 box_stopped. While another save freezes its state, it returns 409 save_in_progress. A save still running after about 60 seconds returns 409 save_in_progress and keeps running; send the request again with the same Idempotency-Key to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Save(ctx context.Context, request operations.SaveAPIBoxRequest, opts ...operations.Option) (*operations.SaveAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2486,7 +2506,7 @@ func (s *APIBoxes) Save(ctx context.Context, request operations.SaveAPIBoxReques
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2647,6 +2667,8 @@ func (s *APIBoxes) Save(ctx context.Context, request operations.SaveAPIBoxReques
 
 // Start API Box
 // Starts a stopped API Box from the state its stop saved, and returns it running, with its connection. Its token stays the same. A running API Box is returned as it is, and a starting one once it runs. A stopping API Box returns 409 box_stopping. An API Box that fails to start returns 500 box_start_failed and is stopped again. One that is still starting after about 60 seconds returns 409 box_starting; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Start(ctx context.Context, request operations.StartAPIBoxRequest, opts ...operations.Option) (*operations.StartAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2706,7 +2728,7 @@ func (s *APIBoxes) Start(ctx context.Context, request operations.StartAPIBoxRequ
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -2861,6 +2883,8 @@ func (s *APIBoxes) Start(ctx context.Context, request operations.StartAPIBoxRequ
 
 // ListSteps - List API Box steps
 // Lists the API Box's steps in order. Each request that changed state is one step; a request that only reads registers none. It returns 409 box_stopped or box_starting while the API Box is not running.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) ListSteps(ctx context.Context, request operations.ListAPIBoxStepsRequest, opts ...operations.Option) (*operations.ListAPIBoxStepsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2926,7 +2950,7 @@ func (s *APIBoxes) ListSteps(ctx context.Context, request operations.ListAPIBoxS
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -3195,6 +3219,8 @@ func (s *APIBoxes) ListSteps(ctx context.Context, request operations.ListAPIBoxS
 
 // Stop API Box
 // Stops a running API Box and returns it stopped, with its connection: its state is saved and its runtime released, and its token stays for the next start. A stopped API Box is returned as it is, and a stopping one once it is stopped. A starting API Box returns 409 box_starting. One that is still stopping after about 60 seconds returns 409 box_stopping; send the request again to wait for it.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *APIBoxes) Stop(ctx context.Context, request operations.StopAPIBoxRequest, opts ...operations.Option) (*operations.StopAPIBoxResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -3254,7 +3280,7 @@ func (s *APIBoxes) Stop(ctx context.Context, request operations.StopAPIBoxReques
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

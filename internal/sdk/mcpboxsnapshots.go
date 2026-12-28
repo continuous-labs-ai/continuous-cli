@@ -37,6 +37,8 @@ func newMcpBoxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration, 
 
 // List MCP Box Snapshots
 // Returns the workspace's MCP Box Snapshots and the catalog's, newest first. Results can be filtered by source, by the Box a Snapshot was saved from, and by metadata.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxSnapshots) List(ctx context.Context, request *operations.ListMcpBoxSnapshotsRequest, opts ...operations.Option) (*operations.ListMcpBoxSnapshotsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *McpBoxSnapshots) List(ctx context.Context, request *operations.ListMcpB
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *McpBoxSnapshots) List(ctx context.Context, request *operations.ListMcpB
 
 // Delete MCP Box Snapshot
 // Deletes an MCP Box Snapshot. The API Box Snapshot it was built against stays. One that MCP Boxes serve returns 409 snapshot_in_use; delete those MCP Boxes first. While a build that starts from it runs, it returns 409 snapshot_build_running; retry after the build ends. Catalog Snapshots cannot be deleted.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxSnapshots) Delete(ctx context.Context, request operations.DeleteMcpBoxSnapshotRequest, opts ...operations.Option) (*operations.DeleteMcpBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -422,7 +426,7 @@ func (s *McpBoxSnapshots) Delete(ctx context.Context, request operations.DeleteM
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -557,6 +561,8 @@ func (s *McpBoxSnapshots) Delete(ctx context.Context, request operations.DeleteM
 
 // Get MCP Box Snapshot
 // Returns an MCP Box Snapshot of the workspace or the catalog.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxSnapshots) Get(ctx context.Context, request operations.GetMcpBoxSnapshotRequest, opts ...operations.Option) (*operations.GetMcpBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -617,7 +623,7 @@ func (s *McpBoxSnapshots) Get(ctx context.Context, request operations.GetMcpBoxS
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -838,6 +844,8 @@ func (s *McpBoxSnapshots) Get(ctx context.Context, request operations.GetMcpBoxS
 
 // Update MCP Box Snapshot
 // Renames an MCP Box Snapshot or replaces its metadata. Omitted fields keep their current values. What the Snapshot serves does not change. Catalog Snapshots cannot be updated.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxSnapshots) Update(ctx context.Context, request operations.UpdateMcpBoxSnapshotRequest, opts ...operations.Option) (*operations.UpdateMcpBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -904,7 +912,7 @@ func (s *McpBoxSnapshots) Update(ctx context.Context, request operations.UpdateM
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1065,6 +1073,8 @@ func (s *McpBoxSnapshots) Update(ctx context.Context, request operations.UpdateM
 
 // Clone MCP Box Snapshot
 // Copies an MCP Box Snapshot of the caller's workspace into another workspace of its organization, and returns the copy, which is ready. The copy has a new ID and serves what the source serves, with its documents and saved state; the source does not change. The copy records no credentials, because they belong to the source workspace, and no parent Snapshot or build. The API Box Snapshot of the source workspace it was built against is cloned with it, and the copy's api_box_snapshot_id names that copy; a catalog one is kept. An API key may clone into any other workspace of its organization, and a signed-in user into another workspace where they are an admin, as they must be in the source workspace; another workspace returns 403 auth_forbidden, and a target workspace that does not exist 404 workspace_not_found.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *McpBoxSnapshots) Clone(ctx context.Context, request operations.CloneMcpBoxSnapshotRequest, opts ...operations.Option) (*operations.CloneMcpBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1133,7 +1143,7 @@ func (s *McpBoxSnapshots) Clone(ctx context.Context, request operations.CloneMcp
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 

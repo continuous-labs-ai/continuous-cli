@@ -28,7 +28,7 @@ func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
 		Short:   "Create credential",
-		Long:    "Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a Web App login with its sign-in URL, which a person then signs in to by hand in the console. Returns the credential without its value.",
+		Long:    "Stores a connection to a real system: an API base URL and the header that carries the credential, with either the header value or an OAuth 2.0 client whose access token the API gets and renews; or a web app login with its sign-in URL, which a person then signs in to by hand in the Continuous app. Returns the credential without its value.",
 		Example: "  continuous credentials create --name stripe-test",
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
@@ -64,7 +64,7 @@ func runCreateCmd(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return flagutil.WithCLIValidation(err)
 	}
-	s, err := client.NewClient(cmd)
+	s, err := client.NewClient(cmd, "APIKey")
 	if err != nil {
 		return err
 	}

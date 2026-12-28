@@ -9,9 +9,9 @@ import (
 
 // APIError - Bad Request
 type APIError struct {
-	// Stable machine-readable error code. It names the condition, not the Box family.
+	// Stable machine-readable error code. It names the condition, not the kind of Box.
 	Code string `json:"code"`
-	// Safe human-readable error detail.
+	// Human-readable error detail.
 	Detail     string                              `json:"detail"`
 	Records    *components.RecordsRefusal          `json:"records,omitzero"`
 	Validation *components.SpecificationValidation `json:"validation,omitzero"`

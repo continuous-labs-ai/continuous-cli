@@ -37,6 +37,8 @@ func newWebBoxSnapshots(rootSDK *Continuous, sdkConfig config.SDKConfiguration, 
 
 // List Web Box Snapshots
 // Returns the workspace's Web Box Snapshots and the catalog's, newest first. Results can be filtered by source, by the Box a Snapshot was saved from, and by metadata.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) List(ctx context.Context, request *operations.ListWebBoxSnapshotsRequest, opts ...operations.Option) (*operations.ListWebBoxSnapshotsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -102,7 +104,7 @@ func (s *WebBoxSnapshots) List(ctx context.Context, request *operations.ListWebB
 		return nil, fmt.Errorf("error populating query params: %w", err)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -370,6 +372,8 @@ func (s *WebBoxSnapshots) List(ctx context.Context, request *operations.ListWebB
 
 // Delete Web Box Snapshot
 // Deletes a Web Box Snapshot. One that Web Boxes started from, or whose image API Boxes run, returns 409 snapshot_in_use; delete those Boxes first. While a build that starts from it runs, it returns 409 snapshot_build_running; retry after the build ends. Catalog Snapshots cannot be deleted.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) Delete(ctx context.Context, request operations.DeleteWebBoxSnapshotRequest, opts ...operations.Option) (*operations.DeleteWebBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -422,7 +426,7 @@ func (s *WebBoxSnapshots) Delete(ctx context.Context, request operations.DeleteW
 	req.Header.Set("Accept", "application/problem+json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -557,6 +561,8 @@ func (s *WebBoxSnapshots) Delete(ctx context.Context, request operations.DeleteW
 
 // Get Web Box Snapshot
 // Returns a Web Box Snapshot of the workspace or the catalog.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) Get(ctx context.Context, request operations.GetWebBoxSnapshotRequest, opts ...operations.Option) (*operations.GetWebBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -617,7 +623,7 @@ func (s *WebBoxSnapshots) Get(ctx context.Context, request operations.GetWebBoxS
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -838,6 +844,8 @@ func (s *WebBoxSnapshots) Get(ctx context.Context, request operations.GetWebBoxS
 
 // Update Web Box Snapshot
 // Renames a Web Box Snapshot or replaces its metadata. Omitted fields keep their current values. What the Snapshot serves does not change. Catalog Snapshots cannot be updated.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) Update(ctx context.Context, request operations.UpdateWebBoxSnapshotRequest, opts ...operations.Option) (*operations.UpdateWebBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -904,7 +912,7 @@ func (s *WebBoxSnapshots) Update(ctx context.Context, request operations.UpdateW
 		req.Header.Set("Content-Type", reqContentType)
 	}
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1065,6 +1073,8 @@ func (s *WebBoxSnapshots) Update(ctx context.Context, request operations.UpdateW
 
 // Clone Web Box Snapshot
 // Copies a Web Box Snapshot of the caller's workspace into another workspace of its organization, and returns the copy, which is ready. The copy has a new ID and serves what the source serves, with its documents and saved state; the source does not change. The copy records no credentials, because they belong to the source workspace, and no parent Snapshot or build. One built on an API Box Snapshot of the source workspace is cloned with a copy of that Snapshot, which the copy's api_box_snapshot_id names; one built on a catalog API Box Snapshot keeps it. An API key may clone into any other workspace of its organization, and a signed-in user into another workspace where they are an admin, as they must be in the source workspace; another workspace returns 403 auth_forbidden, and a target workspace that does not exist 404 workspace_not_found.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) Clone(ctx context.Context, request operations.CloneWebBoxSnapshotRequest, opts ...operations.Option) (*operations.CloneWebBoxSnapshotResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1133,7 +1143,7 @@ func (s *WebBoxSnapshots) Clone(ctx context.Context, request operations.CloneWeb
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
@@ -1296,6 +1306,8 @@ func (s *WebBoxSnapshots) Clone(ctx context.Context, request operations.CloneWeb
 
 // GetModel - Get Web Box Snapshot model
 // Returns the schema of the data a ready Snapshot's Web Boxes hold: its entities, each with its fields and key, and the relations between them. No Web Box needs to run. A Snapshot built before the data model returns 409 box_rebuild_required. The response carries an ETag; a request whose If-None-Match names it returns 304 with no body.
+//
+// If set, this operation will use [Security.APIKey] from the global security.
 func (s *WebBoxSnapshots) GetModel(ctx context.Context, request operations.GetWebBoxSnapshotModelRequest, opts ...operations.Option) (*operations.GetWebBoxSnapshotModelResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1358,7 +1370,7 @@ func (s *WebBoxSnapshots) GetModel(ctx context.Context, request operations.GetWe
 
 	utils.PopulateHeaders(ctx, req, request, nil)
 
-	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
+	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security, "APIKey"); err != nil {
 		return nil, err
 	}
 
