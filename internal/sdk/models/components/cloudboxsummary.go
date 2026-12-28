@@ -56,6 +56,8 @@ func (e *CloudBoxSummaryType) IsExact() bool {
 }
 
 type CloudBoxSummary struct {
+	// The only websites the Cloud Box may connect to, besides Continuous, or ["*"] when it was given no limit.
+	AllowedHosts []string `json:"allowed_hosts"`
 	// Cloud Box creation time.
 	CreatedAt time.Time `json:"created_at"`
 	// When the Cloud Box was deleted, or null.
@@ -90,6 +92,13 @@ func (c *CloudBoxSummary) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (c *CloudBoxSummary) GetAllowedHosts() []string {
+	if c == nil {
+		return []string{}
+	}
+	return c.AllowedHosts
 }
 
 func (c *CloudBoxSummary) GetCreatedAt() time.Time {

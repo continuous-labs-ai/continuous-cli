@@ -7,6 +7,8 @@ import (
 )
 
 type CreateCloudBoxRequest struct {
+	// The only websites the Cloud Box may connect to, besides Continuous: hostnames such as api.example.com, or *.example.com for every name one label below it. An empty list allows none. Omission keeps the limit of the Cloud Box a saved Snapshot was saved from, and is no limit for a catalog Snapshot. ["*"] is any public website, also from a Snapshot with a limit. Fixed once the Cloud Box is created.
+	AllowedHosts []string `json:"allowed_hosts,omitzero"`
 	// Customer metadata. A string to string map: up to 50 keys, keys up to 40 characters, values up to 500 characters, and 16 KiB in all.
 	Metadata map[string]string `json:"metadata,omitzero"`
 	// Name for the Cloud Box. Omission generates a name.
@@ -24,6 +26,13 @@ func (c *CreateCloudBoxRequest) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (c *CreateCloudBoxRequest) GetAllowedHosts() []string {
+	if c == nil {
+		return nil
+	}
+	return c.AllowedHosts
 }
 
 func (c *CreateCloudBoxRequest) GetMetadata() map[string]string {
