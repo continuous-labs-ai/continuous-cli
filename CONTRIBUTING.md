@@ -4,7 +4,7 @@ Generate this CLI from the public Continuous API. Keep credentials and private A
 
 Change the API contract in `continuous-labs-ai/continuous`. Keep Eval and Internal APIs out of this repository.
 
-`.speakeasy/cli-overlay.yaml` holds the changes that apply to the CLI only: model fields accept values this release does not know, and the CLI sends no schema defaults. It also declares a `wait` command for each Snapshot group, written by hand in `internal/cli/custom/`, because the generated async commands cannot stop on a build that waits for the requester. Speakeasy creates `internal/cli/custom/register.go` only when it is missing and never overwrites that package. The SDKs build from the contract without the overlay.
+`.speakeasy/cli-overlay.yaml` holds the changes that apply to the CLI only: model fields accept values this release does not know, and the CLI sends no schema defaults. It also declares a `wait` command for each Snapshot group, written by hand in `internal/cli/custom/`, because the generated async commands cannot stop on a build that waits for the requester. It keeps the two connect operations out of the generated commands, which would print the API key; `continuous auth login` calls them from `internal/cli/custom/`. Speakeasy creates `internal/cli/custom/register.go` only when it is missing and never overwrites that package. The SDKs build from the contract without the overlay.
 
 Set command names and generator options in `.speakeasy/gen.yaml`. Do not patch generated runtime files.
 
@@ -20,9 +20,9 @@ Run generation with Speakeasy 1.806.0:
 speakeasy run --target continuous-cli
 ```
 
-Run checks in GitHub Actions. The `Checks` workflow verifies generation, compiles the binary, and builds snapshot archives.
+Run checks in GitHub Actions. The `Checks` workflow verifies generation, runs the hand-written tests, compiles the binary, and builds snapshot archives.
 
-CLI test suites are disabled. Keep generated test files excluded through `.genignore` and the generator settings.
+Generated CLI test suites are disabled. Keep generated test files excluded through `.genignore` and the generator settings.
 
 ## Generation workflow
 
