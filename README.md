@@ -146,9 +146,7 @@ continuous auth login
 continuous auth whoami
 ```
 
-`login` shows a link and a code. Open the link, check that the page shows the same code and press **Allow**. The CLI then gets an API key for your workspace and stores it locally, without printing it.
-
-To store a key that you already have, run `continuous configure`, or pass `--no-interactive --api-key` to `login`.
+Press Enter to connect in your browser, or paste an API key. To connect, open the link that `login` shows, check that the page shows the same code and press **Allow**. The CLI then gets an API key for your workspace. It stores the key locally and never prints it.
 
 The CLI uses the OS keychain when available. It falls back to its configuration file if keychain storage fails.
 

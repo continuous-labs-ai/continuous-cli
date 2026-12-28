@@ -2,6 +2,7 @@ package custom
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -17,19 +18,27 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/client"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
 	"github.com/continuous-labs-ai/continuous-cli/internal/flagutil"
+	"github.com/continuous-labs-ai/continuous-cli/internal/forms"
 	"github.com/continuous-labs-ai/continuous-cli/internal/interactive"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 	"github.com/continuous-labs-ai/continuous-cli/internal/sdk"
 	"github.com/continuous-labs-ai/continuous-cli/internal/usage"
 )
 
-// maxPollFailures is how many polls in a row may fail before login gives up.
-const maxPollFailures = 3
+const (
+	// maxPollFailures is how many polls in a row may fail before login gives up.
+	maxPollFailures = 3
+	// lastPollLimit bounds the poll that an interrupted login lets finish.
+	lastPollLimit = 10 * time.Second
+)
 
 // Replaced in tests.
 var (
 	pause       = pauseFor
 	openBrowser = openInBrowser
+	inTerminal  = func(cmd *cobra.Command) bool {
+		return interactive.Resolve(cmd).FormMode() == interactive.FormTUI
+	}
 )
 
 func initLoginCmd(cmd *cobra.Command) {
@@ -37,48 +46,105 @@ func initLoginCmd(cmd *cobra.Command) {
 	cmd.Short = "Connect the CLI to your workspace"
 	cmd.Long = `Connect the CLI to your workspace.
 
-Shows a link and a code, and waits until a person opens the link, checks that
-the page shows the same code and presses Allow. The API key is then stored in
-the OS keychain when available, with a config file fallback. It is never printed.
+In a terminal, press Enter to connect in your browser, or paste an API key.
 
-If your shell shows output only after a command ends, run it twice: with
---no-wait to get the link and the code, then without --no-wait to wait for the
-answer. A login that was interrupted continues the same way.
+To connect, open the link that login shows, check that the page shows the same
+code and press Allow. Login waits for that and gets an API key. The key is
+stored in the OS keychain when available, with a config file fallback. It is
+never printed.
 
-With --api-key and --no-interactive, stores that key without a link. When stdin
-is not a terminal and no coding agent is detected, reads the key from stdin.`
+A coding agent gets the link and the code at once. If its shell shows output
+only after a command ends, run login twice: with --no-wait to get the link and
+the code, then without --no-wait to wait for the answer. A login that was
+interrupted continues the same way.
+
+With --no-interactive --api-key, stores that key. When stdin is not a terminal
+and no coding agent is detected, reads the key from stdin.`
 	cmd.Example = "  continuous auth login\n  continuous auth login --no-wait\n  continuous auth login --no-interactive --api-key \"$CONTINUOUS_API_KEY\""
 	usage.MarkDynamic(cmd)
 	cmd.Flags().Bool("no-wait", false, "Print the link and the code and exit; run login again without this flag to wait for the answer")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		noWait, _ := cmd.Flags().GetBool("no-wait")
-		if !noWait && !logsInByLink(cmd) {
+		hasKey := flagutil.FlagChanged(cmd, "api-key")
+		switch {
+		case client.IsDryRun(cmd):
+			return reportDryRun(cmd)
+		case noWait && hasKey:
+			return output.WithCLIReason(errors.New("--no-wait cannot be used with --api-key"), output.ReasonCLIValidation)
+		case noWait:
+			return runLogin(cmd, true)
+		case hasKey || forbidsPrompts(cmd):
 			return generated(cmd, args)
+		case output.IsAgentMode():
+			return runLogin(cmd, false)
+		case inTerminal(cmd):
+			return runTerminalLogin(cmd, args, generated)
 		}
-		if noWait && (client.IsDryRun(cmd) || flagutil.FlagChanged(cmd, "api-key")) {
-			return output.WithCLIReason(errors.New("--no-wait cannot be used with --api-key or --dry-run"), output.ReasonCLIValidation)
-		}
-		return runLogin(cmd, noWait)
+		return generated(cmd, args)
 	}
 }
 
-// logsInByLink reports whether a person or an agent is there to pass the link
-// on. Otherwise login stores --api-key or reads the key from stdin.
-func logsInByLink(cmd *cobra.Command) bool {
-	if client.IsDryRun(cmd) || flagutil.FlagChanged(cmd, "api-key") {
-		return false
-	}
+func forbidsPrompts(cmd *cobra.Command) bool {
 	noInteractive, _ := flagutil.GetBoolFlag(cmd, "no-interactive")
 	allowed, _ := flagutil.GetBoolFlag(cmd, "interactive")
-	if noInteractive || !allowed {
-		return false
+	return noInteractive || !allowed
+}
+
+// reportDryRun replaces the generated report, which says that login makes no
+// API request, in the same format.
+func reportDryRun(cmd *cobra.Command) error {
+	const message = "auth login was not run; no request was sent and nothing was changed."
+	if !client.IsJSONDryRun(cmd) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "[DRY-RUN] "+message)
+		return nil
 	}
-	return output.IsAgentMode() || interactive.Resolve(cmd).FormMode() == interactive.FormTUI
+	return json.NewEncoder(cmd.OutOrStdout()).Encode(struct {
+		DryRun  bool   `json:"dry_run"`
+		Local   bool   `json:"local"`
+		Command string `json:"command"`
+		Message string `json:"message"`
+	}{true, true, cmd.CommandPath(), message})
+}
+
+// runTerminalLogin lets the person choose between the link and a key they have.
+func runTerminalLogin(cmd *cobra.Command, args []string, generated func(*cobra.Command, []string) error) error {
+	key, err := askKey(cmd, "Press Enter to connect in your browser, or paste an API key:")
+	if err != nil {
+		return err
+	}
+	if key == "" {
+		err = runLogin(cmd, false)
+		var unsupported *unsupportedError
+		if !errors.As(err, &unsupported) {
+			return err
+		}
+		if key, _ = askKey(cmd, unsupported.server+" does not support login by link. Paste an API key:"); key == "" {
+			return err
+		}
+	}
+	// The generated command stores the key as if it came from these flags.
+	if err := errors.Join(cmd.Flags().Set("api-key", key), cmd.Flags().Set("no-interactive", "true")); err != nil {
+		return err
+	}
+	return generated(cmd, args)
+}
+
+func askKey(cmd *cobra.Command, question string) (string, error) {
+	var key string
+	field := forms.NewInput(&key).Title(question).Password()
+	if err := forms.New(forms.NewPage("", field)).IO(cmd.InOrStdin(), cmd.OutOrStdout()).Run(); err != nil {
+		return "", fmt.Errorf("auth login: %w", err)
+	}
+	return key, nil
 }
 
 func runLogin(cmd *cobra.Command, noWait bool) error {
 	server, err := serverURL(cmd)
 	if err != nil {
+		return err
+	}
+	// The API hands the key out once, so find out first whether it can be stored.
+	if err := config.SaveConfig(currentConfig()); err != nil {
 		return err
 	}
 	request := pendingLogin(server)
@@ -99,7 +165,15 @@ func runLogin(cmd *cobra.Command, noWait bool) error {
 	if err != nil {
 		return err
 	}
-	return storeLogin(cmd, agent)
+	request.forget()
+	return storeLogin(cmd, request, agent)
+}
+
+func currentConfig() *config.Config {
+	if cfg := config.GetConfig(); cfg != nil {
+		return cfg
+	}
+	return &config.Config{}
 }
 
 // serverURL is the server that API commands with the same flags call.
@@ -141,7 +215,7 @@ func (r *loginRequest) wait(ctx context.Context) (*connectedAgent, error) {
 		if pause(ctx, interval) != nil {
 			return nil, errors.New("login was interrupted; run it again to continue")
 		}
-		agent, err := r.poll(ctx)
+		agent, err := r.pollToEnd(ctx)
 		if err == nil {
 			return agent, nil
 		}
@@ -158,10 +232,20 @@ func (r *loginRequest) wait(ctx context.Context) (*connectedAgent, error) {
 				return nil, fmt.Errorf("%w; run login again to continue", err)
 			}
 		default:
-			forgetPendingLogin()
+			r.forget()
 			return nil, pollError(refused)
 		}
 	}
+}
+
+// pollToEnd polls once and, when the login is interrupted meanwhile, still
+// waits a while for the answer: the API may already be handing the key out.
+func (r *loginRequest) pollToEnd(ctx context.Context) (*connectedAgent, error) {
+	polling, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	defer cancel()
+	stop := context.AfterFunc(ctx, func() { time.AfterFunc(lastPollLimit, cancel) })
+	defer stop()
+	return r.poll(polling)
 }
 
 func pollError(refused *refusal) error {
@@ -176,16 +260,15 @@ func pollError(refused *refusal) error {
 	return fmt.Errorf("login failed: %w", refused)
 }
 
-func storeLogin(cmd *cobra.Command, agent *connectedAgent) error {
-	cfg := config.GetConfig()
-	if cfg == nil {
-		cfg = &config.Config{}
-	}
+func storeLogin(cmd *cobra.Command, request *loginRequest, agent *connectedAgent) error {
+	cfg := currentConfig()
 	inKeychain := config.StoreSecret("api-key", agent.APIKey, &cfg.Security.ApiKey) == nil
 	if err := config.SaveConfig(cfg); err != nil {
-		return fmt.Errorf("failed to save configuration: %w", err)
+		if inKeychain {
+			return fmt.Errorf("the API key is stored in the OS keychain, but the configuration was not saved: %w", err)
+		}
+		return fmt.Errorf("the new API key could not be stored, so revoke the key named %q in the workspace's settings, then run login again: %w", request.Name, err)
 	}
-	forgetPendingLogin()
 
 	if config.GetEnvValue("api-key") != "" {
 		fmt.Fprintln(cmd.ErrOrStderr(), "Warning: CONTINUOUS_API_KEY is set, and commands use it instead of the stored key.")

@@ -25,6 +25,7 @@ import (
 // it ends, so that login can go on after --no-wait or an interruption.
 type loginRequest struct {
 	Server          string    `json:"server"`
+	Name            string    `json:"name"`
 	DeviceCode      string    `json:"device_code"`
 	UserCode        string    `json:"user_code"`
 	VerificationURL string    `json:"verification_uri_complete"`
@@ -55,21 +56,28 @@ func (r *refusal) Error() string {
 
 func (r *refusal) is(code string) bool { return r != nil && r.Code == code }
 
+// unsupportedError says that a server is too old to have the connect operations.
+type unsupportedError struct{ server string }
+
+func (e *unsupportedError) Error() string {
+	return e.server + " does not support login by link; store an API key with `continuous configure`, or set CONTINUOUS_API_KEY"
+}
+
 func startLogin(ctx context.Context, server string) (*loginRequest, error) {
-	request := &loginRequest{}
-	err := post(ctx, server+"/v1/connect", map[string]string{"name": agentName()}, request)
+	request, name := &loginRequest{}, agentName()
+	err := post(ctx, server+"/v1/connect", map[string]string{"name": name}, request)
 	var refused *refusal
 	switch {
 	case errors.As(err, &refused) && refused.status == http.StatusTooManyRequests:
 		return nil, errors.New("too many logins were started from your network; try again in a minute")
 	case errors.As(err, &refused) && refused.status == http.StatusNotFound:
-		return nil, fmt.Errorf("%s does not support login by link; pass an API key with --no-interactive --api-key instead", server)
+		return nil, &unsupportedError{server}
 	case err != nil:
 		return nil, fmt.Errorf("login could not start: %w", err)
 	case request.DeviceCode == "" || request.UserCode == "" || request.VerificationURL == "":
 		return nil, fmt.Errorf("login could not start: %s sent an incomplete answer", server)
 	}
-	request.Server = server
+	request.Server, request.Name = server, name
 	request.ExpiresAt = time.Now().Add(time.Duration(request.ExpiresIn) * time.Second)
 	if err := request.save(); err != nil {
 		return nil, fmt.Errorf("login could not start: %w", err)
@@ -163,15 +171,28 @@ func (r *loginRequest) save() error {
 
 // pendingLogin is the request at server that still waits for its answer, or nil.
 func pendingLogin(server string) *loginRequest {
-	data, err := os.ReadFile(pendingLoginPath())
-	if err != nil {
-		return nil
-	}
-	request := &loginRequest{}
-	if json.Unmarshal(data, request) != nil || request.Server != server || time.Now().After(request.ExpiresAt) {
+	request := savedLogin()
+	if request == nil || request.Server != server || time.Now().After(request.ExpiresAt) {
 		return nil
 	}
 	return request
 }
 
-func forgetPendingLogin() { _ = os.Remove(pendingLoginPath()) }
+func savedLogin() *loginRequest {
+	data, err := os.ReadFile(pendingLoginPath())
+	if err != nil {
+		return nil
+	}
+	request := &loginRequest{}
+	if json.Unmarshal(data, request) != nil {
+		return nil
+	}
+	return request
+}
+
+// forget deletes the saved request, unless another login has saved its own since.
+func (r *loginRequest) forget() {
+	if saved := savedLogin(); saved != nil && saved.DeviceCode == r.DeviceCode {
+		_ = os.Remove(pendingLoginPath())
+	}
+}

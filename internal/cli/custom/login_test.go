@@ -16,6 +16,7 @@ import (
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli"
 	"github.com/continuous-labs-ai/continuous-cli/internal/cli/custom"
 	"github.com/continuous-labs-ai/continuous-cli/internal/config"
+	"github.com/continuous-labs-ai/continuous-cli/internal/forms"
 	"github.com/continuous-labs-ai/continuous-cli/internal/output"
 )
 
@@ -42,6 +43,8 @@ type fakeAPI struct {
 	start  answer
 	polls  []answer
 	starts int
+	// onPoll runs before a poll is answered.
+	onPoll func()
 }
 
 func newFakeAPI(t *testing.T, polls ...answer) *fakeAPI {
@@ -61,6 +64,9 @@ func newFakeAPI(t *testing.T, polls ...answer) *fakeAPI {
 			t.Errorf("unexpected poll %v", body)
 			reply(w, refused(400, "invalid_grant"))
 			return
+		}
+		if api.onPoll != nil {
+			api.onPoll()
 		}
 		next := api.polls[0]
 		api.polls = api.polls[1:]
@@ -89,6 +95,11 @@ func setUp(t *testing.T) *[]time.Duration {
 
 func run(t *testing.T, args ...string) (stdout, stderr string, err error) {
 	t.Helper()
+	return runWith(t, context.Background(), "", args...)
+}
+
+func runWith(t *testing.T, ctx context.Context, stdin string, args ...string) (stdout, stderr string, err error) {
+	t.Helper()
 	config.Reset()
 	output.ResetAgentMode()
 	root, err := cli.NewRootCommand()
@@ -96,9 +107,10 @@ func run(t *testing.T, args ...string) (stdout, stderr string, err error) {
 		t.Fatal(err)
 	}
 	var out, errOut bytes.Buffer
+	root.SetIn(forms.NewReader(strings.NewReader(stdin)))
 	root.SetOut(&out)
 	root.SetErr(&errOut)
-	err = cli.ExecuteRoot(context.Background(), root, args)
+	err = cli.ExecuteRoot(ctx, root, args)
 	all := out.String() + errOut.String()
 	if err != nil {
 		all += err.Error()
@@ -174,7 +186,7 @@ func TestLoginReportsWhyThereIsNoKey(t *testing.T) {
 			if err == nil || !strings.Contains(stderr, test.want) {
 				t.Errorf("err %v, stderr:\n%s\nwant %q", err, stderr, test.want)
 			}
-			if storedFile("config.yaml") != "" {
+			if strings.Contains(storedFile("config.yaml"), "api_key") {
 				t.Error("a key was stored")
 			}
 		})
@@ -193,4 +205,108 @@ func TestLoginWithAKeyStartsNoRequest(t *testing.T) {
 	if api.starts != 0 || !strings.Contains(storedFile("config.yaml"), "sk_given_1234567890") {
 		t.Errorf("%d requests started, want 0 and the given key stored", api.starts)
 	}
+}
+
+func TestTerminalLoginAsksForTheLinkOrAKey(t *testing.T) {
+	const pasted = "sk_pasted_1234567890"
+	for name, test := range map[string]struct {
+		stdin     string
+		oldServer bool
+		starts    int
+		stored    string
+	}{
+		"Enter":                       {"\n", false, 1, apiKey},
+		"pasted key":                  {pasted + "\n", false, 0, pasted},
+		"pasted key at an old server": {"\n" + pasted + "\n", true, 1, pasted},
+	} {
+		t.Run(name, func(t *testing.T) {
+			setUp(t)
+			custom.InTerminal(t)
+			t.Setenv("TERM", "dumb") // line prompts, which a test can answer
+			api := newFakeAPI(t, allowed)
+			if test.oldServer {
+				api.start = refused(404, "not_found")
+			}
+			_, stderr, err := runWith(t, context.Background(), test.stdin, "auth", "login", "--agent-mode=false", "--server-url", api.URL)
+			if err != nil {
+				t.Fatal(err, stderr)
+			}
+			if api.starts != test.starts || !strings.Contains(storedFile("config.yaml"), test.stored) {
+				t.Errorf("%d requests started, want %d; config:\n%s", api.starts, test.starts, storedFile("config.yaml"))
+			}
+		})
+	}
+}
+
+func TestLoginStartsAnewAtAnotherServer(t *testing.T) {
+	setUp(t)
+	first, second := newFakeAPI(t), newFakeAPI(t, allowed)
+	if _, stderr, err := run(t, "auth", "login", "--no-wait", "--agent-mode", "--server-url", first.URL); err != nil {
+		t.Fatal(err, stderr)
+	}
+	if _, stderr, err := run(t, "auth", "login", "--agent-mode", "--server-url", second.URL); err != nil {
+		t.Fatal(err, stderr)
+	}
+	if second.starts != 1 {
+		t.Errorf("%d requests started at the second server, want 1", second.starts)
+	}
+}
+
+func TestLoginStoresTheKeyWhenInterruptedDuringTheHandOver(t *testing.T) {
+	setUp(t)
+	ctx, interrupt := context.WithCancel(context.Background())
+	api := newFakeAPI(t, allowed)
+	api.onPoll = func() {
+		interrupt()
+		time.Sleep(100 * time.Millisecond) // a canceled request would end now
+	}
+	if _, stderr, err := runWith(t, ctx, "", "auth", "login", "--agent-mode", "--server-url", api.URL); err != nil {
+		t.Fatal(err, stderr)
+	}
+	if !strings.Contains(storedFile("config.yaml"), apiKey) {
+		t.Error("the key was lost")
+	}
+}
+
+func TestLoginKeepsTheRequestOfAnotherLogin(t *testing.T) {
+	setUp(t)
+	const other = `{"device_code":"OTHER"}`
+	path := filepath.Join(os.Getenv("HOME"), ".config", "continuous", "login.json")
+	api := newFakeAPI(t, allowed)
+	api.onPoll = func() { _ = os.WriteFile(path, []byte(other), 0o600) }
+	if _, stderr, err := run(t, "auth", "login", "--agent-mode", "--server-url", api.URL); err != nil {
+		t.Fatal(err, stderr)
+	}
+	if got := storedFile("login.json"); got != other {
+		t.Errorf("login.json = %q, want the other login's request", got)
+	}
+}
+
+func TestLoginWithoutAPlaceForTheKey(t *testing.T) {
+	// block makes config.yaml a link to nowhere, which cannot be written.
+	block := func() {
+		path := filepath.Join(os.Getenv("HOME"), ".config", "continuous", "config.yaml")
+		_ = os.MkdirAll(filepath.Dir(path), 0o700)
+		_ = os.Remove(path)
+		if err := os.Symlink("missing/config.yaml", path); err != nil {
+			t.Error(err)
+		}
+	}
+	t.Run("from the start", func(t *testing.T) {
+		setUp(t)
+		block()
+		api := newFakeAPI(t)
+		if _, _, err := run(t, "auth", "login", "--agent-mode", "--server-url", api.URL); err == nil || api.starts != 0 {
+			t.Errorf("err %v, %d requests started, want an error before the first", err, api.starts)
+		}
+	})
+	t.Run("during the hand-over", func(t *testing.T) {
+		setUp(t)
+		api := newFakeAPI(t, allowed)
+		api.onPoll = block
+		_, stderr, err := run(t, "auth", "login", "--agent-mode", "--server-url", api.URL)
+		if err == nil || !strings.Contains(stderr, "revoke the key named") {
+			t.Errorf("err %v, stderr:\n%s", err, stderr)
+		}
+	})
 }
