@@ -8,9 +8,11 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"os/signal"
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -161,7 +163,10 @@ func runLogin(cmd *cobra.Command, noWait bool) error {
 	if !output.IsAgentMode() {
 		openBrowser(request.VerificationURL)
 	}
-	agent, err := request.wait(cmd.Context())
+	// Agents' shells end slow commands with SIGTERM.
+	ctx, stop := signal.NotifyContext(cmd.Context(), syscall.SIGTERM)
+	defer stop()
+	agent, err := request.wait(ctx)
 	if err != nil {
 		return err
 	}
