@@ -14,6 +14,14 @@ actions:
     remove: true
   - target: $.paths.*.get.parameters[?(@.name == 'limit')].schema.default
     remove: true
+  # Agents and auth login call these themselves. A generated command would
+  # print the device code and the API key.
+  - target: $.paths['/v1/connect'].post
+    update:
+      x-speakeasy-ignore: true
+  - target: $.paths['/v1/connect/token'].post
+    update:
+      x-speakeasy-ignore: true
   # Replace any earlier manifest: overlay updates merge into existing maps.
   - target: $["x-speakeasy-cli-commands"]
     remove: true
