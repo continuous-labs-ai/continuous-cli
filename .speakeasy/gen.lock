@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: ad7b08dc-357d-414c-9f26-16cfbc099767
 management:
-  docChecksum: e3322e83f8da911a275c72e1b4f027ae
+  docChecksum: 7e977ccdf1840dd514b49a55598a7196
   docVersion: v1
   speakeasyVersion: 1.806.0
   generationVersion: 2.956.1
-  releaseVersion: 0.14.1
-  configChecksum: c8cc8d64476a063dca007cacd99e561c
+  releaseVersion: 0.14.2
+  configChecksum: 1f38d9b811491c671775396023c35d68
   repoURL: https://github.com/continuous-labs-ai/continuous-cli.git
   installationURL: https://github.com/continuous-labs-ai/continuous-cli
   published: true
 persistentEdits:
-  generation_id: dab04b7c-d530-444f-a8d7-d4461ddfde81
-  pristine_commit_hash: d8cc8a431e1659768c7567bc7b67d5f36650db27
-  pristine_tree_hash: 7343013ee0113550ceaa2751c1999c6b23f067f9
+  generation_id: 07c8f920-5649-49e1-8c68-c53815769ff0
+  pristine_commit_hash: c29931552ac4cb260d5d780f40fbdd3249e7e206
+  pristine_tree_hash: c00c68333b5833fdbc3e897d548fcb6c5d955a6f
 features:
   cli:
     cliCommands: 0.3.1
@@ -361,8 +361,8 @@ trackedFiles:
     pristine_git_object: f6d620f8dda4b13ac555fd1d3ecf8b4007e694ef
   internal/cli/version.go:
     id: 7b0665492f72
-    last_write_checksum: sha1:ee1deb75c5f708ba9a07531f433ea38c884c33c5
-    pristine_git_object: 739c61b4c4b0da5f8010e26be3c834d80c57a58f
+    last_write_checksum: sha1:81de2797d0224f976ab210565ecc0c1e81beb4a3
+    pristine_git_object: 256a5386ad19413ffaf556d9ef740ba73866987b
   internal/cli/webboxbuilds/cancel.go:
     id: 9940d5c3f574
     last_write_checksum: sha1:44ea62e082c47fa4b0c7a556bec522093141dd48
@@ -617,8 +617,8 @@ trackedFiles:
     pristine_git_object: cf655454851b9eb8faec0884a4e3f85ddb9ef5fb
   internal/sdk/continuous.go:
     id: f67e5726f4c7
-    last_write_checksum: sha1:9318a04d784c0b1816f9281d1a02a4cf86e86379
-    pristine_git_object: 77e2afc3260f8bd92ca8daa56f25a26dd823aab7
+    last_write_checksum: sha1:fdc792f4d73febab1abe6aa9886291b30f31f918
+    pristine_git_object: b697af05e4baf0cf1f6cc2fc61b9bc6fba4bfc3e
   internal/sdk/credentials.go:
     id: 67c2f2d273f9
     last_write_checksum: sha1:ef93fc0173a92f093eda9cfb21eda27465067c4b
@@ -829,8 +829,8 @@ trackedFiles:
     pristine_git_object: 9939471f67372183c4c30f390dfd090f300b36b3
   internal/sdk/models/components/limitation.go:
     id: ad3c3d42b49d
-    last_write_checksum: sha1:cd88ffe39a0a97a585c6deb38e90d50bd7d50cc7
-    pristine_git_object: ca7a209f0a6db685762ec5c0a705f70ea15d843a
+    last_write_checksum: sha1:6c4de7661036c189ab2215d96f3105eb4c69eee5
+    pristine_git_object: c0d66d855ed3cf372c90819d80c3dbbfbfa2ed38
   internal/sdk/models/components/listapiboxesresponse.go:
     id: 74ff3f0e84ec
     last_write_checksum: sha1:9d8c391e3b09721eece976e6f54c012e8e73ae1d
@@ -1453,8 +1453,8 @@ trackedFiles:
     pristine_git_object: a6d9ad0621db8f14ca0a9bbd2aef588e4af32241
   internal/usage/schema.go:
     id: 0f40f4612437
-    last_write_checksum: sha1:abb405fd310cd79831b3c94b02f859894aeaf7ef
-    pristine_git_object: d6c837c7fdd6ddc68f876f2d4c5c3827b20ee38f
+    last_write_checksum: sha1:fdc8ea866ec99ab8ae3429ce264269c1f159b7b8
+    pristine_git_object: 82772f76e19d9481f05725c1cf953541717fd32a
   scripts/install.ps1:
     id: fee0853709e9
     last_write_checksum: sha1:0f38f5049e19b568614085367ae96db7216625e5
@@ -4936,4 +4936,3 @@ examples:
         "500":
           application/problem+json: {"code": "<value>", "detail": "<value>"}
 examplesVersion: 1.0.2
-releaseNotes: "## Cli SDK Changes:\n* `Continuous.CloudBoxSnapshots.List()`:  `response.Data[].AllowedHosts` **Added**\n* `Continuous.CloudBoxSnapshots.Get()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxSnapshots.Update()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.List()`:  `response.Data[].AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Create()`: \n  *  `request.Request.Body.AllowedHosts` **Added**\n  *  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Get()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Update()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Save()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Start()`:  `response.AllowedHosts` **Added**\n* `Continuous.CloudBoxes.Stop()`:  `response.AllowedHosts` **Added**\n"
