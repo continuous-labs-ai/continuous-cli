@@ -9,7 +9,7 @@ type Limitation struct {
 	Message string `json:"message"`
 	// Operation IDs the limitation affects, or empty when it names none.
 	Operations []string `json:"operations"`
-	// Whether review confirmed that the pinned contract or the scaffold cannot express the correct behavior. False for a limitation the build recorded after review or that review did not confirm.
+	// Whether review confirmed that the pinned contract or the Box's runtime cannot express the correct behavior. False for a limitation the build recorded after review or that review did not confirm.
 	Reviewed bool `json:"reviewed"`
 }
 
